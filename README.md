@@ -43,3 +43,70 @@ epoch histories and frozen validation metrics; wall-clock and latency measuremen
 are expected to vary and are excluded from this comparison.
 
 The smoke command is an implementation check, not a reportable experiment. Actual runs must be appended to [`docs/EXPERIMENT_LOG.md`](docs/EXPERIMENT_LOG.md).
+
+## Phase 2: Reference graph sparsification
+
+Phase 2 compares the full Cora graph with random, cosine-feature, and
+Jaccard-neighborhood edge retention under the fixed Phase 1 GCN. The approved
+grid, seeds, edge conventions, information boundary, and output location are in
+`configs/sparsification/cora_reference.yaml` and D-010 in the decision log.
+
+Run the no-test smoke grid:
+
+```bash
+.venv/bin/run-cora-sparsification --config configs/sparsification/cora_reference.yaml --smoke
+```
+
+Run the locked 180-model grid:
+
+```bash
+.venv/bin/run-cora-sparsification --config configs/sparsification/cora_reference.yaml
+```
+
+The runner records each graph condition and model fit separately, then reports
+model-seed-marginal uncertainty, graph-seed variation for random retention, and
+paired changes from the full graph. See `docs/PHASE_2_SUMMARY.md` for the audited
+result summary and limitations.
+
+## Phase 3: Configurable architecture builder
+
+Phase 3 defines a frozen 2,025-specification space over heterogeneous GCN,
+GraphSAGE, and GAT layers. Specifications have fixed-length encodings, explicit
+validity rules, optional hidden residuals, and parameter/edge-message costs.
+
+Validate five representative architectures on Cora:
+
+```bash
+.venv/bin/validate-cora-architectures --config configs/architecture/cora_space_validation.yaml --smoke
+```
+
+Validate every legal architecture:
+
+```bash
+.venv/bin/validate-cora-architectures --config configs/architecture/cora_space_validation.yaml
+```
+
+See `docs/PHASE_3_SUMMARY.md` for the grammar, cardinality derivation, encoding,
+cost semantics, exhaustive validation evidence, and limitations.
+
+## Phase 4: Architecture-only search
+
+Phase 4 compares budget-matched evolutionary and uniform random search over the
+frozen 2,025-architecture space while keeping the full Cora graph fixed.
+
+Run the no-test search smoke check:
+
+```bash
+.venv/bin/run-cora-architecture-search --config configs/search/cora_architecture_search.yaml --smoke
+```
+
+Run the full matched search and locked final evaluation:
+
+```bash
+.venv/bin/run-cora-architecture-search --config configs/search/cora_architecture_search.yaml
+```
+
+Interrupted runs can be resumed safely with `--resume RESULT_DIRECTORY`; an
+exclusive filesystem lock prevents concurrent writers. See
+`docs/PHASE_4_SUMMARY.md` for the selected architectures, matched-budget results,
+locked comparison, costs, incident record, and limitations.

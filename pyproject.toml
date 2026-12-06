@@ -23,6 +23,9 @@ dev = [
 
 [project.scripts]
 run-cora-baseline = "joint_gnn_search.experiments.cora_baseline:main"
+run-cora-sparsification = "joint_gnn_search.experiments.cora_sparsification:main"
+validate-cora-architectures = "joint_gnn_search.experiments.architecture_validation:main"
+run-cora-architecture-search = "joint_gnn_search.experiments.cora_architecture_search:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
