@@ -110,3 +110,22 @@ Interrupted runs can be resumed safely with `--resume RESULT_DIRECTORY`; an
 exclusive filesystem lock prevents concurrent writers. See
 `docs/PHASE_4_SUMMARY.md` for the selected architectures, matched-budget results,
 locked comparison, costs, incident record, and limitations.
+
+## Phase 5: Graph-only representation search
+
+Phase 5 keeps the approved two-layer GCN fixed and compares direct undirected-edge
+masks with compact label-free score/retention chromosomes. Evolution and random
+search receive matched candidate budgets within each representation.
+
+Run the no-test smoke check:
+
+```bash
+.venv/bin/run-cora-graph-search --config configs/search/cora_graph_search.yaml --smoke
+```
+
+The completed full protocol evaluated 480 candidates and froze 12 winners before
+36 locked retrains. Direct evolution showed a positive observed mean accuracy
+difference over direct random search, but the three-seed confidence interval
+included zero; compact evolution showed no advantage. See
+`docs/PHASE_5_SUMMARY.md` for results, costs, checksums, and limitations. Generated
+artifacts are written beneath `results/graph_search/` and remain ignored by Git.

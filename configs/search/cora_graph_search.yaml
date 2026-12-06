@@ -1,0 +1,56 @@
+experiment_name: cora_graph_representation_search
+device: cpu
+deterministic: true
+num_threads: 1
+
+dataset:
+  name: Cora
+  root: data/Planetoid
+  split: public
+  normalize_features: true
+  require_undirected: true
+
+model:
+  hidden_channels: 16
+  dropout: 0.5
+  add_self_loops: true
+  normalize_adjacency: true
+  cached_normalization: true
+
+candidate_training:
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  max_epochs: 60
+  patience: 15
+  min_delta: 0.0
+
+final_training:
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  max_epochs: 200
+  patience: 50
+  min_delta: 0.0
+
+search:
+  representations: [direct, compact]
+  methods: [evolution, random]
+  search_seeds: [601, 602, 603]
+  candidate_budget: 40
+  population_size: 10
+  elite_count: 2
+  tournament_size: 3
+  crossover_probability: 0.8
+  mutation_probability: 0.2
+  direct_mutation_probability: 0.01
+  minimum_retention: 0.1
+  maximum_retention: 0.9
+  preserve_connectivity: false
+  final_evaluation_seeds: [701, 702, 703]
+
+evaluation:
+  inference_warmup: 5
+  inference_repeats: 30
+
+output:
+  root: results/graph_search
+  save_checkpoint: false

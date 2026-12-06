@@ -29,6 +29,7 @@ For a change, add a dated note instead of erasing history. Approval should ident
 | D-010 | Approved | Phase 2 compares unsparsified Cora with random, cosine-feature, and Jaccard-neighborhood edge retention at 100%, 90%, 75%, 50%, 25%, and 10%. Random uses graph seeds 101–505 and all methods use model seeds 11–55. | Establishes a moderate, label-free reference sparsification study with paired model seeds and separable graph/model variation. | Explicit user approval in repository conversation, 2026-12-05 |
 | D-011 | Approved | Phase 3 uses heterogeneous GCN/GraphSAGE/GAT layer sequences of depth 2–4, shared hidden widths 16/32/64, dropout 0/0.3/0.5, and optional residuals between equal-width hidden layers. | Freezes a moderate 2,025-specification architecture grammar before architecture search. | User instruction to begin the previously proposed moderate Phase 3 implementation, 2026-12-06 |
 | D-012 | Approved | Phase 4 compares evolutionary and uniform random architecture search under three search seeds and exactly 40 unique candidate evaluations per method/seed, using 60-epoch validation-loss fitness and locked post-search retraining. | Establishes a matched architecture-only search comparison before graph or joint search. | User instruction to begin the previously described Phase 4 protocol, 2026-12-06 |
+| D-013 | Approved | Phase 5 compares direct undirected-edge masks and compact label-free score/retention chromosomes, each under matched evolutionary and random search with three seeds and 40 candidates. | Establishes graph-only representation evidence before joint search without tuning a resource penalty to favor a method. | User approved the proposed moderate Phase 5 protocol and instructed implementation, 2026-12-06 |
 
 ## Proposed algorithmic and experimental decisions
 
@@ -180,6 +181,41 @@ Before graph/search phases:
 - Supersedes / superseded by: resolves D-104 for Phase 4 as validation-loss-only
   fitness, D-109 for the Phase 4 budget unit, and D-110 for Phase 4 final retraining;
   later resource-aware phases may supersede these within their own scope.
+
+### D-013 — Matched graph-only representation search
+
+- Status: Approved
+- Date: 2026-12-06
+- Owner/approver: research-group user in repository conversation
+- Phase/RQ affected: Phase 5; graph-only ablation supporting later RQ1.
+- Decision: keep the D-009 two-layer GCN fixed and compare direct masks over
+  canonical observed undirected edges with a compact chromosome containing
+  nonnegative simplex weights for cosine feature similarity, Jaccard neighborhood
+  similarity, and endpoint-degree structural importance plus retention in
+  [0.1, 0.9]. Score components are min-max normalized; constant components become
+  zero; top-score ties use canonical edge order. Both representations compare
+  evolution and matched random sampling using outer seeds `[601, 602, 603]` and
+  exactly 40 unique candidates per method/representation/seed. Evolution uses
+  population 10, two elites, tournament size 3, crossover 0.8, compact per-gene
+  mutation 0.2, and direct per-edge mutation 0.01. Candidates use 60 epochs and
+  patience 15 with validation loss as sole fitness. Each of 12 frozen winners is
+  retrained with seeds `[701, 702, 703]` for at most 200 epochs/patience 50 before
+  one locked test evaluation. Isolated nodes and connectivity are measured rather
+  than repaired. All-node features and full observed topology are allowed
+  transductively for label-free scoring; no labels construct graph candidates.
+- Alternatives considered: connectivity repair; validation-loss-plus-sparsity
+  scalarization; a single representation; one search seed; and unequal budgets by
+  chromosome dimension.
+- Evidence or rationale: comparisons within each representation isolate GA versus
+  random search under identical candidate counts and initialization distributions.
+  Direct and compact results are not treated as perfectly capacity-matched because
+  their dimensionality and expressivity differ. Sparsity remains an outcome in
+  Phase 5; resource penalties are reserved for Phase 7 to avoid post-hoc tuning.
+- Consequences and follow-up: record predictive, sparsity, structural,
+  preprocessing, search-cost, duplicate, repair, and failure outcomes. Cora alone
+  supports correctness and feasibility, not novelty or scalability claims.
+- Supersedes / superseded by: resolves D-102 and D-103 for Phase 5 only; Phase 6
+  must separately approve the graph representation used in the joint chromosome.
 
 ## Decision entry template
 

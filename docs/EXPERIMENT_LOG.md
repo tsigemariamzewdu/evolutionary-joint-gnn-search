@@ -24,6 +24,9 @@
 | EXP-20261206-001 | 2026-12-06 | 3 | Search foundation | Exhaustive architecture-space validation | Completed | `configs/architecture/cora_space_validation.yaml` | `d70080e` + recorded Phase 2/3 dirty state | `results/architecture_validation/cora_architecture_space_validation_20261206T074616Z` | 2,025/2,025 forward/backward checks passed |
 | EXP-20261206-002 | 2026-12-06 | 4 | RQ1 architecture ablation | Evolution vs random architecture search | Completed | `configs/search/cora_architecture_search.yaml` | `d70080e` + recorded Phase 2–4 dirty state | `results/architecture_search/cora_architecture_search_20261206T084656Z` | 240/240 candidates; zero failures; no test access |
 | TEST-20261206-001 | 2026-12-06 | 4 | RQ1 architecture ablation | Locked selected-architecture evaluation | Completed | Pre-test SHA-256 `3fda50cc...` | Same as EXP-20261206-002 | Same artifact | Evolution 0.7966 ± 0.0155 vs random 0.7997 ± 0.0102 accuracy |
+| EXP-20261206-003 | 2026-12-06 | 5 | Search foundation | Four-way graph-search smoke check | Completed | `configs/search/cora_graph_search.yaml` | `0547355` + Phase 5 dirty state | `results/graph_search/cora_graph_representation_search_smoke_20261206T093315Z` | 32/32 candidates; zero failures; zero test evaluations |
+| EXP-20261206-004 | 2026-12-06 | 5 | RQ1 graph ablation | Direct/compact evolution vs random | Completed | `configs/search/cora_graph_search.yaml` | `0547355` + recorded Phase 5 dirty state | `results/graph_search/cora_graph_representation_search_20261206T093046Z` | 480/480 candidates; zero failures; no test access |
+| TEST-20261206-002 | 2026-12-06 | 5 | RQ1 graph ablation | Locked selected-graph evaluation | Completed | Pre-test SHA-256 `3e9ce022...` | Same as EXP-20261206-004 | Same artifact | Direct evolution 0.7954 ± 0.0124 vs random 0.7871 ± 0.0146 accuracy; interval includes zero |
 
 ## Compute estimate template (complete before approval)
 
@@ -846,3 +849,139 @@
   objective, robustness, or external baseline claim is made.
 - Result artifact path and checksum: same clean artifact and checksums as
   EXP-20261206-002.
+
+### EST-20261206-003 — Matched Phase 5 graph-representation search
+
+- Date and owner: 2026-12-06; `tsigemariam`, with repository-agent orchestration.
+- Phase/RQ: Phase 5; graph-only representation study supporting later RQ1.
+- Planned command: `env -u PYTHONPATH .venv/bin/run-cora-graph-search --config configs/search/cora_graph_search.yaml`.
+- Candidate count: 2 representations × 2 methods × 3 outer seeds × 40 unique
+  candidates = 480 candidate fits.
+- Maximum candidate work: 28,800 epochs; early stopping is expected to reduce it.
+- Final work: 12 frozen winners × 3 retraining seeds = 36 fits, at most 7,200
+  epochs, with one locked test evaluation per fit.
+- Expected wall time: approximately 30–50 minutes on the measured one-thread CPU,
+  extrapolating conservatively from Phase 4 and allowing compact preprocessing and
+  larger direct-mask artifacts.
+- Expected memory and storage: approximately 550 MiB peak RSS and 50–100 MiB of
+  ignored result artifacts; no GPU memory.
+- Primary budget and stop rule: exactly 40 unique candidates per
+  representation/method/seed; no test access during search.
+- Approval: protocol implementation approved by the user on 2026-12-06; the user
+  explicitly approved the full Phase 5 run after smoke verification on 2026-12-06.
+
+### EXP-20261206-003 — Phase 5 graph-search smoke verification
+
+- Date/time: 2026-12-06 12:33 Africa/Nairobi (UTC+03:00).
+- Purpose: verify both representations, both search methods, model training,
+  graph decoding, result writing, and pre-test freezing without accessing test
+  metrics or spending the full approved budget.
+- Command: `env -u PYTHONPATH .venv/bin/python -m joint_gnn_search.experiments.cora_graph_search --config configs/search/cora_graph_search.yaml --smoke`.
+- Configuration: one outer seed (`601`), eight unique candidates per
+  representation/method, population four, one elite, two training epochs.
+- Artifact: `results/graph_search/cora_graph_representation_search_smoke_20261206T093315Z`;
+  schema `phase5-v1`; size approximately 5.4 MiB.
+- Outcome: four search runs completed; 32/32 unique candidate evaluations, zero
+  failures, zero candidate test evaluations, and zero final test evaluations.
+- Best realized retention ratios in execution order (direct evolution, direct
+  random, compact evolution, compact random): 0.4066, 0.6838, 0.7639, 0.6790.
+- Interpretation: the implementation path is operational. Smoke fitness values
+  are not scientific results because candidates trained for only two epochs.
+- Follow-up: obtain approval for EST-20261206-003 before the full reportable run.
+
+### EXP-20261206-004 — Matched Phase 5 graph-representation search
+
+#### Identity and reproducibility
+
+- Date/time: 2026-12-06 12:30:46–12:42:08 Africa/Nairobi (UTC+03:00).
+- Purpose: compare evolution and matched random search within direct and compact
+  graph representations while keeping the Phase 1 GCN fixed.
+- Related decisions: D-003 through D-007, D-009, D-013.
+- Estimate and approval: EST-20261206-003; explicitly approved by the user.
+- Command: `env -u PYTHONPATH .venv/bin/run-cora-graph-search --config configs/search/cora_graph_search.yaml`.
+- Base Git commit and dirty state: `05473550ae7f15b5cd413a4f82e846896176055d`;
+  the manifest records all uncommitted Phase 5 paths. The base commit alone cannot
+  reconstruct this experiment.
+- Artifact: `results/graph_search/cora_graph_representation_search_20261206T093046Z`;
+  schema `phase5-v1`; 51 files; approximately 100 MiB.
+- Source config SHA-256:
+  `c354d53954b9d3f223eb58ee098570482b041a911b822881e38ebc05b343b5b0`.
+- Resolved config SHA-256:
+  `2af90a1607458c5a14f7f505c271b9ec02b41c2b519d9e1557b97ab809f10126`.
+- Manifest SHA-256:
+  `55a1dba964a87a7004fe479cb08a9c0dfea2603c3bdc0378f6553bdce6013833`.
+- Artifact-set SHA-256, excluding the run lock:
+  `e7f43d90e708ef1090c9127176b6271782c4ea34082386eebda03ebe6e498951`.
+
+#### Protocol and audit
+
+- Dataset/split: checksum-validated PyG Planetoid Cora public split; 140 train,
+  500 validation, and 1,000 locked test nodes.
+- Search seeds: 601, 602, and 603 for both methods and representations.
+- Budget: exactly 40 unique candidates × two methods × two representations ×
+  three seeds = 480/480 completed candidates.
+- Candidate fidelity and fitness: 60 epochs/patience 15; minimum validation loss
+  only. All candidates reached 60 epochs, totaling the maximum 28,800 epochs.
+- Information boundary: full observed topology and all-node normalized features
+  were used only for declared label-free graph construction. Training labels fit
+  weights, validation labels selected candidates, and search received no test
+  labels or metrics.
+- Failures and duplicates: zero candidate failures; every run contained 40 unique
+  encodings. No duplicate proposal occurred. Compact evolution recorded 194 total
+  deterministic repair operations; direct genes require no value repair.
+- Frozen selection: 12 winners were written before final evaluation; pre-test
+  SHA-256 `3e9ce0221d3de78f3945fc7fff13b835b48f3fe6e93e746492da6727555d4bd9`.
+
+#### Search outcomes
+
+- Direct evolution: best validation loss 1.2934 ± 0.0107 and retained-edge ratio
+  0.7563 ± 0.0862.
+- Direct random: best validation loss 1.3025 ± 0.0045 and retained-edge ratio
+  0.7511 ± 0.0824.
+- Paired direct evolution-minus-random validation-loss difference: −0.0090,
+  95% t interval [−0.0411, 0.0231].
+- Compact evolution: best validation loss 1.3078 ± 0.0041 and retained-edge ratio
+  0.7633 ± 0.1512.
+- Compact random: best validation loss 1.3096 ± 0.0104 and retained-edge ratio
+  0.7650 ± 0.0600.
+- Paired compact evolution-minus-random validation-loss difference: −0.0018,
+  95% t interval [−0.0352, 0.0317].
+- Interpretation: evolution had lower observed mean search fitness in both
+  representations, but neither paired interval excludes zero.
+
+#### Cost and limitations
+
+- Candidate-training time: 310.44 seconds; summed search-run wall time 336.80
+  seconds. End-to-end experiment time was 682.57 seconds (11.38 minutes).
+- Peak RSS: 584,128 KiB (approximately 570 MiB); CPU only.
+- Deviations: none. Runtime was below estimate; artifact size reached the upper
+  estimate because direct masks are stored for auditability.
+- Limitations: three outer seeds, 40 samples from enormous direct/compact spaces,
+  low-fidelity candidate training, validation-loss-only fitness, unequal encoding
+  dimensionality/expressivity, one small transductive graph, and no connectivity
+  repair. Results do not establish novelty or scalability.
+
+### TEST-20261206-002 — Locked Phase 5 selected-graph evaluation
+
+- Selection experiment: EXP-20261206-004.
+- Frozen evidence: all 12 winners were recorded before test access; pre-test
+  SHA-256 `3e9ce0221d3de78f3945fc7fff13b835b48f3fe6e93e746492da6727555d4bd9`.
+- Retraining: each winner trained from scratch with seeds 701, 702, and 703 for
+  200 epochs/patience 50; all reached 200 epochs.
+- Test accesses: 36, exactly one per final retrain; 0 during search.
+- Direct evolution: accuracy 0.7954 ± 0.0124, macro-F1 0.7857 ± 0.0113,
+  retained-edge ratio 0.7563 ± 0.0862.
+- Direct random: accuracy 0.7871 ± 0.0146, macro-F1 0.7756 ± 0.0133,
+  retained-edge ratio 0.7511 ± 0.0824.
+- Paired direct evolution-minus-random differences: accuracy +0.0083, 95% t
+  interval [−0.0543, 0.0710]; macro-F1 +0.0101, interval [−0.0455, 0.0657].
+- Compact evolution: accuracy 0.7708 ± 0.0175, macro-F1 0.7571 ± 0.0192,
+  retained-edge ratio 0.7633 ± 0.1512.
+- Compact random: accuracy 0.7714 ± 0.0047, macro-F1 0.7617 ± 0.0050,
+  retained-edge ratio 0.7650 ± 0.0600.
+- Paired compact evolution-minus-random differences: accuracy −0.0007, 95% t
+  interval [−0.0338, 0.0325]; macro-F1 −0.0046, interval [−0.0404, 0.0313].
+- Final cost: 7,200 epochs and 83.87 seconds summed training time.
+- Conclusion: direct-mask GA has a positive observed mean predictive difference,
+  but uncertainty is wide and includes zero. Compact GA shows no observed
+  advantage. Phase 5 therefore does not establish a reliable GA advantage.
