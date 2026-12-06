@@ -7,6 +7,7 @@ from joint_gnn_search.config import (
     load_architecture_validation_config,
     load_config,
     load_graph_search_config,
+    load_joint_search_config,
     load_sparsification_config,
 )
 
@@ -79,3 +80,16 @@ def test_approved_graph_search_config_loads() -> None:
     assert config.search.candidate_budget == 40
     assert config.search.search_seeds == [601, 602, 603]
     assert config.search.final_evaluation_seeds == [701, 702, 703]
+
+
+def test_approved_joint_search_config_loads() -> None:
+    config = load_joint_search_config("configs/search/cora_joint_search.yaml")
+
+    assert config.search.conditions == [
+        "joint_evolution", "joint_random", "graph_only",
+        "architecture_only", "sequential",
+    ]
+    assert config.search.candidate_budget == 40
+    assert config.search.sequential_graph_budget == 20
+    assert config.search.sequential_architecture_budget == 20
+    assert config.search.search_seeds == [801, 802, 803]

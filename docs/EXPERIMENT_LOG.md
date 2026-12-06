@@ -27,6 +27,9 @@
 | EXP-20261206-003 | 2026-12-06 | 5 | Search foundation | Four-way graph-search smoke check | Completed | `configs/search/cora_graph_search.yaml` | `0547355` + Phase 5 dirty state | `results/graph_search/cora_graph_representation_search_smoke_20261206T093315Z` | 32/32 candidates; zero failures; zero test evaluations |
 | EXP-20261206-004 | 2026-12-06 | 5 | RQ1 graph ablation | Direct/compact evolution vs random | Completed | `configs/search/cora_graph_search.yaml` | `0547355` + recorded Phase 5 dirty state | `results/graph_search/cora_graph_representation_search_20261206T093046Z` | 480/480 candidates; zero failures; no test access |
 | TEST-20261206-002 | 2026-12-06 | 5 | RQ1 graph ablation | Locked selected-graph evaluation | Completed | Pre-test SHA-256 `3e9ce022...` | Same as EXP-20261206-004 | Same artifact | Direct evolution 0.7954 ± 0.0124 vs random 0.7871 ± 0.0146 accuracy; interval includes zero |
+| EXP-20261206-005 | 2026-12-06 | 6 | Search foundation | Five-condition joint-search smoke check | Completed | `configs/search/cora_joint_search.yaml` | `8999076` + Phase 6 dirty state | `results/joint_search/cora_joint_graph_architecture_search_smoke_20261206T095433Z` | 40/40 candidates; zero failures; zero test evaluations |
+| EXP-20261206-006 | 2026-12-06 | 6 | RQ1 | Joint evolution and four matched controls | Completed | `configs/search/cora_joint_search.yaml` | `8999076` + recorded Phase 6 dirty state | `results/joint_search/cora_joint_graph_architecture_search_20261206T095245Z` | 600/600 candidates; zero failures; no test access |
+| TEST-20261206-003 | 2026-12-06 | 6 | RQ1 | Locked five-condition evaluation | Completed | Pre-test SHA-256 `a26771ad...` | Same as EXP-20261206-006 | Same artifact | Joint evolution 0.7407 accuracy at 64.1% edges; architecture-only 0.7984 at 100% |
 
 ## Compute estimate template (complete before approval)
 
@@ -985,3 +988,147 @@
 - Conclusion: direct-mask GA has a positive observed mean predictive difference,
   but uncertainty is wide and includes zero. Compact GA shows no observed
   advantage. Phase 5 therefore does not establish a reliable GA advantage.
+
+### EST-20261206-004 — Matched Phase 6 joint search and ablations
+
+- Date and owner: 2026-12-06; `tsigemariam`, with repository-agent orchestration.
+- Phase/RQ: Phase 6; RQ1 joint versus graph-only, architecture-only, sequential,
+  and random controls.
+- Planned command: `env -u PYTHONPATH .venv/bin/run-cora-joint-search --config configs/search/cora_joint_search.yaml`.
+- Candidate count: five conditions × three outer seeds × 40 unique candidates =
+  600 candidate fits.
+- Maximum candidate work: 36,000 epochs; early stopping may reduce it.
+- Final work: 15 frozen winners × three retraining seeds = 45 fits, at most 9,000
+  epochs, with one locked test evaluation per fit.
+- Expected wall time: approximately 30–60 minutes on one CPU thread, using Phase 4
+  architecture and Phase 5 graph-search measurements as bounds.
+- Expected memory/storage: approximately 600 MiB peak RSS and 120–180 MiB ignored
+  artifacts; no GPU memory.
+- Primary budget and stop rule: exactly 40 unique candidates per condition/seed;
+  sequential uses 20 graph plus 20 architecture candidates; no test access during
+  search.
+- Approval status: Phase 6 implementation protocol approved by the user's
+  instruction to progress; the user explicitly approved the full Phase 6 run
+  after smoke verification on 2026-12-06.
+
+### EXP-20261206-005 — Phase 6 joint-search smoke verification
+
+- Date/time: 2026-12-06 12:54 Africa/Nairobi (UTC+03:00).
+- Purpose: exercise joint evolution, joint random, graph-only,
+  architecture-only, and sequential execution on Cora without test access.
+- Command: `env -u PYTHONPATH .venv/bin/run-cora-joint-search --config configs/search/cora_joint_search.yaml --smoke`.
+- Smoke protocol: outer seed 801; eight unique candidates per condition; two
+  training epochs; population four/one elite; sequential split four plus four.
+- Artifact: `results/joint_search/cora_joint_graph_architecture_search_smoke_20261206T095433Z`;
+  schema `phase6-v1`; approximately 7.4 MiB.
+- Outcome: 40/40 candidates completed, zero failures, zero candidate or final test
+  evaluations, and all five winners froze in the pre-test artifact.
+- Invariant audit: eight unique encodings per condition; all graphs symmetric;
+  graph-only used one fixed architecture; architecture-only used one full graph;
+  sequential stage two used one frozen stage-one graph and exact 4+4 staging.
+- Interpretation: implementation path is operational. Two-epoch smoke fitness is
+  not scientific evidence.
+- Follow-up: obtain approval for EST-20261206-004 before the full reportable run.
+
+### EXP-20261206-006 — Matched Phase 6 joint search and ablations
+
+#### Identity and reproducibility
+
+- Date/time: 2026-12-06 12:52:45–13:14:03 Africa/Nairobi (UTC+03:00).
+- Purpose: evaluate RQ1 by comparing joint evolution with joint random,
+  graph-only, architecture-only, and sequential controls under equal candidate
+  counts and candidate-training fidelity.
+- Related decisions: D-001 through D-007, D-009, D-011, D-013, D-014.
+- Estimate/approval: EST-20261206-004; explicitly approved by the user.
+- Command: `env -u PYTHONPATH .venv/bin/run-cora-joint-search --config configs/search/cora_joint_search.yaml`.
+- Base Git commit and dirty state: `8999076baa1597afac899b44eabad86498aea16c`;
+  the manifest records all uncommitted Phase 6 paths. The base commit alone cannot
+  reconstruct the run.
+- Artifact: `results/joint_search/cora_joint_graph_architecture_search_20261206T095245Z`;
+  schema `phase6-v1`; 63 files; approximately 127 MiB.
+- Source config SHA-256:
+  `3859ea60715701e15824d6db8e7f37c141796bfdaa83a59554d83a8b4a84c261`.
+- Resolved config SHA-256:
+  `d7cb4d635715fda33c298b92de31637cd90063d004e748161b23b3d5a7af9890`.
+- Manifest SHA-256:
+  `47588fa655d3d05add5da333ea9a14d1afb36381bb1cdde6b66f1a90a5864040`.
+- Artifact-set SHA-256, excluding the run lock:
+  `d1efef1266df1fe197d2ba8b5720036abeda116829d6e19b8023e2db93a23191`.
+
+#### Protocol and audit
+
+- Dataset/split: checksum-validated Planetoid Cora public split; 140 train, 500
+  validation, and 1,000 locked test nodes.
+- Search/final seeds: outer 801–803; final retraining 901–903.
+- Budget: five conditions × three seeds × 40 unique candidates = 600/600.
+- Sequential allocation: exactly 20 graph-stage and 20 architecture-stage fits in
+  every seed; stage two used the single frozen stage-one graph.
+- Information boundary: training labels fit weights, validation loss selected
+  candidates, and no search evaluation accessed test labels or metrics.
+- Invariant audit: all graphs symmetric; all masks contained 5,278 pair genes;
+  graph-only held the architecture fixed; architecture-only held the full graph
+  fixed; all 40 candidates were unique per run; elites were preserved within
+  every evolutionary stage.
+- Failures/variation: zero candidate failures; 11 duplicate proposals, all in
+  architecture-only evolution and rejected/cached; 143 architecture repair events.
+- Frozen selection: 15 winners recorded before test access; SHA-256
+  `a26771ad12de349479c14c7d0cc73f447169677cb0f28377ea3f06c737929777`.
+
+#### Search outcomes
+
+| Condition | Best validation loss | Retained-edge ratio | Selected parameters |
+|---|---:|---:|---:|
+| Joint evolution | 0.8004 ± 0.0491 | 0.6405 ± 0.0988 | 79,324 ± 26,933 |
+| Joint random | 0.8220 ± 0.0522 | 0.6764 ± 0.0217 | 97,356 ± 2,778 |
+| Graph-only evolution | 1.3149 ± 0.0194 | 0.6914 ± 0.0758 | 23,063 ± 0 |
+| Architecture-only evolution | 0.6133 ± 0.0180 | 1.0000 ± 0 | 128,668 ± 55,019 |
+| Sequential evolution | 0.8047 ± 0.0580 | 0.6953 ± 0.0786 | 104,097 ± 84,687 |
+
+- Joint evolution minus joint random candidate validation loss: −0.0216, 95% t
+  interval [−0.2172, 0.1740].
+- Joint evolution minus architecture-only candidate validation loss: +0.1871,
+  interval [0.0230, 0.3512]; architecture-only was better at selection fidelity.
+- Candidate count was matched, but consumed epochs and per-epoch work differed as
+  declared because early stopping, graph density, and operators differed.
+
+#### Cost and limitations
+
+- Candidate epochs: 29,823; candidate-training time 1,008.64 seconds; summed
+  search-run wall time 1,044.45 seconds.
+- Final epochs: 5,078; final-training time 200.38 seconds.
+- End-to-end wall time: 1,277.90 seconds (21.30 minutes).
+- Peak RSS: 564,624 KiB (approximately 551 MiB); CPU only.
+- Deviations: none. Runtime and artifact size were within the approved estimate.
+- Limitations: three outer seeds, 40 candidates from a huge joint space,
+  low-fidelity ranking, validation-loss-only fitness, no resource penalty, one
+  transductive graph, and direct masks that do not demonstrate scalability.
+
+### TEST-20261206-003 — Locked Phase 6 joint-search evaluation
+
+- Selection experiment: EXP-20261206-006.
+- Frozen evidence: 15 winners recorded before test access; SHA-256
+  `a26771ad12de349479c14c7d0cc73f447169677cb0f28377ea3f06c737929777`.
+- Retraining/test access: each winner retrained from scratch with seeds 901–903;
+  45 final records and exactly 45 locked test evaluations; zero during search.
+
+| Condition | Test accuracy | Test macro-F1 | Retained edges | Parameters |
+|---|---:|---:|---:|---:|
+| Joint evolution | 0.7407 ± 0.0205 | 0.7273 ± 0.0236 | 0.6405 ± 0.0988 | 79,324 ± 26,933 |
+| Joint random | 0.7486 ± 0.0402 | 0.7403 ± 0.0319 | 0.6764 ± 0.0217 | 97,356 ± 2,778 |
+| Graph-only evolution | 0.7786 ± 0.0124 | 0.7683 ± 0.0129 | 0.6914 ± 0.0758 | 23,063 ± 0 |
+| Architecture-only evolution | 0.7984 ± 0.0067 | 0.7902 ± 0.0075 | 1.0000 ± 0 | 128,668 ± 55,019 |
+| Sequential evolution | 0.7513 ± 0.0360 | 0.7433 ± 0.0310 | 0.6953 ± 0.0786 | 104,097 ± 84,687 |
+
+- Joint evolution minus joint random accuracy: −0.0079, 95% t interval
+  [−0.1364, 0.1206]; macro-F1 −0.0130, interval [−0.1318, 0.1058].
+- Joint evolution minus graph-only accuracy: −0.0379, interval
+  [−0.1195, 0.0438]; macro-F1 −0.0411, interval [−0.1315, 0.0494].
+- Joint evolution minus architecture-only accuracy: −0.0578, interval
+  [−0.1015, −0.0140]; macro-F1 −0.0629, interval [−0.1188, −0.0069].
+- Joint evolution minus sequential accuracy: −0.0107, interval
+  [−0.1511, 0.1297]; macro-F1 −0.0160, interval [−0.1510, 0.1189].
+- Interpretation: joint evolution produced the sparsest mean selected graphs but
+  did not improve predictive performance. Architecture-only was reliably more
+  accurate within this three-seed protocol. Joint random and sequential were also
+  numerically above joint evolution, with wide intervals. The RQ1 hypothesis is
+  not supported under D-014; this is a valid negative result, not a failed run.

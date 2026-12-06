@@ -30,6 +30,7 @@ For a change, add a dated note instead of erasing history. Approval should ident
 | D-011 | Approved | Phase 3 uses heterogeneous GCN/GraphSAGE/GAT layer sequences of depth 2–4, shared hidden widths 16/32/64, dropout 0/0.3/0.5, and optional residuals between equal-width hidden layers. | Freezes a moderate 2,025-specification architecture grammar before architecture search. | User instruction to begin the previously proposed moderate Phase 3 implementation, 2026-12-06 |
 | D-012 | Approved | Phase 4 compares evolutionary and uniform random architecture search under three search seeds and exactly 40 unique candidate evaluations per method/seed, using 60-epoch validation-loss fitness and locked post-search retraining. | Establishes a matched architecture-only search comparison before graph or joint search. | User instruction to begin the previously described Phase 4 protocol, 2026-12-06 |
 | D-013 | Approved | Phase 5 compares direct undirected-edge masks and compact label-free score/retention chromosomes, each under matched evolutionary and random search with three seeds and 40 candidates. | Establishes graph-only representation evidence before joint search without tuning a resource penalty to favor a method. | User approved the proposed moderate Phase 5 protocol and instructed implementation, 2026-12-06 |
+| D-014 | Approved | Phase 6 combines the direct edge mask with the D-011 architecture grammar and compares joint evolution, joint random, graph-only, architecture-only, sequential, and locked final outcomes under 40-evaluation budgets. | Tests RQ1 with required controls while preserving the Phase 4/5 fidelity and information boundary. | User instructed progression to Phase 6 after accepting the recommendation to use the direct representation, 2026-12-06 |
 
 ## Proposed algorithmic and experimental decisions
 
@@ -216,6 +217,42 @@ Before graph/search phases:
   supports correctness and feasibility, not novelty or scalability claims.
 - Supersedes / superseded by: resolves D-102 and D-103 for Phase 5 only; Phase 6
   must separately approve the graph representation used in the joint chromosome.
+
+### D-014 — Joint graph–architecture search and ablations
+
+- Status: Approved
+- Date: 2026-12-06
+- Owner/approver: research-group user in repository conversation.
+- Phase/RQ affected: Phase 6 and RQ1.
+- Decision: represent a candidate as a direct Boolean mask over the 5,278
+  canonical observed Cora edges plus one legal D-011 architecture. Compare five
+  conditions under outer seeds `[801, 802, 803]` and exactly 40 candidate fits per
+  condition/seed: joint evolution, joint uniform random search, graph-only
+  evolution with the Phase 1 GCN fixed, architecture-only evolution with the full
+  graph fixed, and sequential evolution. Sequential search allocates 20 fits to
+  graph search with the Phase 1 GCN, freezes its winner, then allocates 20 fits to
+  architecture search. Evolution uses population 10, two elites, tournament size
+  3, crossover probability 0.8, architecture mutation probability 0.2, and direct
+  per-edge mutation probability 0.01. Joint children vary both components;
+  controls vary only their authorized component. Candidate weights train for at
+  most 60 epochs/patience 15, with validation loss as sole fitness. After all 15
+  winners freeze, each retrains with seeds `[901, 902, 903]` for at most 200
+  epochs/patience 50 and receives one locked test evaluation.
+- Alternatives considered: compact graph genes; a resource/sparsity penalty;
+  unequal budgets for sequential search; reuse of Phase 4/5 results despite
+  different seeds; and a joint-only comparison against random.
+- Evidence or rationale: direct masks produced stronger predictive outcomes than
+  compact masks in Phase 5, although the within-representation GA advantage was
+  inconclusive. New matched controls avoid attributing differences caused by
+  seeds or budgets to joint search. Validation-loss-only fitness preserves
+  continuity; Phase 7 owns resource-aware objectives.
+- Consequences and follow-up: the direct joint chromosome is high-dimensional and
+  Cora-specific. Report accuracy/F1 jointly with retained edges, parameters,
+  messages, search cost, and uncertainty. Phase 6 cannot establish P4, robustness,
+  or scalability.
+- Supersedes / superseded by: resolves D-101 for Phase 6 and selects D-102's direct
+  representation for the joint chromosome; Phase 7 may change the fitness only
+  within a separately approved resource-aware protocol.
 
 ## Decision entry template
 

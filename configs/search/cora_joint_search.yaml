@@ -1,0 +1,47 @@
+experiment_name: cora_joint_graph_architecture_search
+device: cpu
+deterministic: true
+num_threads: 1
+
+dataset:
+  name: Cora
+  root: data/Planetoid
+  split: public
+  normalize_features: true
+  require_undirected: true
+
+candidate_training:
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  max_epochs: 60
+  patience: 15
+  min_delta: 0.0
+
+final_training:
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  max_epochs: 200
+  patience: 50
+  min_delta: 0.0
+
+search:
+  conditions: [joint_evolution, joint_random, graph_only, architecture_only, sequential]
+  search_seeds: [801, 802, 803]
+  candidate_budget: 40
+  sequential_graph_budget: 20
+  sequential_architecture_budget: 20
+  population_size: 10
+  elite_count: 2
+  tournament_size: 3
+  crossover_probability: 0.8
+  architecture_mutation_probability: 0.2
+  direct_mutation_probability: 0.01
+  final_evaluation_seeds: [901, 902, 903]
+
+evaluation:
+  inference_warmup: 5
+  inference_repeats: 30
+
+output:
+  root: results/joint_search
+  save_checkpoint: false

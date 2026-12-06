@@ -129,3 +129,22 @@ difference over direct random search, but the three-seed confidence interval
 included zero; compact evolution showed no advantage. See
 `docs/PHASE_5_SUMMARY.md` for results, costs, checksums, and limitations. Generated
 artifacts are written beneath `results/graph_search/` and remain ignored by Git.
+
+## Phase 6: Joint graph–architecture search
+
+Phase 6 combines direct undirected-edge masks with the frozen 2,025-architecture
+grammar. It compares joint evolution, joint random search, graph-only evolution,
+architecture-only evolution, and sequential graph-then-architecture evolution
+under equal 40-candidate budgets.
+
+Run the no-test smoke check:
+
+```bash
+.venv/bin/run-cora-joint-search --config configs/search/cora_joint_search.yaml --smoke
+```
+
+The completed protocol evaluated 600 candidates, froze 15 winners, and performed
+45 locked final retrains. Joint evolution selected the sparsest graphs but did not
+improve predictive performance; architecture-only was the strongest accuracy
+condition. See `docs/PHASE_6_SUMMARY.md` for paired intervals, costs, checksums,
+and limitations. Generated artifacts remain ignored beneath `results/joint_search/`.
