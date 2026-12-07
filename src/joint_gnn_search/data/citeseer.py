@@ -67,3 +67,45 @@ def validate_citeseer_contract(statistics: dict[str, Any]) -> None:
     }
     if raw_hashes != EXPECTED_CITESEER_RAW_SHA256:
         raise ValueError("CiteSeer raw-file checksums do not match the frozen Planetoid artifact.")
+
+
+def load_citeseer(config: DatasetConfig) -> tuple[Data, dict[str, Any]]:
+    """Load and validate the frozen PyG Planetoid CiteSeer public split."""
+    if config.name != "CiteSeer" or config.split != "public":
+        raise ValueError("The confirmation loader requires CiteSeer with the public split.")
+    dataset = Planetoid(
+        root=config.root,
+        name=config.name,
+        split=config.split,
+        transform=NormalizeFeatures() if config.normalize_features else None,
+    )
+    data = dataset[0]
+    validate_split_masks(data)
+    graph_stats = edge_statistics(data.edge_index, data.num_nodes)
+    if config.require_undirected and not graph_stats["is_undirected"]:
+        raise ValueError("CiteSeer input graph is not symmetric.")
+    files = []
+    for kind, paths in (("raw", dataset.raw_paths), ("processed", dataset.processed_paths)):
+        for path in paths:
+            file_path = Path(path)
+            if file_path.is_file():
+                files.append({"kind": kind, "path": str(file_path), "sha256": _sha256(file_path)})
+    statistics: dict[str, Any] = {
+        "source": "torch_geometric.datasets.Planetoid",
+        "name": config.name,
+        "split": config.split,
+        "normalize_features": config.normalize_features,
+        "num_nodes": int(data.num_nodes),
+        "num_features": int(dataset.num_features),
+        "num_classes": int(dataset.num_classes),
+        "split_counts": {
+            "train": int(data.train_mask.sum()),
+            "validation": int(data.val_mask.sum()),
+            "test": int(data.test_mask.sum()),
+            "unassigned": int((~(data.train_mask | data.val_mask | data.test_mask)).sum()),
+        },
+        "files": files,
+        **graph_stats,
+    }
+    validate_citeseer_contract(statistics)
+    return data, statistics
