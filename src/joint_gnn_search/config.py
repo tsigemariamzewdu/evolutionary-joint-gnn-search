@@ -163,6 +163,142 @@ class ArchitectureSearchExperimentConfig:
         return asdict(self)
 
 
+@dataclass(frozen=True)
+class GraphSearchProtocolConfig:
+    representations: list[str] = field(default_factory=lambda: ["direct", "compact"])
+    methods: list[str] = field(default_factory=lambda: ["evolution", "random"])
+    search_seeds: list[int] = field(default_factory=lambda: [601, 602, 603])
+    candidate_budget: int = 40
+    population_size: int = 10
+    elite_count: int = 2
+    tournament_size: int = 3
+    crossover_probability: float = 0.8
+    mutation_probability: float = 0.2
+    direct_mutation_probability: float = 0.01
+    minimum_retention: float = 0.1
+    maximum_retention: float = 0.9
+    preserve_connectivity: bool = False
+    final_evaluation_seeds: list[int] = field(default_factory=lambda: [701, 702, 703])
+
+
+@dataclass(frozen=True)
+class GraphSearchExperimentConfig:
+    experiment_name: str = "cora_graph_representation_search"
+    device: str = "cpu"
+    deterministic: bool = True
+    num_threads: int = 1
+    dataset: DatasetConfig = field(default_factory=DatasetConfig)
+    model: ModelConfig = field(default_factory=ModelConfig)
+    candidate_training: SearchTrainingConfig = field(default_factory=SearchTrainingConfig)
+    final_training: SearchTrainingConfig = field(
+        default_factory=lambda: SearchTrainingConfig(max_epochs=200, patience=50)
+    )
+    search: GraphSearchProtocolConfig = field(default_factory=GraphSearchProtocolConfig)
+    evaluation: EvaluationConfig = field(default_factory=EvaluationConfig)
+    output: OutputConfig = field(
+        default_factory=lambda: OutputConfig(root="results/graph_search")
+    )
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class JointSearchProtocolConfig:
+    conditions: list[str] = field(
+        default_factory=lambda: [
+            "joint_evolution",
+            "joint_random",
+            "graph_only",
+            "architecture_only",
+            "sequential",
+        ]
+    )
+    search_seeds: list[int] = field(default_factory=lambda: [801, 802, 803])
+    candidate_budget: int = 40
+    sequential_graph_budget: int = 20
+    sequential_architecture_budget: int = 20
+    population_size: int = 10
+    elite_count: int = 2
+    tournament_size: int = 3
+    crossover_probability: float = 0.8
+    architecture_mutation_probability: float = 0.2
+    direct_mutation_probability: float = 0.01
+    final_evaluation_seeds: list[int] = field(default_factory=lambda: [901, 902, 903])
+
+
+@dataclass(frozen=True)
+class JointSearchExperimentConfig:
+    experiment_name: str = "cora_joint_graph_architecture_search"
+    device: str = "cpu"
+    deterministic: bool = True
+    num_threads: int = 1
+    dataset: DatasetConfig = field(default_factory=DatasetConfig)
+    candidate_training: SearchTrainingConfig = field(default_factory=SearchTrainingConfig)
+    final_training: SearchTrainingConfig = field(
+        default_factory=lambda: SearchTrainingConfig(max_epochs=200, patience=50)
+    )
+    search: JointSearchProtocolConfig = field(default_factory=JointSearchProtocolConfig)
+    evaluation: EvaluationConfig = field(default_factory=EvaluationConfig)
+    output: OutputConfig = field(
+        default_factory=lambda: OutputConfig(root="results/joint_search")
+    )
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class ResourceAwareSearchProtocolConfig:
+    methods: list[str] = field(
+        default_factory=lambda: ["pareto_evolution", "pareto_random"]
+    )
+    constraint_names: list[str] = field(default_factory=lambda: ["high", "wide"])
+    minimum_retentions: list[float] = field(default_factory=lambda: [0.7, 0.5])
+    maximum_retention: float = 0.95
+    search_seeds: list[int] = field(default_factory=lambda: [1001, 1002, 1003])
+    candidate_budget: int = 60
+    population_size: int = 12
+    crossover_probability: float = 0.8
+    architecture_mutation_probability: float = 0.2
+    swap_fraction: float = 0.005
+    hypervolume_reference: list[float] = field(
+        default_factory=lambda: [2.5, 1.0, 10.0]
+    )
+    final_evaluation_seeds: list[int] = field(
+        default_factory=lambda: [1101, 1102, 1103]
+    )
+    fidelity_sample_size: int = 12
+    fidelity_seed: int = 1201
+    low_fidelity_epochs: int = 30
+    high_fidelity_epochs: int = 120
+
+
+@dataclass(frozen=True)
+class ResourceAwareExperimentConfig:
+    experiment_name: str = "cora_resource_aware_joint_search"
+    device: str = "cpu"
+    deterministic: bool = True
+    num_threads: int = 1
+    dataset: DatasetConfig = field(default_factory=DatasetConfig)
+    candidate_training: SearchTrainingConfig = field(
+        default_factory=lambda: SearchTrainingConfig(max_epochs=80, patience=20)
+    )
+    final_training: SearchTrainingConfig = field(
+        default_factory=lambda: SearchTrainingConfig(max_epochs=200, patience=50)
+    )
+    search: ResourceAwareSearchProtocolConfig = field(
+        default_factory=ResourceAwareSearchProtocolConfig
+    )
+    evaluation: EvaluationConfig = field(default_factory=EvaluationConfig)
+    output: OutputConfig = field(
+        default_factory=lambda: OutputConfig(root="results/resource_aware_search")
+    )
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
 ConfigSection = TypeVar("ConfigSection")
 
 
@@ -202,6 +338,72 @@ def load_config(path: str | Path) -> BaselineConfig:
         output=_parse_section(OutputConfig, raw.get("output"), "output"),
     )
     validate_config(config)
+    return config
+
+
+def load_citeseer_baseline_config(path: str | Path) -> BaselineConfig:
+    """Load the frozen post-confirmation CiteSeer GCN reference protocol."""
+
+    config_path = Path(path)
+    with config_path.open("r", encoding="utf-8") as handle:
+        raw = yaml.safe_load(handle) or {}
+    if not isinstance(raw, dict):
+        raise ValueError("Top-level configuration must be a mapping.")
+
+    section_names = {"dataset", "model", "training", "evaluation", "output"}
+    top_level_names = set(BaselineConfig.__dataclass_fields__) - section_names
+    unknown = set(raw) - section_names - top_level_names
+    if unknown:
+        raise ValueError(f"Unknown top-level configuration keys: {sorted(unknown)}")
+
+    config = BaselineConfig(
+        **{key: raw[key] for key in top_level_names if key in raw},
+        dataset=_parse_section(DatasetConfig, raw.get("dataset"), "dataset"),
+        model=_parse_section(ModelConfig, raw.get("model"), "model"),
+        training=_parse_section(TrainingConfig, raw.get("training"), "training"),
+        evaluation=_parse_section(EvaluationConfig, raw.get("evaluation"), "evaluation"),
+        output=_parse_section(OutputConfig, raw.get("output"), "output"),
+    )
+    expected = BaselineConfig(
+        experiment_name="citeseer_gcn_contextual_baseline",
+        dataset=DatasetConfig(name="CiteSeer"),
+        training=TrainingConfig(seeds=list(range(2301, 2311))),
+        output=OutputConfig(root="results/baseline_confirmation"),
+    )
+    if config != expected:
+        raise ValueError("CiteSeer contextual GCN configuration differs from D-017.")
+    return config
+
+
+def load_pubmed_baseline_config(path: str | Path) -> BaselineConfig:
+    """Load the frozen ten-seed PubMed GCN contextual protocol."""
+
+    config_path = Path(path)
+    with config_path.open("r", encoding="utf-8") as handle:
+        raw = yaml.safe_load(handle) or {}
+    if not isinstance(raw, dict):
+        raise ValueError("Top-level configuration must be a mapping.")
+    section_names = {"dataset", "model", "training", "evaluation", "output"}
+    top_level_names = set(BaselineConfig.__dataclass_fields__) - section_names
+    unknown = set(raw) - section_names - top_level_names
+    if unknown:
+        raise ValueError(f"Unknown top-level configuration keys: {sorted(unknown)}")
+    config = BaselineConfig(
+        **{key: raw[key] for key in top_level_names if key in raw},
+        dataset=_parse_section(DatasetConfig, raw.get("dataset"), "dataset"),
+        model=_parse_section(ModelConfig, raw.get("model"), "model"),
+        training=_parse_section(TrainingConfig, raw.get("training"), "training"),
+        evaluation=_parse_section(EvaluationConfig, raw.get("evaluation"), "evaluation"),
+        output=_parse_section(OutputConfig, raw.get("output"), "output"),
+    )
+    expected = BaselineConfig(
+        experiment_name="pubmed_gcn_contextual_baseline",
+        dataset=DatasetConfig(name="PubMed"),
+        training=TrainingConfig(seeds=list(range(2401, 2411))),
+        output=OutputConfig(root="results/baseline_confirmation"),
+    )
+    if config != expected:
+        raise ValueError("PubMed contextual GCN configuration differs from D-018.")
     return config
 
 
@@ -323,6 +525,200 @@ def load_architecture_search_config(
         raise ValueError("Phase 4 final-training protocol differs from D-012.")
     if config.search != expected.search:
         raise ValueError("Phase 4 search protocol differs from D-012.")
+    return config
+
+
+def load_graph_search_config(path: str | Path) -> GraphSearchExperimentConfig:
+    """Load the approved Phase 5 graph-representation search protocol strictly."""
+
+    config_path = Path(path)
+    with config_path.open("r", encoding="utf-8") as handle:
+        raw = yaml.safe_load(handle) or {}
+    if not isinstance(raw, dict):
+        raise ValueError("Top-level configuration must be a mapping.")
+    section_names = {
+        "dataset", "model", "candidate_training", "final_training", "search",
+        "evaluation", "output",
+    }
+    top_level_names = set(GraphSearchExperimentConfig.__dataclass_fields__) - section_names
+    unknown = set(raw) - section_names - top_level_names
+    if unknown:
+        raise ValueError(f"Unknown top-level configuration keys: {sorted(unknown)}")
+    config = GraphSearchExperimentConfig(
+        **{key: raw[key] for key in top_level_names if key in raw},
+        dataset=_parse_section(DatasetConfig, raw.get("dataset"), "dataset"),
+        model=_parse_section(ModelConfig, raw.get("model"), "model"),
+        candidate_training=_parse_section(SearchTrainingConfig, raw.get("candidate_training"), "candidate_training"),
+        final_training=_parse_section(SearchTrainingConfig, raw.get("final_training"), "final_training"),
+        search=_parse_section(GraphSearchProtocolConfig, raw.get("search"), "search"),
+        evaluation=_parse_section(EvaluationConfig, raw.get("evaluation"), "evaluation"),
+        output=_parse_section(OutputConfig, raw.get("output"), "output"),
+    )
+    expected = GraphSearchExperimentConfig()
+    if config.dataset.name != "Cora" or config.dataset.split != "public":
+        raise ValueError("Phase 5 uses the approved Cora public split.")
+    if config.device != "cpu" or config.num_threads != 1 or not config.deterministic:
+        raise ValueError("Phase 5 is frozen to deterministic one-thread CPU execution.")
+    if config.model != expected.model:
+        raise ValueError("Phase 5 keeps the approved Phase 1 GCN fixed.")
+    if config.candidate_training != expected.candidate_training or config.final_training != expected.final_training:
+        raise ValueError("Phase 5 training fidelity differs from D-013.")
+    if config.search != expected.search:
+        raise ValueError("Phase 5 search protocol differs from D-013.")
+    return config
+
+
+def load_joint_search_config(path: str | Path) -> JointSearchExperimentConfig:
+    """Load the approved Phase 6 matched joint-search protocol strictly."""
+
+    config_path = Path(path)
+    with config_path.open("r", encoding="utf-8") as handle:
+        raw = yaml.safe_load(handle) or {}
+    if not isinstance(raw, dict):
+        raise ValueError("Top-level configuration must be a mapping.")
+    section_names = {
+        "dataset", "candidate_training", "final_training", "search",
+        "evaluation", "output",
+    }
+    top_level_names = set(JointSearchExperimentConfig.__dataclass_fields__) - section_names
+    unknown = set(raw) - section_names - top_level_names
+    if unknown:
+        raise ValueError(f"Unknown top-level configuration keys: {sorted(unknown)}")
+    config = JointSearchExperimentConfig(
+        **{key: raw[key] for key in top_level_names if key in raw},
+        dataset=_parse_section(DatasetConfig, raw.get("dataset"), "dataset"),
+        candidate_training=_parse_section(SearchTrainingConfig, raw.get("candidate_training"), "candidate_training"),
+        final_training=_parse_section(SearchTrainingConfig, raw.get("final_training"), "final_training"),
+        search=_parse_section(JointSearchProtocolConfig, raw.get("search"), "search"),
+        evaluation=_parse_section(EvaluationConfig, raw.get("evaluation"), "evaluation"),
+        output=_parse_section(OutputConfig, raw.get("output"), "output"),
+    )
+    expected = JointSearchExperimentConfig()
+    if config.dataset.name != "Cora" or config.dataset.split != "public":
+        raise ValueError("Phase 6 uses the approved Cora public split.")
+    if config.device != "cpu" or config.num_threads != 1 or not config.deterministic:
+        raise ValueError("Phase 6 is frozen to deterministic one-thread CPU execution.")
+    if config.candidate_training != expected.candidate_training or config.final_training != expected.final_training:
+        raise ValueError("Phase 6 training fidelity differs from D-014.")
+    if config.search != expected.search:
+        raise ValueError("Phase 6 search protocol differs from D-014.")
+    return config
+
+
+def load_resource_aware_config(path: str | Path) -> ResourceAwareExperimentConfig:
+    """Load the approved Phase 7 Pareto-search protocol strictly."""
+
+    config_path = Path(path)
+    with config_path.open("r", encoding="utf-8") as handle:
+        raw = yaml.safe_load(handle) or {}
+    if not isinstance(raw, dict):
+        raise ValueError("Top-level configuration must be a mapping.")
+    section_names = {
+        "dataset", "candidate_training", "final_training", "search",
+        "evaluation", "output",
+    }
+    top_level_names = set(ResourceAwareExperimentConfig.__dataclass_fields__) - section_names
+    unknown = set(raw) - section_names - top_level_names
+    if unknown:
+        raise ValueError(f"Unknown top-level configuration keys: {sorted(unknown)}")
+    config = ResourceAwareExperimentConfig(
+        **{key: raw[key] for key in top_level_names if key in raw},
+        dataset=_parse_section(DatasetConfig, raw.get("dataset"), "dataset"),
+        candidate_training=_parse_section(SearchTrainingConfig, raw.get("candidate_training"), "candidate_training"),
+        final_training=_parse_section(SearchTrainingConfig, raw.get("final_training"), "final_training"),
+        search=_parse_section(ResourceAwareSearchProtocolConfig, raw.get("search"), "search"),
+        evaluation=_parse_section(EvaluationConfig, raw.get("evaluation"), "evaluation"),
+        output=_parse_section(OutputConfig, raw.get("output"), "output"),
+    )
+    expected = ResourceAwareExperimentConfig()
+    if config.dataset.name != "Cora" or config.dataset.split != "public":
+        raise ValueError("Phase 7 development uses Cora's approved public split.")
+    if config.device != "cpu" or config.num_threads != 1 or not config.deterministic:
+        raise ValueError("Phase 7 is frozen to deterministic one-thread CPU execution.")
+    if config.candidate_training != expected.candidate_training or config.final_training != expected.final_training:
+        raise ValueError("Phase 7 training fidelity differs from D-015.")
+    if config.search != expected.search:
+        raise ValueError("Phase 7 search protocol differs from D-015.")
+    return config
+
+
+def load_citeseer_confirmation_config(path: str | Path) -> ResourceAwareExperimentConfig:
+    """Load the frozen ten-seed CiteSeer confirmation protocol."""
+
+    config_path = Path(path)
+    with config_path.open("r", encoding="utf-8") as handle:
+        raw = yaml.safe_load(handle) or {}
+    if not isinstance(raw, dict):
+        raise ValueError("Top-level configuration must be a mapping.")
+    section_names = {
+        "dataset", "candidate_training", "final_training", "search",
+        "evaluation", "output",
+    }
+    top_level_names = set(ResourceAwareExperimentConfig.__dataclass_fields__) - section_names
+    unknown = set(raw) - section_names - top_level_names
+    if unknown:
+        raise ValueError(f"Unknown top-level configuration keys: {sorted(unknown)}")
+    config = ResourceAwareExperimentConfig(
+        **{key: raw[key] for key in top_level_names if key in raw},
+        dataset=_parse_section(DatasetConfig, raw.get("dataset"), "dataset"),
+        candidate_training=_parse_section(SearchTrainingConfig, raw.get("candidate_training"), "candidate_training"),
+        final_training=_parse_section(SearchTrainingConfig, raw.get("final_training"), "final_training"),
+        search=_parse_section(ResourceAwareSearchProtocolConfig, raw.get("search"), "search"),
+        evaluation=_parse_section(EvaluationConfig, raw.get("evaluation"), "evaluation"),
+        output=_parse_section(OutputConfig, raw.get("output"), "output"),
+    )
+    expected = ResourceAwareExperimentConfig(
+        experiment_name="citeseer_resource_aware_joint_confirmation",
+        dataset=DatasetConfig(name="CiteSeer"),
+        search=ResourceAwareSearchProtocolConfig(
+            search_seeds=list(range(2001, 2011)),
+            final_evaluation_seeds=[2101, 2102, 2103],
+            fidelity_seed=2201,
+        ),
+        output=OutputConfig(root="results/resource_aware_confirmation"),
+    )
+    if config != expected:
+        raise ValueError("CiteSeer confirmation configuration differs from D-016.")
+    return config
+
+
+def load_pubmed_feasibility_config(path: str | Path) -> ResourceAwareExperimentConfig:
+    """Load the one-outer-seed frozen-method PubMed feasibility protocol."""
+
+    config_path = Path(path)
+    with config_path.open("r", encoding="utf-8") as handle:
+        raw = yaml.safe_load(handle) or {}
+    if not isinstance(raw, dict):
+        raise ValueError("Top-level configuration must be a mapping.")
+    section_names = {
+        "dataset", "candidate_training", "final_training", "search",
+        "evaluation", "output",
+    }
+    top_level_names = set(ResourceAwareExperimentConfig.__dataclass_fields__) - section_names
+    unknown = set(raw) - section_names - top_level_names
+    if unknown:
+        raise ValueError(f"Unknown top-level configuration keys: {sorted(unknown)}")
+    config = ResourceAwareExperimentConfig(
+        **{key: raw[key] for key in top_level_names if key in raw},
+        dataset=_parse_section(DatasetConfig, raw.get("dataset"), "dataset"),
+        candidate_training=_parse_section(SearchTrainingConfig, raw.get("candidate_training"), "candidate_training"),
+        final_training=_parse_section(SearchTrainingConfig, raw.get("final_training"), "final_training"),
+        search=_parse_section(ResourceAwareSearchProtocolConfig, raw.get("search"), "search"),
+        evaluation=_parse_section(EvaluationConfig, raw.get("evaluation"), "evaluation"),
+        output=_parse_section(OutputConfig, raw.get("output"), "output"),
+    )
+    expected = ResourceAwareExperimentConfig(
+        experiment_name="pubmed_resource_aware_feasibility",
+        dataset=DatasetConfig(name="PubMed"),
+        search=ResourceAwareSearchProtocolConfig(
+            search_seeds=[2501],
+            final_evaluation_seeds=[2601, 2602, 2603],
+            fidelity_seed=2701,
+        ),
+        output=OutputConfig(root="results/resource_aware_feasibility"),
+    )
+    if config != expected:
+        raise ValueError("PubMed feasibility configuration differs from D-018.")
     return config
 
 
