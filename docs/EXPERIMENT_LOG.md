@@ -19,6 +19,11 @@
 | — | — | — | — | No experiments run | Not started | — | — | — | Initialization only |
 | EXP-20261205-001 | 2026-12-05 | 1 | Foundation | Cora GCN, five predeclared CPU seeds | Completed | `configs/baseline/cora_gcn.yaml` | `d623f451` + recorded dirty state | `results/baseline/cora_gcn_public_split_20261205T134705Z` | Validation accuracy 0.7916 ± 0.0043; training wall time 13.85 s total |
 | TEST-20261205-001 | 2026-12-05 | 1 | Foundation | Locked Cora test evaluation | Completed | Resolved config SHA-256 `073100e5...` | Same as EXP-20261205-001 | Same artifact | Test accuracy 0.8132 ± 0.0061; macro-F1 0.8019 ± 0.0065 |
+| EXP-20261205-002 | 2026-12-05 | 2 | RQ1 reference | Random/cosine/Jaccard retention grid | Completed | `configs/sparsification/cora_reference.yaml` | `d70080e` + recorded Phase 2 dirty state | `results/sparsification/cora_reference_sparsification_20261205T142319Z` | 36 graph conditions; 180 model fits; 456.24 s |
+| TEST-20261205-002 | 2026-12-05 | 2 | RQ1 reference | Locked sparsification-grid evaluation | Completed | Resolved config SHA-256 `2436cf93...` | Same as EXP-20261205-002 | Same artifact | Best observed sparse test accuracy: random 90%, 0.8020 ± 0.0053 |
+| EXP-20261206-001 | 2026-12-06 | 3 | Search foundation | Exhaustive architecture-space validation | Completed | `configs/architecture/cora_space_validation.yaml` | `d70080e` + recorded Phase 2/3 dirty state | `results/architecture_validation/cora_architecture_space_validation_20261206T074616Z` | 2,025/2,025 forward/backward checks passed |
+| EXP-20261206-002 | 2026-12-06 | 4 | RQ1 architecture ablation | Evolution vs random architecture search | Completed | `configs/search/cora_architecture_search.yaml` | `d70080e` + recorded Phase 2–4 dirty state | `results/architecture_search/cora_architecture_search_20261206T084656Z` | 240/240 candidates; zero failures; no test access |
+| TEST-20261206-001 | 2026-12-06 | 4 | RQ1 architecture ablation | Locked selected-architecture evaluation | Completed | Pre-test SHA-256 `3fda50cc...` | Same as EXP-20261206-002 | Same artifact | Evolution 0.7966 ± 0.0155 vs random 0.7997 ± 0.0102 accuracy |
 
 ## Compute estimate template (complete before approval)
 
@@ -337,3 +342,507 @@
   later smoke checks and EXP-20261205-001 completed after the fix.
 - Related code change and decision-log entry: `pyproject.toml` and environment
   reporting updated; no scientific-protocol decision changed.
+
+### EST-20261205-002 — Moderate Phase 2 reference sparsification grid
+
+- Related decision IDs / phase / RQ: D-003, D-004, D-005, D-009, D-010;
+  Phase 2; reference evidence for later RQ1 comparisons.
+- Purpose and stopping rule: compare full-graph, random, cosine-feature, and
+  Jaccard-neighborhood retention under the frozen D-010 grid. Each model stops at
+  200 epochs or after 50 epochs without validation-loss improvement; the complete
+  experiment stops after exactly 180 trained models or on any unhandled failure.
+- Methods and conditions: one shared 100% graph; three methods at 90%, 75%, 50%,
+  25%, and 10%; five random graph seeds where applicable; five model seeds.
+- Datasets / split IDs: checksum-validated PyG Planetoid Cora public split; 140
+  train, 500 validation, 1,000 test, and 1,068 unassigned nodes.
+- Number of independent search seeds: no search; five graph seeds for stochastic
+  sparsification and five model seeds in a full factorial random design.
+- Candidates per run: 36 graph conditions and 180 trained models total.
+- Candidate-training epochs or steps: at most 200 epochs per trained model.
+- Final retraining runs and epochs: no search/retraining stage; these are 180
+  independent reference-condition fits, at most 36,000 epochs total.
+- Estimated total candidate epochs/steps: 36,000 maximum epochs.
+- Estimated CPU/GPU-hours and method used to estimate: approximately 10–20 CPU
+  minutes (0.17–0.33 CPU-hours), extrapolating the Phase 1 mean of 2.77 training
+  seconds per 200-epoch fit and allowing additional scoring, inference, and JSON
+  reporting overhead; no GPU.
+- Estimated peak RAM/VRAM and storage: approximately 350 MiB RAM, no VRAM, and
+  less than 30 MiB result storage, based on Phase 1 and the successful Phase 2
+  smoke artifact.
+- Primary hard budget and enforcement mechanism: the versioned configuration
+  fixes conditions/seeds; the runner asserts the expected training-run count and
+  the trainer enforces 200 epochs and patience 50.
+- Search/final-training/inference costs kept separate: yes; no search occurs,
+  preprocessing, model training, and inference latency have separate fields.
+- Approval and date: explicitly approved by the user as the “moderate Phase 2
+  protocol” on 2026-12-05; implementation smoke grid completed without test access.
+
+### EXP-20261205-002 — Moderate Phase 2 reference sparsification grid
+
+#### Identity and intent
+
+- Date/time and timezone: 2026-12-05 17:23:19–17:30:55 Africa/Nairobi (UTC+03:00).
+- Owner/operator: `tsigemariam`, with repository-agent orchestration.
+- Phase and RQ: Phase 2; reference evidence for later RQ1 comparisons.
+- Hypothesis or purpose: quantify predictive and structural behavior as fixed-GCN
+  Cora input edges are retained randomly or by label-free feature/topology scores.
+- Related decision IDs: D-003, D-004, D-005, D-009, D-010.
+- Pre-run estimate ID and approval: EST-20261205-002; explicitly approved.
+- Status: completed.
+- Reason if failed/stopped/invalidated: not applicable; all conditions completed.
+
+#### Reproducibility
+
+- Git commit and dirty-worktree description: base commit
+  `d70080e7d2c3ea7e93376c53e986bbb2bba34c03`; the manifest records every Phase 2
+  modified/untracked path. The implementation must be committed before the base
+  revision alone can reproduce this run.
+- Command/entry point: `env -u PYTHONPATH .venv/bin/run-cora-sparsification --config configs/sparsification/cora_reference.yaml`.
+- Resolved configuration path and checksum:
+  `results/sparsification/cora_reference_sparsification_20261205T142319Z/resolved_config.json`;
+  SHA-256 `2436cf938693fb6fb11c5c5f3d79976808549b153a05cdaf099d904e407c1668`.
+  Source config SHA-256:
+  `12a69cd4138c398156dedaaf1fd9da7e9782e6b26a906ec4028c868de6b18b37`.
+- Dataset name, source, version/checksum: the same checksum-validated PyG Planetoid
+  Cora public dataset as EXP-20261205-001; all raw and processed hashes are in the
+  Phase 2 manifest.
+- Split policy and exact split ID/counts: public split; 140 train, 500 validation,
+  1,000 test, and 1,068 unassigned nodes.
+- Search seed(s): no search. Random graph seeds `101`, `202`, `303`, `404`, `505`.
+- Model/training/data-loader seed(s): `11`, `22`, `33`, `44`, `55`; full-batch
+  training has no stochastic data-loader process.
+- Perturbation/sparsification seed(s): the five graph seeds above for random;
+  cosine and Jaccard ranking are deterministic.
+- Python, PyTorch, PyG, CUDA and dependency versions: Python 3.10.12, PyTorch
+  2.6.0+cpu, PyG 2.8.1, NumPy 2.2.6, SciPy 1.15.3, PyYAML 6.0.4; CUDA absent.
+- Hardware, OS, CPU threads and device: x86_64 WSL2 Linux 6.6.87.2, one PyTorch
+  thread, CPU; specific processor model unavailable from the environment.
+- Artifact path, schema version and checksum:
+  `results/sparsification/cora_reference_sparsification_20261205T142319Z`;
+  schema `phase2-v1`; 218 files; artifact-set SHA-256
+  `c63e3cbb0b6a386f5fae005ca5a92fee48c4dff6a6f37d0ab67e430b2b8c0a8b`;
+  manifest SHA-256
+  `52b8a5603b2bf1b4e9f2074c43f117334cd0e2464b0452347bf2b9918135a4e2`.
+
+#### Protocol and information boundary
+
+- Method / comparator: shared full graph; random retention; endpoint cosine
+  feature similarity; endpoint open-neighborhood Jaccard similarity.
+- Graph encoding and edge-count convention: one canonical `(min(u,v), max(u,v))`
+  decision per observed non-self-loop undirected edge, decoded into two directions;
+  no connectivity repair; GCN self-loops remain model operations.
+- Architecture specification or search space: fixed Phase 1 GCN; no architecture
+  search.
+- Training schedule and validation-selection rule: the Phase 1 Adam/200-epoch/
+  patience-50 protocol; minimum validation loss selects each frozen checkpoint.
+- Fitness/objective: no search objective; predictive and structural metrics are
+  outcomes, not a combined score.
+- Primary budget, consumed budget and stopping rule: 36 graph conditions and 180
+  trained models completed; at most 200 epochs each; no retry or exclusion.
+- Candidate fidelity, caching, inheritance or weight sharing: independent model
+  initialization/training per record; cached adjacency normalization within one
+  model only; no inheritance or cross-condition weight sharing.
+- Allowed feature/topology information: random samples the observed edge set;
+  cosine uses all-node row-normalized features on observed edges; Jaccard uses full
+  observed topology. No scorer accepts labels or split masks.
+- Confirmation that test labels/metrics were unavailable to training/search:
+  confirmed. The manifest flag is false, every training history is test-free, and
+  each frozen model has exactly one post-selection test evaluation.
+
+#### Outcomes
+
+- Training and validation metrics: the full graph had validation accuracy
+  0.7916 ± 0.0043. At 90% retention, random, cosine, and Jaccard had 0.7863 ±
+  0.0031, 0.7568 ± 0.0058, and 0.7892 ± 0.0059 respectively. All retention-level
+  results are tabulated in `docs/PHASE_2_SUMMARY.md` and the manifest.
+- Graph metrics: all requested counts were exact. Isolates/components increased as
+  retention fell; at 50%, mean isolates were 505.8 random, 529 cosine, and 1,239
+  Jaccard. Full tables include largest-component size.
+- Representation-diversity metrics: not part of Phase 2.
+- Search wall time and CPU/GPU time: no search; total wall time 456.24 seconds and
+  summed model-training wall time 428.48 seconds; separate CPU time not measured;
+  no GPU.
+- Final retraining time: no search or separate retraining stage.
+- Peak RAM/VRAM: process maximum RSS 609,912 KiB (approximately 596 MiB); no VRAM.
+- Model parameters/FLOPs/latency/energy: fixed 23,063-parameter GCN; inference
+  latency is stored per model and aggregated per condition; FLOPs/energy unmeasured.
+- Invalid, duplicate, repaired and cached candidates: no candidates/search;
+  symmetry and duplicate invariants passed; connectivity was deliberately not
+  repaired.
+- Statistical summary and uncertainty: five model-seed marginal means define the
+  primary mean, sample SD, and 95% t interval. Random graph-seed marginal summaries
+  and paired deltas from the full graph are stored separately.
+- Raw observations: the 180 JSON records and 36 graph-condition records completed.
+  No sparse condition matched the full graph's observed mean test accuracy; this
+  is a Cora/fixed-GCN observation, not a general method ranking.
+
+#### Interpretation and audit
+
+- Does the outcome support, contradict, or leave the hypothesis unresolved? It
+  supports the operational validity of the Phase 2 graph utilities and shows a
+  measurable accuracy–retention/fragmentation trade-off. It does not answer the
+  later joint-search hypothesis.
+- Deviations from the approved protocol: none in the completed full grid.
+- Possible leakage, confounds, or validity threats: the study is transductive and
+  uses all-node features/topology as declared; Cora is small; only one fixed GCN is
+  used; future search choices must not be tuned to locked test outcomes.
+- Unexpected behavior and unsuccessful attempts: none in the full run. Jaccard
+  retention produced substantially more isolates than the other methods at the
+  same edge count, an observed outcome retained for later interpretation.
+- Decision: retain.
+- Follow-up action / decision-log update: group review Phase 2, commit/freeze the
+  implementation, and approve a formal Phase 3 architecture grammar before coding.
+
+### TEST-20261205-002 — Locked Phase 2 predictive evaluation
+
+- Selection experiment IDs: EXP-20261205-002.
+- Evidence that selection/configuration was frozen before test access: D-010 and
+  source/resolved configuration checksums freeze all methods, ratios, graph seeds,
+  and model seeds. A no-test smoke grid passed before the full command. Test values
+  were computed only after each validation-selected checkpoint was frozen.
+- Selected candidate/configuration checksum: no candidate was selected; all 180
+  predeclared conditions were evaluated. Resolved configuration SHA-256
+  `2436cf938693fb6fb11c5c5f3d79976808549b153a05cdaf099d904e407c1668`.
+- Retraining-from-scratch protocol and seeds: every condition/model-seed pair was
+  trained independently from scratch; random graph conditions crossed five graph
+  seeds with five model seeds.
+- Dataset/split/test-mask ID: checksum-validated Planetoid Cora public split;
+  1,000-node test mask.
+- Number of test evaluations performed: 180 total, exactly one per trained model.
+- Predictive metrics with uncertainty: full tables are in
+  `docs/PHASE_2_SUMMARY.md`. Full-graph accuracy was 0.8132 ± 0.0061. The highest
+  observed sparse mean was random 90% at 0.8020 ± 0.0053; its paired change from
+  full was −0.0112 with 95% t interval [−0.0153, −0.0072].
+- Robustness metrics with uncertainty: not part of Phase 2.
+- Inference/deployment metrics: per-condition inference latency and the fixed
+  23,063 parameters are recorded; retained-edge count/ratio and structural metrics
+  are deployment-relevant outcomes, not a search objective here.
+- Search cost: none.
+- Final-training cost: 428.48 seconds summed training wall time; 456.24 seconds
+  total experiment wall time; peak process RSS approximately 596 MiB.
+- Limitations and deviations: five model seeds, one small transductive graph, one
+  architecture, simple reference scorers, no connectivity repair, and no
+  multiplicity-adjusted hypothesis tests. Test outcomes cannot tune later phases.
+- Result artifact path and checksum: same artifact and checksums as
+  EXP-20261205-002.
+
+### EST-20261206-001 — Exhaustive Phase 3 architecture validation
+
+- Related decision IDs / phase / RQ: D-003, D-004, D-009, D-011; Phase 3;
+  architecture-space correctness before Phase 4 search.
+- Purpose and stopping rule: instantiate every legal D-011 architecture and run
+  one Cora CPU forward/backward pass using training labels only; complete all
+  2,025 specifications and fail the gate if any specification fails.
+- Methods and conditions: deterministic enumeration of the frozen heterogeneous
+  GCN/GraphSAGE/GAT grammar; no optimization step, validation selection, or test
+  evaluation.
+- Datasets / split IDs: checksum-validated Planetoid Cora public split; only the
+  140 training labels enter the smoke loss.
+- Number of independent search seeds: no search; deterministic validation seed 311.
+- Candidates per run: 2,025 architecture specifications.
+- Candidate-training epochs or steps: one forward/backward pass per specification;
+  no optimizer step.
+- Final retraining runs and epochs: not applicable.
+- Estimated total candidate epochs/steps: 2,025 forward/backward checks.
+- Estimated CPU/GPU-hours and method used to estimate: approximately 2–4 CPU
+  minutes (0.03–0.07 CPU-hours), extrapolated from a five-specification real-Cora
+  smoke mean of 0.060 seconds plus model construction and incremental JSON writes;
+  no GPU.
+- Estimated peak RAM/VRAM and storage: below approximately 700 MiB RAM, no VRAM,
+  and below 10 MiB result storage.
+- Primary hard budget and enforcement mechanism: exact deterministic enumeration
+  count 2,025, checked independently by the cardinality formula and runner.
+- Search/final-training/inference costs kept separate: no search, final training,
+  or inference benchmark occurs; per-specification validation time is recorded.
+- Approval and date: user directed immediate Phase 3 implementation on 2026-12-06
+  using the previously proposed moderate grammar; representative smoke passed 5/5.
+
+### EXP-20261206-001 — Exhaustive Phase 3 architecture-space validation
+
+#### Identity and intent
+
+- Date/time and timezone: 2026-12-06 10:46:16–10:47:51 Africa/Nairobi (UTC+03:00).
+- Owner/operator: `tsigemariam`, with repository-agent orchestration.
+- Phase and RQ: Phase 3; search-space foundation rather than a predictive RQ.
+- Hypothesis or purpose: demonstrate that every legal architecture in D-011 builds,
+  produces Cora logits, computes a training-only loss, and backpropagates through
+  every parameter before the space is exposed to Phase 4 search.
+- Related decision IDs: D-003, D-004, D-009, D-011.
+- Pre-run estimate ID and approval: EST-20261206-001; approved as recorded above.
+- Status: completed.
+- Reason if failed/stopped/invalidated: not applicable; zero failures.
+
+#### Reproducibility
+
+- Git commit and dirty-worktree description: base commit
+  `d70080e7d2c3ea7e93376c53e986bbb2bba34c03`; the manifest records the uncommitted
+  Phase 2 and Phase 3 state, so this base commit alone cannot reconstruct the run.
+- Command/entry point: `env -u PYTHONPATH .venv/bin/validate-cora-architectures --config configs/architecture/cora_space_validation.yaml`.
+- Resolved configuration path and checksum: configuration is embedded in the
+  manifest; source config SHA-256
+  `338f8a740c0368c074962fcf4d9641a20b1a3dae94d0dabd07b198901a89ab25`.
+- Dataset name, source, version/checksum: checksum-validated PyG Planetoid Cora;
+  complete hashes are embedded in the manifest.
+- Split policy and exact split ID/counts: public split; only 140 training labels
+  enter the backward-pass loss. Validation and test labels/metrics are unused.
+- Search seed(s): no search; deterministic validation seed 311.
+- Model/training/data-loader seed(s): seed 311 controls the deterministic sequence
+  of model initializations/dropout; no data loader.
+- Perturbation/sparsification seed(s): not applicable; full Cora graph.
+- Python, PyTorch, PyG, CUDA and dependency versions: captured in the manifest;
+  Python 3.10.12, PyTorch 2.6.0+cpu, PyG 2.8.1, CUDA absent.
+- Hardware, OS, CPU threads and device: x86_64 WSL2 Linux, one PyTorch thread, CPU.
+- Artifact path, schema version and checksum:
+  `results/architecture_validation/cora_architecture_space_validation_20261206T074616Z`;
+  schema `phase3-validation-v1`; manifest SHA-256
+  `bd56cd4b122c7c885954cf736e4f99d700bb1a27b649e2409e34e590aabe9995`;
+  artifact-set SHA-256
+  `0455d36c7ab8c74b8c20fa7ce1f1498e59a01176cb25268babca81ab8bc12210`.
+
+#### Protocol and information boundary
+
+- Method / comparator: exhaustive deterministic validation; no comparator.
+- Graph encoding and edge-count convention: unchanged full Cora graph; architecture
+  validation does not modify input edges.
+- Architecture specification or search space: D-011 heterogeneous GCN/GraphSAGE/
+  GAT grammar; depths 2–4, hidden widths 16/32/64, dropout 0/0.3/0.5, residual off
+  or on where legal; exact cardinality 2,025.
+- Training schedule and validation-selection rule: one forward/backward pass per
+  architecture, no optimizer step, checkpoint selection, or metric selection.
+- Fitness/objective: none; training cross-entropy exists only to verify gradients.
+- Primary budget, consumed budget and stopping rule: exactly 2,025 specifications;
+  all were consumed and checked.
+- Candidate fidelity, caching, inheritance or weight sharing: independently built
+  models, no cross-model caching, inheritance, sharing, or optimization.
+- Allowed feature/topology information: full transductive Cora features/topology;
+  only training labels enter loss.
+- Confirmation that test labels/metrics were unavailable to training/search: no
+  search and no validation/test label or metric access, confirmed by manifest.
+
+#### Outcomes
+
+- Training and validation metrics: no predictive training/validation result is
+  claimed; single-pass losses are diagnostic only.
+- Graph metrics: unchanged Phase 1 full graph.
+- Representation-diversity metrics: not measured.
+- Search wall time and CPU/GPU time: no search; 95.08 seconds wall time, CPU only.
+- Final retraining time: not applicable.
+- Peak RAM/VRAM: recorded in manifest; no VRAM.
+- Model parameters/FLOPs/latency/energy: parameters ranged 23,063–200,903;
+  directed edge-message proxy ranged 21,112–172,432; FLOPs/latency/energy were not
+  measured in this validation.
+- Invalid, duplicate, repaired and cached candidates: all 2,025 encodings unique;
+  zero legal specifications failed; invalid encodings are rejected by unit tests.
+- Statistical summary and uncertainty: not a repeated predictive experiment;
+  mean per-specification forward/backward time 0.0462 seconds, SD 0.0283.
+- Raw observations: 81 two-layer, 486 three-layer, and 1,458 four-layer specs;
+  1,053 residual-off and 972 residual-on specs; every output was `[2708, 7]` with
+  finite logits/loss and gradients for every trainable parameter.
+
+#### Interpretation and audit
+
+- Does the outcome support, contradict, or leave the hypothesis unresolved? It
+  satisfies the Phase 3 architecture-validity gate and supports beginning Phase 4;
+  it says nothing about which architecture is predictively best.
+- Deviations from the approved protocol: none observed.
+- Possible leakage, confounds, or validity threats: diagnostic losses share one
+  deterministic initialization stream and are not comparable performance results.
+  The working tree must be committed for revision-level reproducibility.
+- Unexpected behavior and unsuccessful attempts: none in the exhaustive run.
+- Decision: retain.
+- Follow-up action / decision-log update: commit/freeze Phases 2–3 and approve the
+  matched evolutionary/random Phase 4 budget and candidate-training fidelity.
+
+### EST-20261206-002 — Matched Phase 4 architecture search
+
+- Related decision IDs / phase / RQ: D-003, D-004, D-006, D-009, D-011, D-012;
+  Phase 4; architecture-only evolutionary versus random reference for RQ1.
+- Purpose and stopping rule: compare evolution and uniform random search under
+  identical 40-unique-candidate budgets for three outer seeds, then retrain only
+  the pre-test-frozen winners under the full protocol.
+- Methods and conditions: evolution and random; full Cora graph; exact D-011
+  architecture space; validation-loss fitness; no test access during search.
+- Datasets / split IDs: checksum-validated Planetoid Cora public split.
+- Number of independent search seeds: three (`401`, `402`, `403`).
+- Candidates per run: 40 unique architectures × two methods × three seeds = 240.
+- Candidate-training epochs or steps: at most 60 epochs with patience 15.
+- Final retraining runs and epochs: six selected method/outer-seed winners × three
+  evaluation seeds = 18 runs, at most 200 epochs with patience 50.
+- Estimated total candidate epochs/steps: 14,400 candidate epochs plus 3,600 final
+  retraining epochs maximum.
+- Estimated CPU/GPU-hours and method used to estimate: approximately 15–25 CPU
+  minutes (0.25–0.42 CPU-hours), scaling the successful 24-candidate/two-epoch
+  Cora smoke and Phase 1 full-training measurements; no GPU.
+- Estimated peak RAM/VRAM and storage: below approximately 700 MiB RAM, no VRAM,
+  and below 30 MiB JSON artifacts.
+- Primary hard budget and enforcement mechanism: exactly 40 unique evaluations per
+  method/outer seed; search code rejects duplicates and terminates on evaluation
+  count, independent of generations or cache events.
+- Search/final-training/inference costs kept separate: yes; search-run time and
+  candidate epochs, final-fit time, and inference latency have distinct fields.
+- Approval and date: user instructed immediate Phase 4 execution on 2026-12-06
+  after reviewing the matched moderate protocol; no-test smoke passed 24/24.
+
+### INC-20261206-001 — Concurrent Phase 4 sessions invalidated first full attempt
+
+- Affected experiment IDs: incomplete artifact
+  `cora_architecture_search_20261206T080656Z`.
+- Date discovered: 2026-12-06.
+- Description: a monitoring interruption left the original unified command session
+  alive even though it disappeared from the visible process listing. A resume was
+  started against the same output directory, so two deterministic processes
+  trained the same frozen searches concurrently and atomically replaced identical
+  per-run filenames. The pre-test checksum guard stopped the resumed process; the
+  stale process was then explicitly interrupted.
+- Impact on validity: both processes produced identical selected encodings and
+  validation fitness values, but shared CPU contention invalidates search-time
+  measurements. The stale process also completed ten of eighteen locked final
+  evaluations before interruption. No result from this attempt will be reported.
+- Corrective action: retained the artifact, marked the entire attempt invalid,
+  added an OS-level exclusive file lock to prevent concurrent writers, and require
+  a clean new experiment ID for the reportable rerun.
+- Runs invalidated or requiring repetition: all six searches and final evaluations
+  under `cora_architecture_search_20261206T080656Z` are invalidated and rerun.
+- Related code change and decision-log entry: exclusive `fcntl` lock added to the
+  Phase 4 runner; D-012 protocol is unchanged.
+
+### EXP-20261206-002 — Matched Phase 4 architecture search
+
+#### Identity and intent
+
+- Date/time and timezone: 2026-12-06 11:46:56–12:05:29 Africa/Nairobi (UTC+03:00).
+- Owner/operator: `tsigemariam`, with repository-agent orchestration.
+- Phase and RQ: Phase 4; architecture-only ablation supporting later RQ1.
+- Hypothesis or purpose: test whether evolution finds better validation-selected
+  architectures than uniform random search under the same architecture space,
+  information, candidate fidelity, outer seeds, and unique-candidate budget.
+- Related decision IDs: D-003, D-004, D-006, D-009, D-011, D-012.
+- Pre-run estimate ID and approval: EST-20261206-002; approved as recorded above.
+- Status: completed.
+- Reason if failed/stopped/invalidated: not applicable. The separate earlier
+  attempt is invalidated in INC-20261206-001 and contributes no result.
+
+#### Reproducibility
+
+- Git commit and dirty-worktree description: base commit
+  `d70080e7d2c3ea7e93376c53e986bbb2bba34c03`; manifest captures the uncommitted
+  Phase 2–4 state. This base commit alone cannot reconstruct the run.
+- Command/entry point: `env -u PYTHONPATH .venv/bin/run-cora-architecture-search --config configs/search/cora_architecture_search.yaml`.
+- Resolved configuration path and checksum:
+  `results/architecture_search/cora_architecture_search_20261206T084656Z/resolved_config.json`;
+  SHA-256 `97323cd7dfb1817783ec24f0bbe36849565efc237d24906e16f6a34a03eef1b9`.
+  Source config SHA-256:
+  `797c668726eca780d036858c29893582a54fbce482ba0e38a690171d3d58821c`.
+- Dataset name, source, version/checksum: checksum-validated PyG Planetoid Cora;
+  complete hashes are embedded in the manifest.
+- Split policy and exact split ID/counts: public split; 140 train, 500 validation,
+  1,000 test, and 1,068 unassigned nodes.
+- Search seed(s): outer seeds `401`, `402`, `403` for both methods.
+- Model/training/data-loader seed(s): candidate seeds deterministically derived from
+  outer seed plus encoding; final retraining seeds `501`, `502`, `503`; no loader.
+- Perturbation/sparsification seed(s): not applicable; full graph fixed.
+- Python, PyTorch, PyG, CUDA and dependency versions: captured in manifest; Python
+  3.10.12, PyTorch 2.6.0+cpu, PyG 2.8.1, CUDA absent.
+- Hardware, OS, CPU threads and device: x86_64 WSL2 Linux, one PyTorch thread, CPU.
+- Artifact path, schema version and checksum:
+  `results/architecture_search/cora_architecture_search_20261206T084656Z`;
+  schema `phase4-v1`; manifest SHA-256
+  `0fe0e2d5fa21ef2f736d85dcc1450fa1a0afd7c66aaad68d3549e389c0bb46d1`;
+  artifact-set SHA-256
+  `40207cd36b86395a43e9fc41492eebd5635c21b1ddb68c0de65b4fd380022ce8`.
+
+#### Protocol and information boundary
+
+- Method / comparator: population-based evolution versus uniform random sampling
+  without replacement.
+- Graph encoding and edge-count convention: no graph encoding; unchanged full Cora
+  graph for every candidate.
+- Architecture specification or search space: exact 2,025-spec D-011 grammar.
+- Training schedule and validation-selection rule: candidates train for at most 60
+  epochs/patience 15; minimum validation loss is fitness. Candidate checkpointing
+  uses validation loss only.
+- Fitness/objective: validation cross-entropy only; no parameter or message-cost
+  penalty.
+- Primary budget, consumed budget and stopping rule: exactly 40 unique candidate
+  evaluations × two methods × three outer seeds = 240/240 completed.
+- Candidate fidelity, caching, inheritance or weight sharing: no inheritance or
+  weight sharing. Evolution rejects duplicates and records cache hits; candidate
+  weights train independently under deterministic derived seeds.
+- Allowed feature/topology information: full transductive features/topology and
+  train/validation labels under their declared roles.
+- Confirmation that test labels/metrics were unavailable to training/search:
+  confirmed by 240 zero-test candidate records and test-free histories. Six winners
+  were frozen in `pretest_selection.json` before locked evaluation; SHA-256
+  `3fda50cc2f319925c1a121c2774f44cdd8adf70b2afc94ff4f41989770913b0e`.
+
+#### Outcomes
+
+- Training and validation metrics: evolution's mean best candidate validation loss
+  was 0.6261 ± 0.0329; random's was 0.6523 ± 0.0172. Paired evolution-minus-random
+  difference −0.0262, 95% t interval [−0.1299, 0.0776].
+- Graph metrics: unchanged full Cora graph.
+- Representation-diversity metrics: population encoding diversity is logged per
+  generation; node-representation diversity is not a Phase 4 measure.
+- Search wall time and CPU/GPU time: summed search-run wall time 714.25 seconds;
+  candidate-training wall time 700.14 seconds; CPU only.
+- Final retraining time: reported separately in TEST-20261206-001.
+- Peak RAM/VRAM: process maximum RSS 533,124 KiB (approximately 521 MiB); no VRAM.
+- Model parameters/FLOPs/latency/energy: winner costs stored individually;
+  architecture parameters/message proxy reported; FLOPs/energy unmeasured.
+- Invalid, duplicate, repaired and cached candidates: zero candidate failures;
+  evolution recorded nine duplicate/cache events and 46 repair operations; random
+  sampled without replacement and had zero duplicate/cache/repair events.
+- Statistical summary and uncertainty: three matched outer seeds; means, sample
+  SDs, and 95% t intervals. Candidate evaluation count is matched, while early
+  stopping yielded 5,783 evolution versus 5,660 random candidate epochs.
+- Raw observations: six complete search-run JSON files contain every encoding,
+  fitness, history, epoch count, trace, elite, diversity, duplicate, repair, and
+  best-so-far event.
+
+#### Interpretation and audit
+
+- Does the outcome support, contradict, or leave the hypothesis unresolved?
+  Evolution had lower observed mean candidate validation loss, but the paired
+  interval includes zero; advantage is unresolved at this budget.
+- Deviations from the approved protocol: none in the clean reportable run.
+- Possible leakage, confounds, or validity threats: only three outer seeds and 40
+  of 2,025 candidates per run; candidate early stopping makes epoch totals unequal;
+  low-fidelity rankings may not match full retraining; one small transductive graph.
+- Unexpected behavior and unsuccessful attempts: the invalid concurrent attempt is
+  fully documented in INC-20261206-001. Exclusive locking prevented recurrence.
+- Decision: retain the clean run.
+- Follow-up action / decision-log update: group review Phase 4, commit/freeze the
+  implementation, and approve Phase 5 graph representations/budgets.
+
+### TEST-20261206-001 — Locked Phase 4 selected-architecture evaluation
+
+- Selection experiment IDs: EXP-20261206-002.
+- Evidence that selection/configuration was frozen before test access: all six
+  searches completed and their winners/config checksum were written to
+  `pretest_selection.json` before any final retrain accessed the test mask. File
+  SHA-256: `3fda50cc2f319925c1a121c2774f44cdd8adf70b2afc94ff4f41989770913b0e`.
+- Selected candidate/configuration checksum: six exact encodings/specifications are
+  stored in the pre-test file; source config SHA-256 is
+  `797c668726eca780d036858c29893582a54fbce482ba0e38a690171d3d58821c`.
+- Retraining-from-scratch protocol and seeds: each method/outer-seed winner retrained
+  independently with seeds `501`, `502`, and `503`, at most 200 epochs/patience 50.
+- Dataset/split/test-mask ID: checksum-validated Planetoid Cora public split;
+  1,000-node test mask.
+- Number of test evaluations performed: 18, exactly one per final retrain.
+- Predictive metrics with uncertainty: evolution test accuracy 0.7966 ± 0.0155 and
+  macro-F1 0.7856 ± 0.0153; random accuracy 0.7997 ± 0.0102 and macro-F1 0.7897 ±
+  0.0108. Paired evolution-minus-random accuracy difference −0.0031, 95% t interval
+  [−0.0563, 0.0501]; no reliable predictive advantage is supported.
+- Robustness metrics with uncertainty: not part of Phase 4.
+- Inference/deployment metrics: evolution winners averaged 95,548 ± 2,199 parameters;
+  random winners averaged 129,932 ± 53,964. Cost was not fitness, so this is
+  incidental. Inference latency and directed messages are stored per retrain.
+- Search cost: 11,443 candidate epochs, 700.14 seconds candidate training, and
+  714.25 seconds summed search-run wall time.
+- Final-training cost: 1,688 epochs and 125.68 seconds summed training wall time;
+  total experiment wall time 1,113.70 seconds (18.56 minutes).
+- Limitations and deviations: primary uncertainty uses three outer-seed means after
+  averaging three retrains; intervals are wide. No graph optimization, resource
+  objective, robustness, or external baseline claim is made.
+- Result artifact path and checksum: same clean artifact and checksums as
+  EXP-20261206-002.

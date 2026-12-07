@@ -1,0 +1,17 @@
+experiment_name: cora_architecture_space_validation
+device: cpu
+deterministic: true
+num_threads: 1
+seed: 311
+expected_specifications: 2025
+
+dataset:
+  name: Cora
+  root: data/Planetoid
+  split: public
+  normalize_features: true
+  require_undirected: true
+
+output:
+  root: results/architecture_validation
+  save_checkpoint: false

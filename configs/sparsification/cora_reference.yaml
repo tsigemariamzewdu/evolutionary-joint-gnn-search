@@ -1,0 +1,43 @@
+experiment_name: cora_reference_sparsification
+device: cpu
+deterministic: true
+num_threads: 1
+
+dataset:
+  name: Cora
+  root: data/Planetoid
+  split: public
+  normalize_features: true
+  require_undirected: true
+
+model:
+  hidden_channels: 16
+  dropout: 0.5
+  add_self_loops: true
+  normalize_adjacency: true
+  cached_normalization: true
+
+training:
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  max_epochs: 200
+  patience: 50
+  min_delta: 0.0
+  seeds: [11, 22, 33, 44, 55]
+
+sparsification:
+  methods: [random, cosine, jaccard]
+  retention_ratios: [1.0, 0.9, 0.75, 0.5, 0.25, 0.1]
+  random_seeds: [101, 202, 303, 404, 505]
+  rounding: half_up
+  preserve_connectivity: false
+  transductive_all_node_features: true
+  transductive_full_topology: true
+
+evaluation:
+  inference_warmup: 5
+  inference_repeats: 30
+
+output:
+  root: results/sparsification
+  save_checkpoint: false

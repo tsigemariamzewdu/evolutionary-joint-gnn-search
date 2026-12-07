@@ -1,0 +1,44 @@
+experiment_name: cora_architecture_search
+device: cpu
+deterministic: true
+num_threads: 1
+
+dataset:
+  name: Cora
+  root: data/Planetoid
+  split: public
+  normalize_features: true
+  require_undirected: true
+
+candidate_training:
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  max_epochs: 60
+  patience: 15
+  min_delta: 0.0
+
+final_training:
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  max_epochs: 200
+  patience: 50
+  min_delta: 0.0
+
+search:
+  methods: [evolution, random]
+  search_seeds: [401, 402, 403]
+  candidate_budget: 40
+  population_size: 10
+  elite_count: 2
+  tournament_size: 3
+  crossover_probability: 0.8
+  mutation_probability: 0.2
+  final_evaluation_seeds: [501, 502, 503]
+
+evaluation:
+  inference_warmup: 5
+  inference_repeats: 30
+
+output:
+  root: results/architecture_search
+  save_checkpoint: false
