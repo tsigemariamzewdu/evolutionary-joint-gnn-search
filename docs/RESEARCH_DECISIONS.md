@@ -31,6 +31,11 @@ For a change, add a dated note instead of erasing history. Approval should ident
 | D-012 | Approved | Phase 4 compares evolutionary and uniform random architecture search under three search seeds and exactly 40 unique candidate evaluations per method/seed, using 60-epoch validation-loss fitness and locked post-search retraining. | Establishes a matched architecture-only search comparison before graph or joint search. | User instruction to begin the previously described Phase 4 protocol, 2026-12-06 |
 | D-013 | Approved | Phase 5 compares direct undirected-edge masks and compact label-free score/retention chromosomes, each under matched evolutionary and random search with three seeds and 40 candidates. | Establishes graph-only representation evidence before joint search without tuning a resource penalty to favor a method. | User approved the proposed moderate Phase 5 protocol and instructed implementation, 2026-12-06 |
 | D-014 | Approved | Phase 6 combines the direct edge mask with the D-011 architecture grammar and compares joint evolution, joint random, graph-only, architecture-only, sequential, and locked final outcomes under 40-evaluation budgets. | Tests RQ1 with required controls while preserving the Phase 4/5 fidelity and information boundary. | User instructed progression to Phase 6 after accepting the recommendation to use the direct representation, 2026-12-06 |
+| D-015 | Approved | Phase 7 develops topology-aware NSGA-II-style joint search over validation loss, retained edges, and normalized message cost, with matched random search, retention-constraint ablation, and fidelity-rank analysis. | Tests a method revision transparently without erasing Phase 6 or tuning from locked Cora test results. | User approved the preregistered resource-aware redesign, 2026-12-06 |
+| D-016 | Approved | Freeze the Phase 7 method and confirm it without algorithmic changes on CiteSeer using ten independent outer search seeds. | Separates Cora method development from a higher-powered, previously unevaluated-dataset confirmation and prevents result-driven tuning. | User explicitly requested unchanged CiteSeer confirmation with preferably ten seeds, 2026-12-06 |
+| D-017 | Approved | After confirmation, run the unchanged Phase 1 full-graph GCN on CiteSeer with ten new seeds as a contextual reference. | Determines whether the positive evolution-versus-random result is competitive with a standard model; it is post-confirmation context and cannot alter D-016. | User instructed immediate progression under the submission deadline, 2026-12-07 |
+| D-018 | Approved | Add PubMed as a third-dataset feasibility study: ten-seed fixed GCN plus one outer seed of the frozen Phase 7 protocol. | Supplies deadline-scoped third-dataset evidence while making the lack of repeated search seeds explicit. | User explicitly approved the faster PubMed feasibility route, 2026-12-07 |
+| D-019 | Approved | Use full-graph GCN and matched random search as the direct deadline comparators; classify GASSIP and EGNAS as published, unmatched context after a provenance/compatibility audit. | GASSIP has no located authoritative public code; EGNAS has incompatible dependencies, a search-time test-access conflict, and no input-graph optimization. | User approved the faster third-dataset and external-comparator route, 2026-12-07 |
 
 ## Proposed algorithmic and experimental decisions
 
@@ -41,7 +46,7 @@ For a change, add a dated note instead of erasing history. Approval should ident
 | D-103 | Proposed | Use a compact edge score combining feature similarity, neighborhood similarity, and structural importance; evolve simplex weights and retention. | Phase 5 | Define each score, preprocessing, normalization, ties, transductive boundary, and whether the constrained mask family is acceptable. |
 | D-104 | Proposed | Minimize validation loss plus retained-edge and normalized deployment-cost penalties. | Phase 4 for loss; Phase 7 for full objective | Choose loss versus selection metric, cost measure, normalization, coefficients, constraints, or Pareto treatment. |
 | D-105 | Proposed | Search GCN/GAT/GraphSAGE, 2–4 layers, hidden widths 16–64, heterogeneous layers, and residuals. | Phase 3 | Formalize allowable aggregators, heads, activations, dropout, normalization, residual projection, and output layer. |
-| D-106 | Proposed | Make GASSIP the primary differentiable joint comparator and investigate EGNAS as an evolutionary architecture comparator. | Phase 8 | Verify authoritative code, license, environment, protocol match, and achievable budget before claiming reproduction. |
+| D-106 | Superseded | Make GASSIP the primary differentiable joint comparator and investigate EGNAS as an evolutionary architecture comparator. | Phase 8 | D-019 resolves the deadline comparator set after the required audit; a future study may reopen an isolated reproduction. |
 | D-107 | Proposed | Use accuracy, a justified F1 metric, retained-edge ratio, representation distance/Dirichlet energy, wall/GPU time, peak memory, and inference cost. | Phases 1, 2, 7, and 9 respectively | Predeclare formulas, averaging, measurement tools, and primary/secondary outcomes. |
 | D-108 | Proposed | Use CPU-compatible code with optional CUDA. | Phase 1 | CPU supports correctness; approved GPU resources may be necessary for later matched searches. |
 | D-109 | Proposed | Use fixed-budget evolutionary and random search comparisons. | Phase 4 | Select the primary unit: candidate evaluations, trained epochs, wall time, GPU-hours, or a combination with a hard cap. |
@@ -253,6 +258,182 @@ Before graph/search phases:
 - Supersedes / superseded by: resolves D-101 for Phase 6 and selects D-102's direct
   representation for the joint chromosome; Phase 7 may change the fitness only
   within a separately approved resource-aware protocol.
+
+### D-015 — Topology-aware Pareto joint search
+
+- Status: Approved
+- Date: 2026-12-06
+- Owner/approver: research-group user in repository conversation.
+- Phase/RQ affected: Phase 7, P4, and later confirmatory RQ1 evaluation.
+- Decision: develop on Cora training/validation data using NSGA-II-style selection
+  over three minimization objectives: validation cross-entropy, retained unique
+  edge ratio, and directed-message cost normalized by the full-graph Phase 1 GCN.
+  Direct masks are repaired to give every originally non-isolated node minimum
+  degree one. Uniform graph crossover is followed by retention-preserving swaps
+  that preferentially remove low-priority and restore high-priority edges from an
+  equal-weight, label-free mixture of normalized cosine, Jaccard, and endpoint-
+  degree scores. Architecture variation remains D-011. Compare Pareto evolution
+  and matched Pareto random sampling under high `[0.70, 0.95]` and wide
+  `[0.50, 0.95]` retention constraints, seeds `[1001, 1002, 1003]`, and 60 unique
+  candidates per method/constraint/seed. Candidates use 80 epochs/patience 20.
+  Pareto hypervolume uses the fixed reference `(2.5, 1.0, 10.0)`. One compromise
+  per run is frozen by the equal-weight mean of each objective divided by its
+  fixed reference coordinate, retrained with
+  seeds `[1101, 1102, 1103]`, and receives one locked test evaluation. Separately,
+  12 predeclared random high-retention candidates use identical initial weights at
+  30 and 120 epochs to measure Spearman validation-loss rank agreement and top-
+  quartile overlap; this diagnostic does not change the current frozen run.
+- Alternatives considered: retrying Phase 6 seeds; test-guided retention choice;
+  scalar penalties; compact genes; no topology repair; accuracy-only fitness; and
+  omitting the random or constraint controls.
+- Evidence or rationale: Phase 6 demonstrated that validation-loss-only direct
+  joint search selected sparse but weak final models. Phase 2 validation/reference
+  evidence and graph-validity principles motivate studying high retention and
+  minimum-degree preservation, but two retention ranges prevent silently choosing
+  one favorable constraint. Resource objectives enter selection, establishing P4
+  if executed. Cora is now development evidence; later unchanged confirmation on
+  untouched datasets is required for a publishable superiority claim.
+- Consequences and follow-up: report all Pareto fronts, hypervolumes, compromise
+  outcomes, resource metrics, repair events, rank stability, costs, and negative
+  results. Do not overwrite or reinterpret Phase 6. No Cora outcome may tune the
+  method after locked Phase 7 evaluation.
+- Supersedes / superseded by: supersedes D-014 fitness and variation only for the
+  explicitly labeled Phase 7 method revision; D-014 remains the Phase 6 result.
+
+### D-016 — Frozen Phase 7 confirmation on CiteSeer
+
+- Status: Approved
+- Date: 2026-12-06
+- Owner/approver: research-group user in repository conversation.
+- Phase/RQ affected: Phase 7 confirmation, P4, and RQ1.
+- Decision: run the D-015 method unchanged on PyG Planetoid CiteSeer's public
+  split. The objectives, cost normalization, topology score, graph and
+  architecture operators, repair rule, two retention ranges, population size,
+  60-candidate budget, candidate and final training fidelities, hypervolume
+  reference, compromise rule, random comparator, and fidelity diagnostic remain
+  exactly as in D-015. Only the dataset and predeclared seeds change. Use ten
+  paired outer search seeds `[2001, ..., 2010]`, final-training seeds
+  `[2101, 2102, 2103]` for every frozen compromise, and fidelity seed `2201`.
+  Each outer seed is the statistical unit; the three retrains are averaged within
+  that unit. Report paired evolution-minus-random uncertainty separately for both
+  frozen constraints, without choosing a constraint from the outcome. Search and
+  fidelity analysis cannot access test metrics; the 40 compromises freeze before
+  120 locked final retrains and test evaluations.
+- Freeze evidence: the Cora Phase 7 config and three method files have SHA-256
+  values `fb8cc1e...`, `bc2ebd04...`, `3692038a...`, and `853e0dcf...`,
+  respectively. The confirmation entry point imports that runner and substitutes
+  only the checksum-validated CiteSeer loader. Exact hashes and the comparison
+  boundary are recorded in `docs/CITESEER_CONFIRMATION_PROTOCOL.md`.
+- Dataset boundary: before this decision, no CiteSeer predictive or test metric
+  had been computed. Contract inspection established 3,327 nodes, 3,703 features,
+  six classes, 4,552 unique undirected non-self-loop edges, and public split
+  counts 120/500/1,000 for train/validation/test. Raw Planetoid file hashes are
+  embedded in the loader and must match before execution.
+- Alternatives considered: five outer seeds; rerunning Cora; changing retention
+  bounds using Cora outcomes; changing the hypervolume reference for CiteSeer;
+  or keeping only the promising wide-constraint outcome. Ten seeds improve the
+  uncertainty estimate, while retaining both frozen constraints avoids selective
+  confirmation.
+- Consequences and follow-up: this run can provide cross-dataset confirmation or
+  a stronger negative/inconclusive result, but one additional small citation
+  graph cannot prove scalability or broad superiority. No Phase 7 method change
+  is permitted after the smoke check; any change would be a new, explicitly
+  labeled development phase and would invalidate the unchanged-confirmation claim.
+- Outcome note (2026-12-07): the unchanged ten-seed run completed. The primary
+  hypervolume intervals included zero under both constraints. Under the frozen
+  wide constraint, evolution nevertheless improved locked accuracy and Macro-F1
+  and lowered normalized message cost with paired 95% intervals excluding zero.
+  This supports a condition-specific predictive/resource claim, not universal
+  Pareto dominance; details are in `docs/CITESEER_CONFIRMATION_RESULTS.md`.
+- Supersedes / superseded by: does not supersede D-015; it freezes and transfers
+  D-015 to a new dataset.
+
+### D-017 — Post-confirmation full-graph CiteSeer GCN reference
+
+- Status: Approved
+- Date: 2026-12-07
+- Owner/approver: research-group user in repository conversation.
+- Phase/RQ affected: deadline-scoped Phase 8 foundation and RQ1 context.
+- Decision: apply the exact D-009 two-layer GCN architecture, optimizer,
+  validation-loss checkpointing, 200-epoch/patience-50 schedule, public split,
+  normalized features, and locked-test boundary to checksum-validated CiteSeer.
+  Use ten new deterministic seeds `[2301, ..., 2310]`. No hyperparameter may be
+  tuned from the completed D-016 result. The full observed graph is retained, so
+  retained-edge ratio and normalized directed-message cost are both 1.0.
+- Evidence or rationale: D-016 establishes a positive wide evolution-versus-random
+  predictive/message-cost comparison, but that alone does not show whether either
+  search condition is competitive with a conventional full-graph GCN. This small
+  internal reference is higher priority under the deadline than attempting an
+  unverified external reproduction.
+- Consequences and follow-up: report this as post-confirmation contextual evidence,
+  not part of the untouched confirmatory hypothesis. Use an independent two-sample
+  interval when comparing its ten model seeds with the ten outer-seed marginal
+  Phase 7 values; do not manufacture pairing. Completing this reference does not
+  complete Phase 8's GASSIP/EGNAS provenance and reproduction investigation.
+- Outcome note (2026-12-07): all ten runs completed. The full-graph GCN achieved
+  0.7068 accuracy and 0.6758 Macro-F1, both higher than wide evolution by
+  independent intervals excluding zero. Evolution reduced edges/messages but used
+  more parameters and higher measured latency. The positive D-016 claim is thus
+  limited to evolution versus matched random search.
+- Supersedes / superseded by: none; does not change D-009 or D-016.
+
+### D-018 — PubMed contextual baseline and one-seed feasibility transfer
+
+- Status: Approved
+- Date: 2026-12-07
+- Owner/approver: research-group user in repository conversation.
+- Phase/RQ affected: deadline-scoped Phases 8–9 feasibility and RQ1 context.
+- Decision: before observing any PubMed predictive metric, freeze the canonical
+  Planetoid public split and raw hashes. Run the unchanged D-009 full-graph GCN
+  under ten new seeds `[2401, ..., 2410]`. Separately transfer D-015 unchanged to
+  PubMed using one outer search seed `2501`, final seeds `[2601, 2602, 2603]`,
+  and fidelity seed `2701`. Keep both retention constraints, both methods, 60
+  candidates per run, candidate/final fidelities, objectives, operators,
+  hypervolume reference, compromise rule, and fidelity diagnostic unchanged.
+- Evidence or rationale: a full repeated PubMed confirmation and external-baseline
+  reproductions cannot safely fit the remaining CPU-only deadline. One complete
+  outer seed preserves the search method and budget while providing a third-
+  dataset feasibility check; the ten-seed fixed baseline supplies stable context.
+- Consequences and follow-up: the search result is descriptive and cannot support
+  uncertainty, significance, or a third-dataset confirmation claim. It must never
+  be pooled with Cora/CiteSeer as if all had equal replication. A later full study
+  needs at least five predeclared outer seeds and matched external comparators.
+- Outcome note (2026-12-07): all 240 candidates, 24 fidelity fits, and 12 final
+  retrains completed. Random search had higher Pareto hypervolume under both
+  constraints. Conditional on the single outer seed, evolution nevertheless
+  improved final accuracy over random by 0.0073 (high) and 0.0163 (wide) and
+  lowered normalized message cost; it was higher on every paired final seed.
+  The full-graph GCN remained more accurate, smaller, and faster. The PubMed
+  result is positive feasibility evidence only; details and limits are in
+  `docs/PUBMED_FEASIBILITY_RESULTS.md`.
+- Supersedes / superseded by: none; does not change D-015 or D-016.
+
+### D-019 — Deadline comparator classification after external audit
+
+- Status: Approved
+- Date: 2026-12-07
+- Owner/approver: research-group user in repository conversation.
+- Phase/RQ affected: Phase 8 and the deadline-scoped RQ1 comparison; future RQ2.
+- Decision: retain matched Pareto random search as the causal search-strategy
+  comparator and the locally executed full-graph GCN as contextual reference.
+  Include GASSIP and EGNAS only in a separately labelled published-results table.
+  Do not call either external method reproduced and do not calculate controlled
+  effects or runtime rankings against their paper values.
+- Evidence or rationale: the GASSIP paper and exact PDF checksum were verified,
+  but no authoritative public implementation, source version, software license,
+  or executable configuration was located. EGNAS has an official repository at
+  pinned commit `3a879036347e6d296ec678013f51816a18d850f3`, but no repository
+  license; its documented PyTorch 1.13/CUDA 11.7 stack is incompatible with the
+  validated CPU environment, its import smoke fails on missing `torch_scatter`,
+  and its released loop reads test accuracy every epoch. EGNAS also searches
+  architecture/hyperparameters rather than the input graph. Full details are in
+  `docs/BASELINE_REPRODUCTION_AUDIT.md`.
+- Consequences and follow-up: the deadline submission can make matched local
+  evolution-versus-random claims and show external paper numbers only as
+  unmatched context. RQ2 remains unanswered by controlled evidence. A future
+  comparison requires author code or a declared GASSIP reimplementation plus an
+  isolated EGNAS environment and a predeclared, leakage-safe matching protocol.
+- Supersedes / superseded by: supersedes D-106 for the current deadline only.
 
 ## Decision entry template
 

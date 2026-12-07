@@ -2,6 +2,12 @@
 
 Research code for studying derivative-free joint optimization of input-graph structure and GNN architecture. Development is phase-gated; see [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) and [`docs/RESEARCH_CONTEXT.md`](docs/RESEARCH_CONTEXT.md).
 
+The consolidated manuscript, generic PDF/DOCX review copies, method figure,
+author metadata, and final submission checklist are in
+[`paper/`](paper/README.md). The manuscript preserves the evidence hierarchy:
+CiteSeer is repeated confirmation, PubMed is one-outer-seed feasibility, and
+GASSIP/EGNAS are published unmatched context rather than reproduced baselines.
+
 ## Phase 1: Cora GCN baseline
 
 The current implementation is a configuration-driven, full-batch two-layer GCN baseline. It uses the PyTorch Geometric Planetoid Cora public split, training labels for gradient updates, validation labels for checkpoint selection, and test labels only in the final evaluation of a frozen checkpoint.
@@ -148,3 +154,78 @@ The completed protocol evaluated 600 candidates, froze 15 winners, and performed
 improve predictive performance; architecture-only was the strongest accuracy
 condition. See `docs/PHASE_6_SUMMARY.md` for paired intervals, costs, checksums,
 and limitations. Generated artifacts remain ignored beneath `results/joint_search/`.
+
+## Phase 7: Topology-aware resource-aware search
+
+Phase 7 is a preregistered method revision, not a favorable-seed rerun. It uses
+topology-aware edge swaps, minimum-degree repair, and Pareto selection over
+validation loss, retained edges, and normalized directed-message cost. Evolution
+is compared with matched random sampling under two retention constraints.
+
+Run the no-test smoke check:
+
+```bash
+.venv/bin/run-cora-resource-aware-search --config configs/search/cora_resource_aware_search.yaml --smoke
+```
+
+The completed protocol included 720 Pareto-search candidates, a 24-fit
+fidelity-rank study, 12 frozen compromises, and 36 locked final retrains. Wide
+evolution showed a promising mean accuracy/resource trade-off but did not beat
+random search reliably or in mean Pareto hypervolume. See
+`docs/PHASE_7_SUMMARY.md` for complete results and publication limitations.
+
+The unchanged confirmation uses CiteSeer and ten independent outer search seeds.
+Its predeclared boundary, budget, checksums, and interpretation rules are in
+`docs/CITESEER_CONFIRMATION_PROTOCOL.md`. Run the no-test smoke check with:
+
+```bash
+.venv/bin/run-citeseer-resource-aware-confirmation \
+  --config configs/search/citeseer_resource_aware_confirmation.yaml \
+  --smoke
+```
+
+The completed unchanged run evaluated 2,400 search candidates and 120 locked
+final retrains. Under the wide-retention condition, evolution improved CiteSeer
+accuracy by 4.51 percentage points and Macro-F1 by 4.20 points while reducing
+normalized message cost; paired ten-seed intervals excluded zero. The primary
+hypervolume comparison did not show an evolutionary advantage, so the evidence
+supports a condition-specific predictive/resource trade-off rather than general
+GA superiority. See `docs/CITESEER_CONFIRMATION_RESULTS.md` for the full audit.
+
+The next deadline-scoped Phase 8 foundation is an untuned, post-confirmation
+full-graph CiteSeer GCN reference. Its smoke command is:
+
+```bash
+.venv/bin/run-citeseer-gcn-contextual \
+  --config configs/baseline/citeseer_gcn_contextual.yaml \
+  --smoke
+```
+
+The ten-seed reference reached 0.7068 ± 0.0058 test accuracy, higher than wide
+evolution's 0.6885 ± 0.0162. Evolution retained about 29% fewer edges and used
+about 31% fewer normalized messages, but selected more parameters and had higher
+measured latency.
+
+Phase 8's external-baseline investigation is complete, but GASSIP and EGNAS were
+not reproduced. GASSIP had no authoritative public implementation located;
+EGNAS's official release has an incompatible legacy CUDA stack, a failed import
+smoke in this environment, and a search-time test-access conflict. They are
+published, unmatched context only. See `docs/BASELINE_REPRODUCTION_AUDIT.md` and
+`docs/PHASE_8_STATUS.md` for the provenance, protocol mapping, and claim rules.
+
+Deadline-scoped PubMed commands use a checksum-frozen public split. Run the
+no-test checks with:
+
+```bash
+.venv/bin/run-pubmed-contextual baseline --smoke
+.venv/bin/run-pubmed-contextual search --smoke
+```
+
+The full baseline uses ten seeds and completed at 0.7915 ± 0.0044 test accuracy
+and 0.7883 ± 0.0034 Macro-F1. The one-outer-seed search also completed. Random
+search had higher Pareto hypervolume under both constraints, while evolution's
+frozen final models were descriptively more accurate and used fewer normalized
+messages: +0.0073 accuracy under high retention and +0.0163 under wide retention.
+The standard GCN remained more accurate, smaller, and faster. This must be
+described as feasibility evidence rather than confirmation; see
+`docs/PUBMED_FEASIBILITY_RESULTS.md` for results, costs, hashes, and limitations.

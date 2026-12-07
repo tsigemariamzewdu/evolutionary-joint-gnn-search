@@ -30,6 +30,18 @@
 | EXP-20261206-005 | 2026-12-06 | 6 | Search foundation | Five-condition joint-search smoke check | Completed | `configs/search/cora_joint_search.yaml` | `8999076` + Phase 6 dirty state | `results/joint_search/cora_joint_graph_architecture_search_smoke_20261206T095433Z` | 40/40 candidates; zero failures; zero test evaluations |
 | EXP-20261206-006 | 2026-12-06 | 6 | RQ1 | Joint evolution and four matched controls | Completed | `configs/search/cora_joint_search.yaml` | `8999076` + recorded Phase 6 dirty state | `results/joint_search/cora_joint_graph_architecture_search_20261206T095245Z` | 600/600 candidates; zero failures; no test access |
 | TEST-20261206-003 | 2026-12-06 | 6 | RQ1 | Locked five-condition evaluation | Completed | Pre-test SHA-256 `a26771ad...` | Same as EXP-20261206-006 | Same artifact | Joint evolution 0.7407 accuracy at 64.1% edges; architecture-only 0.7984 at 100% |
+| EXP-20261206-007 | 2026-12-06 | 7 | P4 foundation | Pareto/topology-aware smoke check | Completed | `configs/search/cora_resource_aware_search.yaml` | `f3748db` + Phase 7 dirty state | `results/resource_aware_search/cora_resource_aware_joint_search_smoke_20261206T103847Z` | 32/32 search candidates and 8/8 fidelity fits; no test access |
+| EXP-20261206-008 | 2026-12-06 | 7 | P4 / RQ1 development | Topology-aware Pareto evolution vs random | Completed | `configs/search/cora_resource_aware_search.yaml` | `f3748db` + recorded Phase 7 dirty state | `results/resource_aware_search/cora_resource_aware_joint_search_20261206T104506Z` | 720/720 candidates; 24/24 fidelity fits; zero search test access |
+| TEST-20261206-004 | 2026-12-06 | 7 | P4 / RQ1 development | Locked Pareto-compromise evaluation | Completed | Pre-test SHA-256 `d46b4d21...` | Same as EXP-20261206-008 | Same artifact | Wide evolution 0.7541 vs random 0.7446 accuracy; interval includes zero |
+| EXP-20261206-009 | 2026-12-06 | 7 confirmation | P4 / RQ1 | Frozen Phase 7 CiteSeer smoke check | Completed | `configs/search/citeseer_resource_aware_confirmation.yaml` | `f3748db` + recorded Phase 7/confirmation dirty state | `results/resource_aware_confirmation/citeseer_resource_aware_joint_confirmation_smoke_20261206T140131Z` | 32/32 search candidates and 8/8 fidelity fits; no test access |
+| EXP-20261207-001 | 2026-12-06–07 | 7 confirmation | P4 / RQ1 | Frozen Phase 7 CiteSeer search and fidelity study | Completed | `configs/search/citeseer_resource_aware_confirmation.yaml` | `f3748db` + recorded Phase 7/confirmation dirty state | `results/resource_aware_confirmation/citeseer_resource_aware_joint_confirmation_20261206T140343Z` | 2,400/2,400 candidates; primary hypervolume advantage not established |
+| TEST-20261207-001 | 2026-12-07 | 7 confirmation | RQ1 | Locked CiteSeer compromise evaluation | Completed | Pre-test SHA-256 `40523207...` | Same as EXP-20261207-001 | Same artifact | Wide evolution +0.0451 accuracy and −0.2566 normalized messages vs random; paired intervals exclude zero |
+| EXP-20261207-002 | 2026-12-07 | 8 foundation | RQ1 context | Ten-seed full-graph CiteSeer GCN | Completed | `configs/baseline/citeseer_gcn_contextual.yaml` | `f3748db` + recorded dirty state | `results/baseline_confirmation/citeseer_gcn_contextual_baseline_20261207T081555Z` | 10/10 runs; test accuracy 0.7068 ± 0.0058 |
+| TEST-20261207-002 | 2026-12-07 | 8 foundation | RQ1 context | Locked full-graph CiteSeer GCN evaluation | Completed | Resolved config SHA-256 `2ddb1bcf...` | Same as EXP-20261207-002 | Same artifact | GCN outperformed wide evolution predictively; evolution retained fewer edges/messages |
+| EXP-20261207-003 | 2026-12-07 | 9 feasibility | RQ1 context | One-seed frozen Phase 7 transfer to PubMed | Completed | `configs/search/pubmed_resource_aware_feasibility.yaml` | `f3748db` + recorded dirty state | `results/resource_aware_feasibility/pubmed_resource_aware_feasibility_20261207T085122Z` | 240/240 candidates; random higher hypervolume in both constraints |
+| EXP-20261207-004 | 2026-12-07 | 8–9 context | RQ1 context | Ten-seed full-graph PubMed GCN | Completed | `configs/baseline/pubmed_gcn_contextual.yaml` | `f3748db` + recorded dirty state | `results/baseline_confirmation/pubmed_gcn_contextual_baseline_20261207T084935Z` | 10/10 runs; test accuracy 0.7915 +/- 0.0044 |
+| TEST-20261207-003 | 2026-12-07 | 8–9 context | RQ1 context | Locked full-graph PubMed GCN evaluation | Completed | Resolved config SHA-256 `073f8722...` | Same as EXP-20261207-004 | Same artifact | Macro-F1 0.7883 +/- 0.0034; test used exactly once per seed |
+| AUDIT-20261207-001 | 2026-12-07 | 8 | RQ2 feasibility | GASSIP/EGNAS provenance, protocol, and compatibility audit | Completed | D-019 audit rules | EGNAS `3a879036...`; local docs at recorded dirty state | `docs/BASELINE_REPRODUCTION_AUDIT.md` | GASSIP unavailable; EGNAS partial setup only; neither reproduced |
 
 ## Compute estimate template (complete before approval)
 
@@ -1132,3 +1144,481 @@
   accurate within this three-seed protocol. Joint random and sequential were also
   numerically above joint evolution, with wide intervals. The RQ1 hypothesis is
   not supported under D-014; this is a valid negative result, not a failed run.
+
+### EST-20261206-005 — Phase 7 topology-aware Pareto search
+
+- Date and owner: 2026-12-06; `tsigemariam`, with repository-agent orchestration.
+- Phase/property: Phase 7; resource-aware P4 and revised joint-search development.
+- Planned command: `env -u PYTHONPATH .venv/bin/run-cora-resource-aware-search --config configs/search/cora_resource_aware_search.yaml`.
+- Search work: two methods × two retention constraints × three seeds × 60 unique
+  candidates = 720 candidate fits, at most 57,600 epochs.
+- Fidelity work: 12 candidates at 30 and 120 epochs = 24 fits and 1,800 maximum
+  epochs, with identical initialization within each pair.
+- Final work: 12 frozen compromises × three seeds = 36 fits, at most 7,200 epochs,
+  with one locked test evaluation per fit.
+- Expected wall time: approximately 45–90 minutes on one CPU thread, including
+  topology-aware variation, Pareto bookkeeping, fidelity analysis, and final fits.
+- Expected memory/storage: approximately 650 MiB peak RSS and 180–260 MiB ignored
+  artifacts; no GPU memory.
+- Hard stopping rule: exact candidate counts; retention constraints enforced by
+  deterministic repair; no test access during search or fidelity analysis.
+- Approval status: implementation protocol approved by the user's instruction to
+  try the preregistered redesign; the user explicitly instructed execution of
+  Phase 7 after smoke verification on 2026-12-06.
+
+### EXP-20261206-007 — Phase 7 Pareto-search smoke verification
+
+- Date/time: 2026-12-06 13:38 Africa/Nairobi (UTC+03:00).
+- Purpose: exercise both retention constraints, both Pareto methods, topology
+  repair/variation, hypervolume, compromise freezing, and paired fidelity analysis
+  without test access.
+- Command: `env -u PYTHONPATH .venv/bin/run-cora-resource-aware-search --config configs/search/cora_resource_aware_search.yaml --smoke`.
+- Smoke protocol: seed 1001; eight unique candidates per method/constraint; two
+  candidate epochs; population four; four fidelity candidates at one/two epochs.
+- Artifact: `results/resource_aware_search/cora_resource_aware_joint_search_smoke_20261206T103847Z`;
+  schema `phase7-v1`; approximately 6.5 MiB.
+- Outcome: 32/32 search candidates and 8/8 fidelity fits completed; zero failures,
+  zero candidate/fidelity/final test evaluations, and four compromises froze.
+- Invariant audit: eight unique candidates per run; all high candidates retained
+  70–95%, all wide candidates retained 50–95%, every decoded graph had zero
+  isolated nodes, Pareto front sizes were 2–4, and all hypervolumes were finite and
+  positive. Low/high fidelity pairs used identical model seeds.
+- Smoke rank diagnostic: Spearman rho 0.80 over four two-epoch-scale samples; not
+  a scientific result because both the sample and fidelities are smoke-reduced.
+- Follow-up: obtain approval for EST-20261206-005 before the full reportable run.
+
+### EXP-20261206-008 — Phase 7 topology-aware Pareto search
+
+#### Identity and reproducibility
+
+- Date/time: 2026-12-06 13:45:06–14:36:13 Africa/Nairobi (UTC+03:00).
+- Purpose: evaluate a preregistered topology/resource-aware method revision on
+  Cora development data without erasing or rerunning Phase 6 for favorable seeds.
+- Related decision: D-015; phase/property: Phase 7 and P4.
+- Estimate/approval: EST-20261206-005; explicitly instructed by the user.
+- Command: `env -u PYTHONPATH .venv/bin/run-cora-resource-aware-search --config configs/search/cora_resource_aware_search.yaml`.
+- Base Git commit and dirty state: `f3748db355d8cf0fc1d7abea121bc7b1aa1ff313`;
+  manifest records all uncommitted Phase 7 paths.
+- Artifact: `results/resource_aware_search/cora_resource_aware_joint_search_20261206T104506Z`;
+  schema `phase7-v1`; 52 files; approximately 156 MiB.
+- Source config SHA-256:
+  `fb8cc1e6c7eec08891e958f8ffa0e480b7c75b8b2a853781a2dcfe19df6e503e`.
+- Resolved config SHA-256:
+  `da24f051a3c19c2ba6f490311600db91e96b60a2456cb7f43aa2e834502cae10`.
+- Manifest SHA-256:
+  `4d8cb825b815bd69e7d3aca1074a863d3566ffa7697340f0fc91d78100d5af63`.
+- Artifact-set SHA-256, excluding the run lock:
+  `2b1a9cd694be5e1a9fe8056e2102726da57c5bb0940867822dbace2ff6a860b4`.
+
+#### Protocol and audit
+
+- Search: 720/720 unique candidates; two methods × two retention constraints ×
+  three outer seeds × 60 candidates. Zero failures and zero search test accesses.
+- Fidelity diagnostic: 12 candidates × low/high fidelity = 24/24 fits, identical
+  initialization within pairs, and zero test access.
+- Constraints/invariants: all masks stayed within 70–95% or 50–95% as declared;
+  every candidate and final graph had zero isolated nodes and symmetric pairs.
+- Resource objective: directed messages normalized by the full-graph Phase 1 GCN
+  entered Pareto selection; resource awareness is implemented rather than merely
+  reported after selection.
+- Pareto/selection audit: every compromise belonged to its final nondominated
+  archive; 12 compromises froze before test access; pre-test SHA-256
+  `d46b4d21bf6094115758b6e913a7c66b1fa0ae49e6c9fcf8e810d24a82291ee5`.
+- Variation audit: 61,001 recorded deterministic graph/architecture repair
+  operations and zero duplicate proposals. High repair counts primarily reflect
+  minimum-degree restoration in independently sampled random graphs and are
+  retained as method cost, not hidden.
+
+#### Search outcomes
+
+| Constraint/method | Hypervolume | Front size | Selected validation loss | Retained edges | Normalized messages |
+|---|---:|---:|---:|---:|---:|
+| High evolution | 3.8790 ± 0.2724 | 13.3 | 0.8119 | 0.7961 | 0.7357 |
+| High random | 4.1886 ± 0.1430 | 9.7 | 0.7715 | 0.7815 | 1.0691 |
+| Wide evolution | 5.6454 ± 0.6274 | 13.3 | 0.8838 | 0.6633 | 0.9086 |
+| Wide random | 6.5014 ± 0.0704 | 11.7 | 0.8757 | 0.6180 | 0.9523 |
+
+- High evolution-minus-random hypervolume: −0.3097, 95% t interval
+  [−1.2989, 0.6796].
+- Wide evolution-minus-random hypervolume: −0.8560, interval
+  [−2.2402, 0.5282].
+- Random search had higher observed mean hypervolume under both constraints, but
+  three-seed intervals include zero. The primary Pareto-quality result therefore
+  does not establish an evolutionary advantage.
+
+#### Fidelity and cost
+
+- Fidelity rank agreement: Spearman rho 0.5385, descriptive p=0.0709; two of the
+  three high-fidelity top-quartile candidates also appeared in the low-fidelity
+  top quartile. Rank preservation is moderate, not strong.
+- Candidate epochs/training time: 42,140 epochs and 2,576.36 seconds.
+- Summed search-run wall time: 2,736.92 seconds.
+- Fidelity epochs/training time: 1,800 epochs and 92.90 seconds.
+- Final epochs/training time: 4,294 epochs and 208.64 seconds.
+- End-to-end wall time: 3,067.45 seconds (51.12 minutes).
+- Peak RSS: 603,372 KiB (approximately 589 MiB); CPU only.
+- Deviations: none. Runtime, memory, and artifact size were within estimate.
+
+### TEST-20261206-004 — Locked Phase 7 compromise evaluation
+
+- Selection experiment: EXP-20261206-008.
+- Frozen evidence: 12 selected compromises recorded before test access; SHA-256
+  `d46b4d21bf6094115758b6e913a7c66b1fa0ae49e6c9fcf8e810d24a82291ee5`.
+- Retraining/test access: 36 final records, exactly one locked test evaluation per
+  record, and zero during search/fidelity analysis.
+
+| Constraint/method | Test accuracy | Macro-F1 | Retained edges | Normalized messages | Parameters |
+|---|---:|---:|---:|---:|---:|
+| High evolution | 0.7611 ± 0.0462 | 0.7516 ± 0.0448 | 0.7961 | 0.7357 | 77,004 |
+| High random | 0.7696 ± 0.0195 | 0.7605 ± 0.0163 | 0.7815 | 1.0691 | 129,996 |
+| Wide evolution | 0.7541 ± 0.0154 | 0.7437 ± 0.0152 | 0.6633 | 0.9086 | 78,864 |
+| Wide random | 0.7446 ± 0.0203 | 0.7397 ± 0.0270 | 0.6180 | 0.9523 | 145,740 |
+
+- High evolution-minus-random accuracy: −0.0084, 95% t interval
+  [−0.1629, 0.1460]; message-cost difference −0.3334, interval
+  [−0.6782, 0.0114].
+- Wide evolution-minus-random accuracy: +0.0096, interval [−0.0095, 0.0286];
+  message-cost difference −0.0436, interval [−0.4409, 0.3537]; retained-edge
+  difference +0.0453, interval [−0.1129, 0.2036].
+- Interpretation: wide evolution has a promising positive mean accuracy difference
+  plus lower mean message and parameter costs, but retains more edges and has lower
+  mean search hypervolume. All paired intervals include zero. Phase 7 establishes
+  resource-aware capability P4 but does not establish GA superiority. Because Cora
+  is development data after prior test inspection, even a stronger difference
+  would require unchanged confirmation on untouched datasets.
+
+### EST-20261206-006 — Frozen Phase 7 CiteSeer confirmation
+
+- Related decision IDs / phase / RQ: D-015 and D-016; Phase 7 confirmation; P4
+  and RQ1.
+- Purpose and stopping rule: transfer the frozen Phase 7 method unchanged to the
+  previously unevaluated CiteSeer public split. Every search stops at exactly 60
+  unique candidates; early stopping may reduce epochs but not candidate counts.
+- Methods and conditions: Pareto evolution and matched Pareto random sampling
+  under both frozen high and wide retention constraints.
+- Dataset / split: checksum-validated PyG Planetoid CiteSeer public split; 120
+  train, 500 validation, 1,000 locked test, and 1,707 unassigned nodes. No
+  CiteSeer predictive or test metric was inspected before the protocol freeze.
+- Independent search seeds: ten paired outer seeds, 2001–2010.
+- Candidates per run: 60; 40 runs; 2,400 candidate evaluations total.
+- Training work: at most 192,000 candidate epochs; 24 fidelity fits totaling
+  1,800 fixed epochs; 40 compromises × three final seeds × at most 200 epochs =
+  24,000 final epochs; 217,800 maximum epochs across the separated stages.
+- Estimated wall time: approximately 6–9 CPU hours on the recorded one-thread
+  host. The CiteSeer smoke used the same 76 reduced epochs as the Cora smoke and
+  took 10.12 versus 4.25 summed training seconds (2.38×). Applying that ratio and
+  the 10/3 seed expansion to the 51.1-minute Cora run gives about 6.8 hours;
+  early-stopping differences justify the wider range. This calibration does not
+  alter the method or hard budget.
+- Estimated peak memory and storage: 0.9–1.1 GiB RAM, no GPU/VRAM, and
+  approximately 450–700 MiB of result artifacts plus the 49 MiB local dataset.
+- Primary hard budget: candidate evaluations, enforced inside each search and
+  audited in the manifest. Search, fidelity, final retraining, and inference
+  costs are recorded separately.
+- Approval: the user explicitly requested the unchanged CiteSeer confirmation
+  with at least five and preferably ten seeds on 2026-12-06; D-016 fixes ten.
+
+### EXP-20261206-009 — Frozen Phase 7 CiteSeer smoke check
+
+- Date/time: 2026-12-06 17:01:31–17:01:52 Africa/Nairobi (UTC+03:00).
+- Purpose: validate the dataset-only transfer, hard budgets, graph invariants,
+  and no-test boundary before the full ten-seed confirmation.
+- Related decisions/estimate: D-015, D-016, and EST-20261206-006.
+- Command: `env -u PYTHONPATH .venv/bin/run-citeseer-resource-aware-confirmation
+  --config configs/search/citeseer_resource_aware_confirmation.yaml --smoke`.
+- Artifact: `results/resource_aware_confirmation/citeseer_resource_aware_joint_confirmation_smoke_20261206T140131Z`;
+  schema `phase7-v1`; 5.7 MiB; artifact-set SHA-256
+  `f36a8de8d3a7827baf1b2065e780f78497074a7a4bbbf40723bf7732cd8b58c3`.
+- Manifest SHA-256:
+  `8f7ca39c5d0c3ffcfd77644cbf69bc4ef16dd5fdf2c4a0743efe0d1662a98eae`;
+  pre-test selection SHA-256:
+  `390c94313900eaeccb96431b75e41dfcbd7a8719cd9be3fa2b562d1700c0248d`.
+- Dataset audit: checksum-validated CiteSeer public split, 3,327 nodes, 3,703
+  features, six classes, 4,552 canonical undirected edges, and expected split
+  counts. The full graph has 48 originally isolated nodes.
+- Outcome: all 32 reduced search candidates completed and were unique; all eight
+  fidelity fits completed; final retrains and test evaluations were zero. Every
+  high candidate stayed in `[0.70, 0.95]`, every wide candidate stayed in
+  `[0.50, 0.95]`, and every candidate retained exactly the original 48 isolated
+  nodes without creating additional isolates. Pareto fronts and hypervolumes were
+  finite for all four runs.
+- Cost: 18.29 seconds recorded experiment wall time (20.91 seconds external),
+  10.12 summed training seconds, 888,216 KiB peak RSS, and CPU only. The 0.4
+  smoke Spearman correlation and zero top-quartile overlap are not scientific
+  outcomes because smoke reduced the sample and fidelities.
+- Freeze audit: all four Phase 7 method/config checksums still match D-016. No
+  method change or test-result inspection followed the smoke run.
+
+### EXP-20261207-001 — Frozen Phase 7 CiteSeer confirmation search
+
+#### Identity and audit
+
+- Date/time: 2026-12-06 17:03:43 to 2026-12-07 10:15:05 Africa/Nairobi.
+- Decisions/estimate: D-015, D-016, and EST-20261206-006; explicitly approved by
+  the user's instruction to run unchanged confirmation with preferably ten seeds.
+- Command: `env -u PYTHONPATH .venv/bin/run-citeseer-resource-aware-confirmation
+  --config configs/search/citeseer_resource_aware_confirmation.yaml`.
+- Artifact: `results/resource_aware_confirmation/citeseer_resource_aware_joint_confirmation_20261206T140343Z`;
+  schema `phase7-v1`; 165 files; approximately 457 MiB.
+- Search/fidelity: 2,400/2,400 candidate fits and 24/24 fidelity fits completed;
+  zero failures, zero duplicate proposals, zero cache hits, and zero test accesses.
+- Graph audit: every high candidate retained 0.7808–0.9499 and every wide
+  candidate 0.6637–0.9499; every graph retained the 48 original CiteSeer
+  isolates without creating new ones. There were 414,007 recorded deterministic
+  repair actions.
+- Frozen method hashes remained `fb8cc1e...`, `bc2ebd04...`, `3692038a...`, and
+  `853e0dcf...`, exactly matching D-016.
+- Pre-test freeze: all 40 compromises were recorded before test access under
+  SHA-256 `4052320748aa6ebf21c92b762e667b074c3174d76bdf9d5dfb1512859e57c96c`.
+
+#### Primary search result
+
+- High evolution hypervolume 2.8975 ± 0.1163 versus random 2.8479 ± 0.0536;
+  paired difference +0.0497, 95% interval [−0.0405, +0.1398], 8/10 wins.
+- Wide evolution hypervolume 4.3967 ± 0.2137 versus random 4.4574 ± 0.1234;
+  paired difference −0.0607, interval [−0.2168, +0.0953], 3/10 wins.
+- Conclusion: the preregistered primary hypervolume comparison does not establish
+  an evolutionary advantage under either frozen constraint.
+- Fidelity: Spearman ρ 0.7692, descriptive p 0.00345, with 1/3 top-quartile
+  overlap. Ranking fidelity is moderate-to-strong overall but imperfect at the top.
+
+#### Cost
+
+- Search: 134,409 epochs, 19,108.38 summed training seconds, and 19,730.50 summed
+  per-run wall seconds. Fidelity: 1,800 epochs and 254.24 training seconds.
+- Final retraining (reported separately): 18,789 epochs and 3,394.71 seconds.
+- Recorded end-to-end wall time: 61,882.74 seconds (17 h 11 m); external process
+  CPU utilization averaged 38% because of descheduling/interrupted monitoring.
+  Peak RSS was 888,212 KiB (about 867 MiB), CPU only.
+- Deviation: wall time exceeded the 6–9 hour estimate, while 6.32 hours of summed
+  model-training work matched it. Budgets, fidelities, seeds, and method did not
+  deviate.
+- Manifest SHA-256:
+  `11c393a38d9bff8b79f3c97f5abea9e64dc270f2dac72582de8c40abbdf10a6b`;
+  artifact-set SHA-256 excluding the lock:
+  `b69b9a43293d1b5054dcbd148fdc1a054bde10651ae7fe6c654388b377c3aa62`.
+
+### TEST-20261207-001 — Locked CiteSeer compromise evaluation
+
+- Selection experiment: EXP-20261207-001.
+- Frozen evidence: 40 compromises and pre-test SHA-256 `4052320748...e57c96c`.
+- Evaluation: three from-scratch retrains per compromise using seeds 2101–2103;
+  120 records and exactly 120 locked test evaluations; zero failures.
+
+| Constraint/method | Test accuracy | Macro-F1 | Retained edges | Normalized messages | Parameters |
+|---|---:|---:|---:|---:|---:|
+| High evolution | 0.6838 ± 0.0281 | 0.6551 ± 0.0253 | 0.8099 | 0.7723 | 279,728 |
+| High random | 0.6620 ± 0.0364 | 0.6308 ± 0.0331 | 0.8146 | 1.0773 | 157,031 |
+| Wide evolution | 0.6885 ± 0.0162 | 0.6571 ± 0.0173 | 0.7092 | 0.6927 | 284,890 |
+| Wide random | 0.6435 ± 0.0467 | 0.6151 ± 0.0430 | 0.7106 | 0.9493 | 179,270 |
+
+- High evolution-minus-random accuracy +0.0219, paired 95% interval
+  [−0.0159, +0.0596]; Macro-F1 +0.0243 [−0.0108, +0.0595]; normalized messages
+  −0.3050 [−0.4668, −0.1433]. Predictive intervals cross zero, while message
+  cost is reliably lower.
+- Wide evolution-minus-random accuracy +0.0451, interval [+0.0137, +0.0764];
+  Macro-F1 +0.0420 [+0.0131, +0.0709]; normalized messages −0.2566
+  [−0.4385, −0.0748]; retained-edge difference −0.0014
+  [−0.0401, +0.0373].
+- High evolution-minus-random measured inference latency was +59.42 ms, interval
+  [+0.27, +118.57]; wide latency was +16.17 ms [−52.85, +85.19]. Lower message
+  proxy therefore did not establish lower measured latency.
+- Interpretation: the frozen wide condition supports a positive predictive and
+  message-cost trade-off across ten paired outer seeds. It does not overturn the
+  negative/inconclusive primary hypervolume result, establish parameter or
+  runtime efficiency, prove scalability, or justify universal GA-superiority
+  claims. See `docs/CITESEER_CONFIRMATION_RESULTS.md` for the complete boundary.
+
+### EST-20261207-001 — Contextual full-graph CiteSeer GCN
+
+- Related decision/phase/RQ: D-017; Phase 8 foundation; RQ1 context.
+- Purpose: contextualize the D-016 evolution-versus-random result with an untuned
+  standard GCN while preserving the completed confirmation.
+- Protocol: checksum-validated CiteSeer public split; exact D-009 model/training
+  protocol; ten new seeds 2301–2310; validation-loss checkpoint selection and one
+  locked test evaluation per seed.
+- Hard budget: ten runs × at most 200 epochs = at most 2,000 epochs; early stopping
+  may reduce epochs but not the number of seeds.
+- Estimated cost: approximately 2–5 CPU minutes based on the existing CiteSeer
+  smoke/full-training measurements; under 1 GiB peak RAM and under 5 MiB results.
+- Cost separation: this is neither search nor final training for D-016; its time,
+  latency, and test accesses are reported as an independent contextual experiment.
+- Approval: user instructed immediate progression on 2026-12-07 because the
+  submission deadline is near.
+
+### EXP-20261207-002 — Contextual full-graph CiteSeer GCN
+
+- Date/time: 2026-12-07 11:15:55–11:16:48 Africa/Nairobi.
+- Decision/estimate: D-017 and EST-20261207-001.
+- Command: `env -u PYTHONPATH .venv/bin/run-citeseer-gcn-contextual --config
+  configs/baseline/citeseer_gcn_contextual.yaml`.
+- Smoke verification: one seed × two epochs completed with zero test evaluations
+  at `results/baseline_confirmation/citeseer_gcn_contextual_baseline_smoke_20261207T081926Z`.
+- Full artifact: `results/baseline_confirmation/citeseer_gcn_contextual_baseline_20261207T081555Z`;
+  approximately 696 KiB; ten seeds and ten exactly-once locked test evaluations.
+- Protocol: checksum-validated CiteSeer public split; full observed graph; exact
+  D-009 two-layer 16-hidden GCN and training schedule; no test metrics used for
+  training or checkpoint selection.
+- Outcome: test accuracy 0.7068 ± 0.0058, Macro-F1 0.6758 ± 0.0065, validation
+  accuracy 0.7004 ± 0.0109, 59,366 parameters, and 6.68 ± 0.28 ms inference.
+  All ten runs completed 200 epochs; best epoch averaged 199.9.
+- Cost: 2,000 epochs; 46.07 summed training seconds; 53.07 seconds external wall
+  time; 439,496 KiB peak RSS; CPU only; zero failures.
+- Checksums: source config `91b1d21b3370038e22f58cd5d02af5aaabb49973e83688ba2aa87dd1f7a3e080`;
+  resolved config `2ddb1bcfd6747cdddd475ab123f307ea7b27b9efbdc92b8840018600b9ead99c`;
+  manifest `0ddf30dd5023d521f2b13ed1cb52f735431e798b215680c4450a25dd9544af92`;
+  artifact set `fa765a6de93dcf753df99c0ba3cb56feb26043ab8da38542cb3cdd8d1bbab560`.
+
+### TEST-20261207-002 — Standard GCN context for wide evolution
+
+- Compared units: ten independent wide-evolution outer-seed marginal values from
+  TEST-20261207-001 and ten independent GCN model seeds from EXP-20261207-002.
+  Welch intervals are used; this is not a paired or preregistered confirmation.
+- Wide evolution minus GCN accuracy: −0.0183, 95% interval
+  [−0.0302, −0.0063]; Macro-F1 −0.0187 [−0.0315, −0.0060].
+- Evolution minus GCN retained-edge ratio: −0.2908
+  [−0.3126, −0.2690]; normalized messages −0.3073
+  [−0.4261, −0.1885].
+- Evolution minus GCN parameters: +225,524 [125,967, 325,080]; measured
+  inference latency +85.32 ms [40.05, 130.58].
+- Interpretation: evolution's positive result is relative to matched random search.
+  Against a standard GCN it trades approximately 1.83 accuracy points for about
+  29% fewer input edges and 31% fewer directed messages, while using a larger and
+  slower architecture. This is contextual evidence and cannot be used to retune
+  D-016.
+
+### EST-20261207-002 — Deadline-scoped PubMed feasibility study
+
+- Related decision/phase/RQ: D-018; Phases 8–9 feasibility; RQ1 context.
+- Dataset: checksum-frozen Planetoid PubMed public split; 19,717 nodes, 500
+  features, three classes, 44,324 canonical undirected edges, and split counts
+  60 train/500 validation/1,000 locked test/18,157 unassigned.
+- Baseline budget: ten fixed-GCN seeds × at most 200 epochs = 2,000 epochs.
+- Search budget: two methods × two constraints × one outer seed × 60 candidates
+  = 240 candidate fits and at most 19,200 candidate epochs.
+- Separate work: 24 fidelity fits/1,800 epochs and four compromises × three final
+  seeds = 12 retrains/at most 2,400 epochs.
+- Initial estimate before PubMed smoke calibration: 2–4 CPU hours, approximately
+  1–1.5 GiB peak RAM, and 100–250 MiB result storage.
+- Smoke calibration (artifact
+  `pubmed_resource_aware_feasibility_smoke_20261207T084452Z`): 32/32 unique
+  candidate evaluations, eight fidelity fits, zero final retrains, 388.00 s
+  elapsed, 1,020,920 KiB maximum RSS, and 53 MiB of artifacts. Every retained
+  graph had zero isolated nodes, both retention ranges were respected, and no
+  test metric was evaluated or used.
+- Updated full-run estimate: 2.5–4 CPU hours, about 1–1.5 GiB peak RAM, and
+  approximately 0.4–0.6 GiB of ignored result artifacts. The hard candidate,
+  fidelity, and final-retrain budgets remain unchanged after calibration.
+- Information boundary: no PubMed predictive/test metric was observed before
+  freezing raw hashes, settings, and seeds. Search/fidelity remain test-blind;
+  compromises freeze before locked evaluation.
+- Approval: user explicitly approved the faster PubMed route on 2026-12-07.
+
+### EXP-20261207-004 / TEST-20261207-003 — PubMed full-graph GCN context
+
+- Date/time: 2026-12-07 11:49:35–11:50:51 Africa/Nairobi.
+- Decision/estimate: D-018 and EST-20261207-002.
+- Command: `env -u PYTHONPATH .venv/bin/run-pubmed-contextual baseline
+  --config configs/baseline/pubmed_gcn_contextual.yaml`.
+- Smoke artifact:
+  `results/baseline_confirmation/pubmed_gcn_contextual_baseline_smoke_20261207T084750Z`;
+  one seed, two epochs, and zero test evaluations.
+- Full artifact:
+  `results/baseline_confirmation/pubmed_gcn_contextual_baseline_20261207T084935Z`;
+  approximately 656 KiB.
+- Protocol: checksum-validated Planetoid PubMed public split, full observed graph,
+  exact D-009 two-layer 16-hidden GCN and training schedule, ten fixed seeds
+  2401–2410, and no test metric used in training or checkpoint selection.
+- Outcome: 10/10 runs completed; test accuracy `0.7915 +/- 0.0044`, test
+  Macro-F1 `0.7883 +/- 0.0034`, validation accuracy `0.7966 +/- 0.0049`, 8,067
+  trainable parameters, and median inference latency `11.34 +/- 0.39` ms.
+- Boundary: each seed evaluated the locked test set exactly once after selection;
+  total test evaluations were 10.
+- Cost: 2,000 actual epochs (1,937 is the sum of selected best epochs); 71.08
+  summed training seconds; 78.82 seconds
+  external wall time; 480,180 KiB peak RSS; CPU only; zero failures.
+- Checksums: source config
+  `3ee5b8b67fd55850d5305b60636b460a811ce2c620573ee059730b5f11e709a5`;
+  resolved config
+  `073f87227ad7257a8024c78d9ac84aea39bcf9146dd38d67381de49d35470560`;
+  manifest
+  `ae74dc09dba9c61f9c258d3399f8b9504afb457beaf0670aec829a3571b2679f`;
+  artifact set
+  `c5f514475d0472ccbc0166c9062d04076c79766c6deac12956d4088a776f8add`.
+
+### AUDIT-20261207-001 — GASSIP and EGNAS reproduction feasibility
+
+- Decision/phase/RQ: D-019; Phase 8; future controlled RQ2.
+- GASSIP: verified KDD 2024 paper and CC BY 4.0 paper license; exact reviewed
+  PDF SHA-256
+  `f17765bdb07f929674c89dfcc9bc85338afba5ea12dac59869dfb45af0909357`.
+  Targeted searches found no authoritative public implementation or software
+  license. Classification: unavailable for reproduction, published context only.
+- EGNAS: cloned the official repository at commit
+  `3a879036347e6d296ec678013f51816a18d850f3`; no repository license was
+  present. README SHA-256
+  `6dd2877b0fdd2a79b2a55492ddbd782951d99e5c3d5f8fd903af813a78c35783`.
+- Compatibility attempt: `env -u PYTHONPATH .venv/bin/python
+  /tmp/egnas-audit/EGNAS/main.py --help` failed before parsing arguments with
+  `ModuleNotFoundError: No module named 'torch_scatter'`. No training ran.
+- Irreconcilable deadline differences: released EGNAS pins PyTorch 1.13/CUDA
+  11.7 while this host has PyTorch 2.6 CPU/no CUDA; its loop reads test accuracy
+  every epoch; its search changes architecture/hyperparameters but not input
+  edges; and its candidate/final-evaluation protocol is unmatched.
+- Outcome: neither method is reproduced. GASSIP/EGNAS values may appear only in
+  a separately labelled published-results table; direct conclusions use the
+  locally executed full-graph GCN and matched random search. See
+  `docs/BASELINE_REPRODUCTION_AUDIT.md`.
+
+### EXP-20261207-003 — Frozen Phase 7 feasibility transfer to PubMed
+
+- Date/time: 2026-12-07 11:51:22–13:04:35 Africa/Nairobi recorded experiment
+  time; external process ended after 1 h 17 m 37 s.
+- Decision/estimate: D-018 and EST-20261207-002.
+- Command: `env -u PYTHONPATH .venv/bin/run-pubmed-contextual search
+  --config configs/search/pubmed_resource_aware_feasibility.yaml`.
+- Artifact:
+  `results/resource_aware_feasibility/pubmed_resource_aware_feasibility_20261207T085122Z`;
+  21 files and approximately 349 MiB.
+- Search budget/audit: 240/240 unique-within-run candidates, zero candidate
+  failures, zero search test evaluations, and four frozen compromises. Every
+  candidate respected its integer-rounded high/wide retention bounds and created
+  zero isolated nodes; 95% maps by half-up rounding to 42,108/44,324 edges.
+- Primary search result: random hypervolume exceeded evolution under high
+  retention (`4.0356` versus `3.5912`) and wide retention (`6.4846` versus
+  `6.1931`). Evolution selected lower normalized message cost under both
+  constraints, but this did not establish better Pareto-front quality.
+- Fidelity: 24/24 fits and zero test accesses; 30-versus-120-epoch Spearman rho
+  `0.3287`, descriptive `p=0.2969`, and top-quartile overlap 1/3. The cheap
+  ranking transferred weakly.
+- Pre-test boundary: four compromises froze before any final test evaluation
+  under SHA-256
+  `2c4df3c5e2da3d0ec228b3b8bf52780eaf4ba1a4e73cb4b8440eddc1b0b6e9f1`.
+- Locked final results, conditional on outer seed 2501 and reported as mean +/-
+  sample SD across final seeds 2601–2603: high evolution accuracy
+  `0.7733 +/- 0.0006` versus random `0.7660 +/- 0.0035`; wide evolution
+  `0.7677 +/- 0.0031` versus random `0.7513 +/- 0.0067`. Evolution was higher
+  on all three paired final seeds in both constraints.
+- Conditional differences: high evolution minus random was `+0.0073` accuracy,
+  `+0.0080` Macro-F1, and `-0.0841` normalized messages while retaining
+  `+0.0084` more edges. Wide differences were `+0.0163`, `+0.0174`, and
+  `-0.2318`, while retaining `+0.0338` more edges and 15,536 more parameters.
+- Test audit: 12/12 final retrains completed and each made exactly one locked
+  test evaluation; test metrics were not used for search or fidelity.
+- Cost: search 11,258 epochs/2,275.67 training seconds; fidelity 1,800
+  epochs/331.48 seconds; finals 1,682 epochs/468.44 seconds; end-to-end recorded
+  4,392.87 seconds; 1,084,836 KiB peak RSS; CPU only.
+- Checksums: source config
+  `bfba00c77fcdd18a548b0086240913ea24837a7b16eb1efe5c7b1ddd46061355`;
+  resolved config
+  `e55a836428b2aa7c99c9080ddb05ed18dab265e051b39b03fbb672f161f0ffbd`;
+  manifest
+  `764761822e2e394646dbf5a2768865104efcd66c1d456e355dc7a2a3e54d6442`;
+  artifact set
+  `f2682712c00694578f1d284bdc36ba61a4c00ff09c2a302c85e95ef069d2d200`.
+- Interpretation: the final-model comparison is a positive descriptive
+  evolution-versus-random signal, especially under wide retention, but it is not
+  a third-dataset confirmation. Only one outer search seed was used, random had
+  higher primary hypervolume, and the full-graph GCN remained more accurate with
+  fewer parameters and much lower measured latency. See
+  `docs/PUBMED_FEASIBILITY_RESULTS.md` for the complete claim boundary.
