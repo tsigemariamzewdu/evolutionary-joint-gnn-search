@@ -42,3 +42,28 @@ EXPECTED_PUBMED_RAW_SHA256 = {
     "ind.pubmed.x": "fbe9cb5c47200d1b7769a26e579be3b7130b556831f9d850e77c4c74f2599b33",
     "ind.pubmed.y": "e6c807633307a07ed659249006536a147c7999c797f11a2560752990181b41b3",
 }
+
+
+def _sha256(path: str | Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_pubmed_contract(statistics: dict[str, Any]) -> None:
+    for field, expected in EXPECTED_PUBMED_PUBLIC_STATISTICS.items():
+        observed = statistics.get(field)
+        if observed != expected:
+            raise ValueError(
+                f"PubMed public dataset contract mismatch for {field}: "
+                f"expected {expected!r}, observed {observed!r}."
+            )
+    raw_hashes = {
+        Path(record["path"]).name: record["sha256"]
+        for record in statistics.get("files", [])
+        if record.get("kind") == "raw"
+    }
+    if raw_hashes != EXPECTED_PUBMED_RAW_SHA256:
+        raise ValueError("PubMed raw-file checksums do not match the frozen Planetoid artifact.")
