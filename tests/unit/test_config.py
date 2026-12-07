@@ -5,9 +5,14 @@ import pytest
 from joint_gnn_search.config import (
     load_architecture_search_config,
     load_architecture_validation_config,
+    load_citeseer_baseline_config,
     load_config,
     load_graph_search_config,
     load_joint_search_config,
+    load_pubmed_baseline_config,
+    load_pubmed_feasibility_config,
+    load_resource_aware_config,
+    load_citeseer_confirmation_config,
     load_sparsification_config,
 )
 
@@ -93,3 +98,54 @@ def test_approved_joint_search_config_loads() -> None:
     assert config.search.sequential_graph_budget == 20
     assert config.search.sequential_architecture_budget == 20
     assert config.search.search_seeds == [801, 802, 803]
+
+
+def test_approved_resource_aware_config_loads() -> None:
+    config = load_resource_aware_config(
+        "configs/search/cora_resource_aware_search.yaml"
+    )
+
+    assert config.search.methods == ["pareto_evolution", "pareto_random"]
+    assert config.search.constraint_names == ["high", "wide"]
+    assert config.search.minimum_retentions == [0.7, 0.5]
+    assert config.search.candidate_budget == 60
+    assert config.candidate_training.max_epochs == 80
+    assert config.search.fidelity_sample_size == 12
+
+
+def test_frozen_citeseer_confirmation_config_loads() -> None:
+    config = load_citeseer_confirmation_config(
+        "configs/search/citeseer_resource_aware_confirmation.yaml"
+    )
+
+    assert config.dataset.name == "CiteSeer"
+    assert config.search.search_seeds == list(range(2001, 2011))
+    assert config.search.candidate_budget == 60
+    assert config.search.final_evaluation_seeds == [2101, 2102, 2103]
+
+
+def test_frozen_citeseer_contextual_baseline_config_loads() -> None:
+    config = load_citeseer_baseline_config(
+        "configs/baseline/citeseer_gcn_contextual.yaml"
+    )
+
+    assert config.dataset.name == "CiteSeer"
+    assert config.model.hidden_channels == 16
+    assert config.training.seeds == list(range(2301, 2311))
+    assert config.training.max_epochs == 200
+
+
+def test_frozen_pubmed_contextual_configs_load() -> None:
+    baseline = load_pubmed_baseline_config(
+        "configs/baseline/pubmed_gcn_contextual.yaml"
+    )
+    search = load_pubmed_feasibility_config(
+        "configs/search/pubmed_resource_aware_feasibility.yaml"
+    )
+
+    assert baseline.dataset.name == "PubMed"
+    assert baseline.training.seeds == list(range(2401, 2411))
+    assert search.dataset.name == "PubMed"
+    assert search.search.search_seeds == [2501]
+    assert search.search.candidate_budget == 60
+    assert search.search.final_evaluation_seeds == [2601, 2602, 2603]

@@ -9,6 +9,16 @@ from joint_gnn_search.data.cora import (
     validate_cora_contract,
     validate_split_masks,
 )
+from joint_gnn_search.data.citeseer import (
+    EXPECTED_CITESEER_PUBLIC_STATISTICS,
+    EXPECTED_CITESEER_RAW_SHA256,
+    validate_citeseer_contract,
+)
+from joint_gnn_search.data.pubmed import (
+    EXPECTED_PUBMED_PUBLIC_STATISTICS,
+    EXPECTED_PUBMED_RAW_SHA256,
+    validate_pubmed_contract,
+)
 
 
 def _data_with_masks() -> Data:
@@ -74,3 +84,31 @@ def test_cora_contract_rejects_unexpected_statistics() -> None:
 
     with pytest.raises(ValueError, match="contract mismatch for num_nodes"):
         validate_cora_contract(statistics)
+
+
+def test_citeseer_contract_rejects_unexpected_statistics() -> None:
+    statistics = {
+        **EXPECTED_CITESEER_PUBLIC_STATISTICS,
+        "files": [
+            {"kind": "raw", "path": name, "sha256": checksum}
+            for name, checksum in EXPECTED_CITESEER_RAW_SHA256.items()
+        ],
+    }
+    statistics["num_nodes"] = 3326
+
+    with pytest.raises(ValueError, match="contract mismatch for num_nodes"):
+        validate_citeseer_contract(statistics)
+
+
+def test_pubmed_contract_rejects_unexpected_statistics() -> None:
+    statistics = {
+        **EXPECTED_PUBMED_PUBLIC_STATISTICS,
+        "files": [
+            {"kind": "raw", "path": name, "sha256": checksum}
+            for name, checksum in EXPECTED_PUBMED_RAW_SHA256.items()
+        ],
+    }
+    statistics["num_nodes"] = 19716
+
+    with pytest.raises(ValueError, match="contract mismatch for num_nodes"):
+        validate_pubmed_contract(statistics)

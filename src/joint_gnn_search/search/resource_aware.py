@@ -338,7 +338,6 @@ def pareto_evolution(
     front = non_dominated_fronts(evaluations)[0]
     selected = min(front, key=lambda item: (compromise_score(item, reference), item["encoding_signature"]))
     return ResourceSearchOutcome(
-
         "pareto_evolution",
         constraint,
         seed,

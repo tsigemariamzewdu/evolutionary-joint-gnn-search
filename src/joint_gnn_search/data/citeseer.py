@@ -71,6 +71,7 @@ def validate_citeseer_contract(statistics: dict[str, Any]) -> None:
 
 def load_citeseer(config: DatasetConfig) -> tuple[Data, dict[str, Any]]:
     """Load and validate the frozen PyG Planetoid CiteSeer public split."""
+
     if config.name != "CiteSeer" or config.split != "public":
         raise ValueError("The confirmation loader requires CiteSeer with the public split.")
     dataset = Planetoid(

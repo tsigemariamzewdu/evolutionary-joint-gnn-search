@@ -1,0 +1,34 @@
+experiment_name: citeseer_gcn_contextual_baseline
+device: cpu
+deterministic: true
+num_threads: 1
+
+dataset:
+  name: CiteSeer
+  root: data/Planetoid
+  split: public
+  normalize_features: true
+  require_undirected: true
+
+model:
+  hidden_channels: 16
+  dropout: 0.5
+  add_self_loops: true
+  normalize_adjacency: true
+  cached_normalization: true
+
+training:
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  max_epochs: 200
+  patience: 50
+  min_delta: 0.0
+  seeds: [2301, 2302, 2303, 2304, 2305, 2306, 2307, 2308, 2309, 2310]
+
+evaluation:
+  inference_warmup: 5
+  inference_repeats: 30
+
+output:
+  root: results/baseline_confirmation
+  save_checkpoint: false

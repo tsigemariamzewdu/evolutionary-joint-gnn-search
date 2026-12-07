@@ -28,6 +28,10 @@ validate-cora-architectures = "joint_gnn_search.experiments.architecture_validat
 run-cora-architecture-search = "joint_gnn_search.experiments.cora_architecture_search:main"
 run-cora-graph-search = "joint_gnn_search.experiments.cora_graph_search:main"
 run-cora-joint-search = "joint_gnn_search.experiments.cora_joint_search:main"
+run-cora-resource-aware-search = "joint_gnn_search.experiments.cora_resource_aware_search:main"
+run-citeseer-resource-aware-confirmation = "joint_gnn_search.experiments.citeseer_resource_aware_confirmation:main"
+run-citeseer-gcn-contextual = "joint_gnn_search.experiments.citeseer_gcn_contextual:main"
+run-pubmed-contextual = "joint_gnn_search.experiments.pubmed_contextual:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

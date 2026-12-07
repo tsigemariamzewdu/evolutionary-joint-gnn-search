@@ -297,6 +297,8 @@ class ResourceAwareExperimentConfig:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
 ConfigSection = TypeVar("ConfigSection")
 
 
@@ -718,6 +720,8 @@ def load_pubmed_feasibility_config(path: str | Path) -> ResourceAwareExperimentC
     if config != expected:
         raise ValueError("PubMed feasibility configuration differs from D-018.")
     return config
+
+
 def validate_config(config: BaselineConfig) -> None:
     """Reject settings outside the approved Phase 1 protocol or invalid ranges."""
 

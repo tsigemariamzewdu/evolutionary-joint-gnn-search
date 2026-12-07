@@ -1,0 +1,51 @@
+experiment_name: pubmed_resource_aware_feasibility
+device: cpu
+deterministic: true
+num_threads: 1
+
+dataset:
+  name: PubMed
+  root: data/Planetoid
+  split: public
+  normalize_features: true
+  require_undirected: true
+
+candidate_training:
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  max_epochs: 80
+  patience: 20
+  min_delta: 0.0
+
+final_training:
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  max_epochs: 200
+  patience: 50
+  min_delta: 0.0
+
+search:
+  methods: [pareto_evolution, pareto_random]
+  constraint_names: [high, wide]
+  minimum_retentions: [0.7, 0.5]
+  maximum_retention: 0.95
+  search_seeds: [2501]
+  candidate_budget: 60
+  population_size: 12
+  crossover_probability: 0.8
+  architecture_mutation_probability: 0.2
+  swap_fraction: 0.005
+  hypervolume_reference: [2.5, 1.0, 10.0]
+  final_evaluation_seeds: [2601, 2602, 2603]
+  fidelity_sample_size: 12
+  fidelity_seed: 2701
+  low_fidelity_epochs: 30
+  high_fidelity_epochs: 120
+
+evaluation:
+  inference_warmup: 5
+  inference_repeats: 30
+
+output:
+  root: results/resource_aware_feasibility
+  save_checkpoint: false

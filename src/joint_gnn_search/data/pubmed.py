@@ -71,6 +71,7 @@ def validate_pubmed_contract(statistics: dict[str, Any]) -> None:
 
 def load_pubmed(config: DatasetConfig) -> tuple[Data, dict[str, Any]]:
     """Load and validate the frozen PyG Planetoid PubMed public split."""
+
     if config.name != "PubMed" or config.split != "public":
         raise ValueError("The PubMed loader requires the public split.")
     dataset = Planetoid(
