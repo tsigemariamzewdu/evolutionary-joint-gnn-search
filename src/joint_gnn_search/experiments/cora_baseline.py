@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import statistics
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,6 +27,8 @@ from joint_gnn_search.training.trainer import (
     measure_inference_latency,
     parameter_count,
 )
+
+DatasetLoader = Callable[[Any], tuple[Any, dict[str, Any]]]
 
 
 def _timestamp() -> str:
@@ -105,6 +108,7 @@ def run_experiment(
     config: BaselineConfig,
     config_path: str | Path,
     smoke: bool = False,
+    dataset_loader: DatasetLoader = load_cora,
 ) -> Path:
     """Run the baseline and return the generated result directory."""
 
@@ -126,7 +130,7 @@ def run_experiment(
         },
     )
 
-    data, dataset_statistics = load_cora(config.dataset)
+    data, dataset_statistics = dataset_loader(config.dataset)
     data = data.to(device)
     train_indices, train_targets = _supervision(data, "train")
     validation_indices, validation_targets = _supervision(data, "val")

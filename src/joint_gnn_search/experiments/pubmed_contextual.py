@@ -9,8 +9,12 @@ from joint_gnn_search.config import (
     load_pubmed_feasibility_config,
 )
 from joint_gnn_search.data.pubmed import load_pubmed
-from joint_gnn_search.experiments import cora_baseline as frozen_baseline
-from joint_gnn_search.experiments import cora_resource_aware_search as frozen_phase7
+from joint_gnn_search.experiments.cora_baseline import (
+    run_experiment as run_baseline_experiment,
+)
+from joint_gnn_search.experiments.cora_resource_aware_search import (
+    run_experiment as run_search_experiment,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -29,26 +33,25 @@ def main() -> None:
             raise ValueError("The baseline runner does not support --resume.")
         config_path = arguments.config or "configs/baseline/pubmed_gcn_contextual.yaml"
         config = load_pubmed_baseline_config(config_path)
-        original_loader = frozen_baseline.load_cora
-        frozen_baseline.load_cora = load_pubmed
-        try:
-            output = frozen_baseline.run_experiment(config, config_path, smoke=arguments.smoke)
-        finally:
-            frozen_baseline.load_cora = original_loader
+        output = run_baseline_experiment(
+            config,
+            config_path,
+            smoke=arguments.smoke,
+            dataset_loader=load_pubmed,
+        )
     else:
-        config_path = arguments.config or "configs/search/pubmed_resource_aware_feasibility.yaml"
+        config_path = (
+            arguments.config
+            or "configs/search/pubmed_resource_aware_feasibility.yaml"
+        )
         config = load_pubmed_feasibility_config(config_path)
-        original_loader = frozen_phase7.load_cora
-        frozen_phase7.load_cora = load_pubmed
-        try:
-            output = frozen_phase7.run_experiment(
-                config,
-                config_path,
-                smoke=arguments.smoke,
-                resume_directory=arguments.resume,
-            )
-        finally:
-            frozen_phase7.load_cora = original_loader
+        output = run_search_experiment(
+            config,
+            config_path,
+            smoke=arguments.smoke,
+            resume_directory=arguments.resume,
+            dataset_loader=load_pubmed,
+        )
     print(f"Results written to {output}")
 
 

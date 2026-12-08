@@ -6,7 +6,7 @@ import argparse
 
 from joint_gnn_search.config import load_citeseer_baseline_config
 from joint_gnn_search.data.citeseer import load_citeseer
-from joint_gnn_search.experiments import cora_baseline as frozen_baseline
+from joint_gnn_search.experiments.cora_baseline import run_experiment
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -22,16 +22,12 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     arguments = build_parser().parse_args()
     config = load_citeseer_baseline_config(arguments.config)
-    original_loader = frozen_baseline.load_cora
-    frozen_baseline.load_cora = load_citeseer
-    try:
-        output = frozen_baseline.run_experiment(
-            config,
-            arguments.config,
-            smoke=arguments.smoke,
-        )
-    finally:
-        frozen_baseline.load_cora = original_loader
+    output = run_experiment(
+        config,
+        arguments.config,
+        smoke=arguments.smoke,
+        dataset_loader=load_citeseer,
+    )
     print(f"Results written to {output}")
 
 

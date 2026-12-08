@@ -58,6 +58,13 @@ same label-free topology scores used in Phase 7.
 | `src/joint_gnn_search/experiments/cora_resource_aware_search.py` | `853e0dcf71e97efeb17eb9815fafa3ff6abbd0cb50c929d7de75268583e50d2e` |
 | `configs/search/citeseer_resource_aware_confirmation.yaml` | `1cdd65f21f5745021d49000a0ce5e3bf4f6404d86c6a706880f0ed9d38a3ccb6` |
 
+These are execution-time freeze hashes, not promises that later maintenance
+commits leave file bytes unchanged. Commit `374dccf` reconstructs the exact
+pre-cleanup runner hash above. A later semantics-preserving cleanup removed an
+unreferenced duplicate module, reformatted the runner, and replaced temporary
+dataset-loader monkey-patching with an explicit injected loader; it did not
+change objectives, seeds, budgets, selection, repair, or evaluation behavior.
+
 The CiteSeer loader additionally validates all eight raw Planetoid files against
 the exact SHA-256 map in `src/joint_gnn_search/data/citeseer.py`. Its frozen graph
 contract is 3,327 nodes, 3,703 features, six classes, 9,104 stored symmetric edge

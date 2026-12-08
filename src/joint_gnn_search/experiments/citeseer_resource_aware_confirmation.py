@@ -6,7 +6,7 @@ import argparse
 
 from joint_gnn_search.config import load_citeseer_confirmation_config
 from joint_gnn_search.data.citeseer import load_citeseer
-from joint_gnn_search.experiments import cora_resource_aware_search as frozen_phase7
+from joint_gnn_search.experiments.cora_resource_aware_search import run_experiment
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -23,17 +23,13 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     arguments = build_parser().parse_args()
     config = load_citeseer_confirmation_config(arguments.config)
-    original_loader = frozen_phase7.load_cora
-    frozen_phase7.load_cora = load_citeseer
-    try:
-        output = frozen_phase7.run_experiment(
-            config,
-            arguments.config,
-            smoke=arguments.smoke,
-            resume_directory=arguments.resume,
-        )
-    finally:
-        frozen_phase7.load_cora = original_loader
+    output = run_experiment(
+        config,
+        arguments.config,
+        smoke=arguments.smoke,
+        resume_directory=arguments.resume,
+        dataset_loader=load_citeseer,
+    )
     print(f"Results written to {output}")
 
 
