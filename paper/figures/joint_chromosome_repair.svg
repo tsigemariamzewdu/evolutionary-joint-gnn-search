@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720" role="img" aria-labelledby="title desc">
+  <title id="title">Joint edge-mask and GNN chromosome with spanning-forest connectivity repair</title>
+  <desc id="desc">The candidate vector concatenates a binary mask over canonical undirected edges and eight GNN architecture genes. Evolution creates a raw offspring mask. A maximum-priority spanning forest supplies mandatory edges, after which non-backbone edges are added or removed to reach the exact retention budget.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <style>
+      .panel { fill:#f8fafc; stroke:#334155; stroke-width:2; rx:16; }
+      .mask-panel { fill:#eff6ff; stroke:#2563eb; }
+      .arch-panel { fill:#f5f3ff; stroke:#7c3aed; }
+      .raw-panel { fill:#fff7ed; stroke:#ea580c; }
+      .repair-panel { fill:#ecfdf5; stroke:#059669; }
+      .title { font:700 22px sans-serif; fill:#0f172a; }
+      .heading { font:700 18px sans-serif; fill:#0f172a; }
+      .body { font:15px sans-serif; fill:#334155; }
+      .small { font:13px sans-serif; fill:#475569; }
+      .gene { stroke:#334155; stroke-width:1.4; rx:5; }
+      .edge { stroke:#64748b; stroke-width:2.2; }
+      .edge-off { stroke:#94a3b8; stroke-width:2; stroke-dasharray:6 5; }
+      .backbone { stroke:#059669; stroke-width:4; }
+      .optional { stroke:#2563eb; stroke-width:3; }
+      .node { fill:#fff; stroke:#0f172a; stroke-width:2; }
+      .arrow { fill:none; stroke:#334155; stroke-width:2.4; marker-end:url(#arrow); }
+      .divider { stroke:#64748b; stroke-width:2; stroke-dasharray:7 6; }
+    </style>
+  </defs>
+
+  <text x="45" y="42" class="title">Joint candidate C = (M, O)</text>
+  <rect x="40" y="65" width="1320" height="185" class="panel"/>
+  <rect x="65" y="90" width="650" height="130" class="panel mask-panel"/>
+  <text x="90" y="120" class="heading">Graph gene M: one bit per canonical undirected edge</text>
+  <text x="90" y="202" class="small">1 = retain both stored directions   ·   0 = remove both directions   ·   no labels used</text>
+
+  <g transform="translate(90 142)">
+    <rect x="0" y="0" width="54" height="38" class="gene" fill="#2563eb"/><text x="27" y="26" text-anchor="middle" fill="#fff" class="body">1</text>
+    <rect x="60" y="0" width="54" height="38" class="gene" fill="#fff"/><text x="87" y="26" text-anchor="middle" class="body">0</text>
+    <rect x="120" y="0" width="54" height="38" class="gene" fill="#2563eb"/><text x="147" y="26" text-anchor="middle" fill="#fff" class="body">1</text>
+    <rect x="180" y="0" width="54" height="38" class="gene" fill="#2563eb"/><text x="207" y="26" text-anchor="middle" fill="#fff" class="body">1</text>
+    <rect x="240" y="0" width="54" height="38" class="gene" fill="#fff"/><text x="267" y="26" text-anchor="middle" class="body">0</text>
+    <text x="322" y="26" class="heading">…</text>
+    <rect x="360" y="0" width="70" height="38" class="gene" fill="#2563eb"/><text x="395" y="26" text-anchor="middle" fill="#fff" class="body">m|E|</text>
+  </g>
+
+  <rect x="745" y="90" width="590" height="130" class="panel arch-panel"/>
+  <text x="770" y="120" class="heading">Architecture gene O: fixed eight-position vector</text>
+  <text x="770" y="202" class="small">depth · four operators · hidden width · dropout · residual flag</text>
+  <g transform="translate(770 142)">
+    <rect x="0" y="0" width="58" height="38" class="gene" fill="#7c3aed"/><text x="29" y="26" text-anchor="middle" fill="#fff" class="body">d</text>
+    <rect x="64" y="0" width="58" height="38" class="gene" fill="#ede9fe"/><text x="93" y="26" text-anchor="middle" class="body">o1</text>
+    <rect x="128" y="0" width="58" height="38" class="gene" fill="#ede9fe"/><text x="157" y="26" text-anchor="middle" class="body">o2</text>
+    <rect x="192" y="0" width="58" height="38" class="gene" fill="#ede9fe"/><text x="221" y="26" text-anchor="middle" class="body">o3</text>
+    <rect x="256" y="0" width="58" height="38" class="gene" fill="#ede9fe"/><text x="285" y="26" text-anchor="middle" class="body">o4</text>
+    <rect x="320" y="0" width="58" height="38" class="gene" fill="#ede9fe"/><text x="349" y="26" text-anchor="middle" class="body">w</text>
+    <rect x="384" y="0" width="58" height="38" class="gene" fill="#ede9fe"/><text x="413" y="26" text-anchor="middle" class="body">p</text>
+    <rect x="448" y="0" width="58" height="38" class="gene" fill="#ede9fe"/><text x="477" y="26" text-anchor="middle" class="body">r</text>
+  </g>
+
+  <path d="M700 250 L700 288" class="arrow"/>
+  <text x="720" y="278" class="body">selection · crossover · mutation</text>
+
+  <rect x="40" y="305" width="390" height="350" class="panel raw-panel"/>
+  <text x="65" y="340" class="heading">1. Raw offspring mask</text>
+  <text x="65" y="366" class="body">May disconnect an original component</text>
+  <g transform="translate(70 405)">
+    <line x1="55" y1="55" x2="155" y2="25" class="edge"/>
+    <line x1="55" y1="55" x2="145" y2="135" class="edge-off"/>
+    <line x1="155" y1="25" x2="245" y2="80" class="edge"/>
+    <line x1="145" y1="135" x2="245" y2="80" class="edge-off"/>
+    <line x1="145" y1="135" x2="245" y2="170" class="edge"/>
+    <circle cx="55" cy="55" r="17" class="node"/>
+    <circle cx="155" cy="25" r="17" class="node"/>
+    <circle cx="145" cy="135" r="17" class="node"/>
+    <circle cx="245" cy="80" r="17" class="node"/>
+    <circle cx="245" cy="170" r="17" class="node"/>
+    <text x="140" y="225" text-anchor="middle" class="small">dashed edges are absent</text>
+  </g>
+
+  <path d="M430 480 L495 480" class="arrow"/>
+
+  <rect x="495" y="305" width="410" height="350" class="panel repair-panel"/>
+  <text x="520" y="340" class="heading">2. Mandatory maximum-priority forest</text>
+  <text x="520" y="366" class="body">Kruskal over each original component</text>
+  <g transform="translate(535 405)">
+    <line x1="55" y1="55" x2="155" y2="25" class="backbone"/>
+    <line x1="55" y1="55" x2="145" y2="135" class="backbone"/>
+    <line x1="155" y1="25" x2="245" y2="80" class="backbone"/>
+    <line x1="145" y1="135" x2="245" y2="80" class="edge-off"/>
+    <line x1="145" y1="135" x2="245" y2="170" class="backbone"/>
+    <circle cx="55" cy="55" r="17" class="node"/>
+    <circle cx="155" cy="25" r="17" class="node"/>
+    <circle cx="145" cy="135" r="17" class="node"/>
+    <circle cx="245" cy="80" r="17" class="node"/>
+    <circle cx="245" cy="170" r="17" class="node"/>
+    <text x="140" y="225" text-anchor="middle" class="small">green edges cannot be removed</text>
+  </g>
+
+  <path d="M905 480 L970 480" class="arrow"/>
+
+  <rect x="970" y="305" width="390" height="350" class="panel mask-panel"/>
+  <text x="995" y="340" class="heading">3. Repaired exact-budget graph</text>
+  <text x="995" y="366" class="body">Keep forest; rank optional edges by q</text>
+  <g transform="translate(1005 405)">
+    <line x1="55" y1="55" x2="155" y2="25" class="backbone"/>
+    <line x1="55" y1="55" x2="145" y2="135" class="backbone"/>
+    <line x1="155" y1="25" x2="245" y2="80" class="backbone"/>
+    <line x1="145" y1="135" x2="245" y2="80" class="optional"/>
+    <line x1="145" y1="135" x2="245" y2="170" class="backbone"/>
+    <circle cx="55" cy="55" r="17" class="node"/>
+    <circle cx="155" cy="25" r="17" class="node"/>
+    <circle cx="145" cy="135" r="17" class="node"/>
+    <circle cx="245" cy="80" r="17" class="node"/>
+    <circle cx="245" cy="170" r="17" class="node"/>
+    <text x="140" y="218" text-anchor="middle" class="small">|E<tspan baseline-shift="sub">M</tspan>| = round(ρ|E|)</text>
+    <text x="140" y="242" text-anchor="middle" class="small">original components preserved</text>
+  </g>
+
+  <line x1="945" y1="315" x2="945" y2="645" class="divider"/>
+  <text x="700" y="690" text-anchor="middle" class="body">Repair changes only the graph mask M; the legal architecture vector O is carried unchanged into candidate training.</text>
+</svg>

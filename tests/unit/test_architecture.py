@@ -5,6 +5,7 @@ from joint_gnn_search.models.architecture import (
     ArchitectureSpec,
     ConfigurableGNN,
     architecture_cost,
+    architecture_macs,
     architecture_space_cardinality,
     iter_architecture_specs,
 )
@@ -87,3 +88,26 @@ def test_parameter_counts_and_cost_proxy_are_independently_checked(
 
     assert cost["trainable_parameters"] == expected_parameters
     assert cost["directed_edge_messages"] == expected_messages
+
+
+def test_embeddings_and_mac_convention_are_explicit() -> None:
+    features, edge_index = _tiny_graph()
+    specification = ArchitectureSpec(("gcn", "gcn"), 16, 0.0, False)
+    model = ConfigurableGNN(6, 3, specification)
+
+    logits, embeddings = model.forward_with_embeddings(features, edge_index)
+    macs = architecture_macs(
+        specification,
+        stored_directed_edges=6,
+        num_nodes=4,
+        in_channels=6,
+        out_channels=3,
+    )
+
+    assert logits.shape == (4, 3)
+    assert embeddings.shape == (4, 16)
+    assert macs == {
+        "message_passing_macs": 190,
+        "dense_transformation_macs": 576,
+        "reported_total_macs": 766,
+    }

@@ -229,3 +229,57 @@ messages: +0.0073 accuracy under high retention and +0.0163 under wide retention
 The standard GCN remained more accurate, smaller, and faster. This must be
 described as feasibility evidence rather than confirmation; see
 `docs/PUBMED_FEASIBILITY_RESULTS.md` for results, costs, hashes, and limitations.
+
+## Resubmission benchmark
+
+The frozen regrade protocol is in `docs/RESUBMISSION_PROTOCOL.md`. It adds Cora,
+CiteSeer, PubMed, and Flickr; full-graph GCN/GAT/GraphSAGE; random pruning;
+canonical DropEdge; a declared UGS reimplementation; the connectivity-repaired
+joint method; normalized Dirichlet energy; message-passing MACs; 15 paired seeds;
+Holm-corrected Wilcoxon tests; and the requested four-row component ablation.
+DropEdge/UGS sources, the pinned official UGS commit, implementation adaptations,
+and claim boundaries are recorded in `docs/RESUBMISSION_BASELINE_PROVENANCE.md`.
+
+Smoke checks never read test metrics:
+
+```bash
+env -u PYTHONPATH .venv/bin/python -m \
+  joint_gnn_search.experiments.resubmission_baselines \
+  --config configs/resubmission/baselines.yaml \
+  --dataset Cora --method ugs --retention 0.7 --smoke
+
+env -u PYTHONPATH .venv/bin/python -m \
+  joint_gnn_search.experiments.resubmission_ablation \
+  --config configs/resubmission/connectivity_ablation.yaml \
+  --dataset Cora --condition full_repaired_joint --retention 0.7 --smoke
+```
+
+Remove `--smoke` to execute a complete 15-seed cell. Each sparse joint-search
+cell enforces both the exact edge budget and a hard message-passing-MAC ceiling
+defined by the fixed two-layer GCN. Full-graph references are intentionally
+reported as context rather than called sparse-budget-matched.
+
+For long runs, use the restartable one-seed launcher. It skips only seed records
+that already completed a locked test evaluation, so an interruption loses at
+most one seed:
+
+```bash
+env -u PYTHONPATH .venv/bin/python -m \
+  joint_gnn_search.experiments.resubmission_grid \
+  --dataset Cora --part baselines
+```
+
+Use `--part ablation` after the baseline stage and `--dry-run` to inspect the
+pending command list without starting work.
+
+After all cells finish, generate the paper-ready mean±SD, paired Wilcoxon/Holm,
+and Win/Tie/Loss tables with:
+
+```bash
+env -u PYTHONPATH .venv/bin/python -m \
+  joint_gnn_search.experiments.analyze_resubmission
+```
+
+The analyzer rejects incomplete cells by default. `--allow-incomplete` creates
+an explicitly labelled progress report and never treats partial seeds as a
+significance result.

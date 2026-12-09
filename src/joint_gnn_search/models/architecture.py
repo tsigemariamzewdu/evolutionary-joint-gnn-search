@@ -180,15 +180,29 @@ class ConfigurableGNN(nn.Module):
         )
 
     def forward(self, x: Tensor, edge_index: Tensor) -> Tensor:
+        logits, _ = self.forward_with_embeddings(x, edge_index)
+        return logits
+
+    def forward_with_embeddings(
+        self,
+        x: Tensor,
+        edge_index: Tensor,
+    ) -> tuple[Tensor, Tensor]:
+        """Return logits and the final hidden representation before classification."""
+
+        hidden: Tensor | None = None
         for index, layer in enumerate(self.layers):
             is_output = index == len(self.layers) - 1
             updated = layer(x, edge_index)
             if is_output:
-                return updated
+                if hidden is None:
+                    raise RuntimeError("Architecture contains no hidden layer.")
+                return updated, hidden
             if self.specification.residual and index > 0:
                 updated = updated + x
             x = torch.relu(updated)
             x = nn.functional.dropout(x, p=self.dropout, training=self.training)
+            hidden = x
         raise RuntimeError("Architecture contains no output layer.")
 
 
@@ -219,4 +233,44 @@ def architecture_cost(
             parameter.numel() for parameter in model.parameters() if parameter.requires_grad
         ),
         "directed_edge_messages": edge_messages,
+    }
+
+
+def architecture_macs(
+    specification: ArchitectureSpec,
+    stored_directed_edges: int,
+    num_nodes: int,
+    in_channels: int,
+    out_channels: int,
+) -> dict[str, int]:
+    """Count propagation and dense-transformation multiply-accumulates.
+
+    The primary reviewer-requested value is ``message_passing_macs``: one MAC
+    per propagated message channel. GCN/GAT model-added self-loops are included.
+    Dense node-wise transforms are kept separate so edge and model savings are
+    not conflated. Attention-score operations, activations, and normalization
+    are outside this deliberately auditable MAC convention.
+    """
+
+    if min(stored_directed_edges, num_nodes, in_channels, out_channels) < 0:
+        raise ValueError("Graph and channel sizes cannot be negative.")
+    input_width = in_channels
+    message_passing_macs = 0
+    dense_transformation_macs = 0
+    for index, operator in enumerate(specification.operators):
+        is_output = index == specification.depth - 1
+        output_width = out_channels if is_output else specification.hidden_channels
+        if operator == "sage":
+            message_passing_macs += stored_directed_edges * input_width
+            # SAGEConv applies separate neighbor and root transformations.
+            dense_transformation_macs += 2 * num_nodes * input_width * output_width
+        else:
+            edge_entries = stored_directed_edges + num_nodes
+            message_passing_macs += edge_entries * output_width
+            dense_transformation_macs += num_nodes * input_width * output_width
+        input_width = output_width
+    return {
+        "message_passing_macs": message_passing_macs,
+        "dense_transformation_macs": dense_transformation_macs,
+        "reported_total_macs": message_passing_macs + dense_transformation_macs,
     }

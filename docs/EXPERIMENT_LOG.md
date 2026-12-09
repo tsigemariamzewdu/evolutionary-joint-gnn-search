@@ -1622,3 +1622,62 @@
   higher primary hypervolume, and the full-graph GCN remained more accurate with
   fewer parameters and much lower measured latency. See
   `docs/PUBMED_FEASIBILITY_RESULTS.md` for the complete claim boundary.
+
+### EST-20261209-001 — D-020 resubmission grid and CPU feasibility
+
+- Related decision: D-020; reviewer-requested strong baselines, four datasets,
+  15 seeds, matched edge/MAC budgets, component ablation, and significance tables.
+- Frozen grid: 36 baseline cells and 20 ablation cells. Fifteen paired seeds per
+  cell produce 840 final seed-level outcomes: 540 baseline fits and 300 searches.
+- Search work: 300 searches × 40 candidate fits = 12,000 candidate fits, at most
+  720,000 candidate epochs, plus 300 final retrains/60,000 epochs. Baselines add
+  at most 108,000 final-training epochs; UGS adds at most 120,000 mask-learning
+  epochs across its iterative pruning rounds. Early stopping may reduce epochs
+  but never the seed/candidate count.
+- Flickr contract: official fixed split; 89,250 nodes, 449,878 unique undirected
+  edges, 500 features, seven classes, and 44,625/22,312/22,313 train/validation/
+  test nodes. All four raw SHA-256 values are embedded in the loader.
+- Flickr full-GCN no-test smoke: two epochs, 16.62 s external wall time,
+  1,471,016 KiB peak RSS, and 1.50 s recorded training time.
+- Flickr UGS 70% no-test smoke: seven pruning rounds plus two final epochs,
+  exact 314,915/449,878 retained edges, 27.11 s external wall time, and
+  2,071,608 KiB peak RSS. Sparse deployment used 51,054,680 reported
+  message-passing MACs and physically omitted removed edges.
+- Flickr repaired-joint no-test smoke after dataset-level repair caching: six
+  candidates × two epochs plus a two-epoch final fit, 77.68 s external wall,
+  45.01 s search wall, exact 70% retention, one component, zero isolates, and
+  6,479,304 KiB peak RSS. The earlier uncached profile took approximately 148 s;
+  caching changed no repaired mask semantics.
+- Conservative serial CPU estimate: approximately 10–16 days for the complete
+  frozen grid on this host, with Flickr searches accounting for roughly 5–7 days
+  and the official-length UGS mask stages adding substantial work. Peak measured
+  memory is about 6.5 GiB;
+  allow 8 GiB free and avoid concurrent Flickr searches. Expected ignored result
+  storage is roughly 1–3 GiB because packed masks and candidate histories are
+  retained for audit.
+- Staging rule: run Cora baseline cells first, then its four ablation rows and
+  repaired 90% cell; analyze completeness and failures; continue CiteSeer,
+  PubMed, and Flickr only without changing the frozen method. Do not launch the
+  expensive grid without explicit approval of this estimate.
+- Information boundary: every profiling run used `--smoke`, made zero test
+  evaluations, and cannot appear as a predictive result.
+
+### AUDIT-20261209-001 — Official UGS source verification
+
+- Official repository HEAD:
+  `4f1b08ba6c5c5c9ffbb977cc085d72a6fe1eb7ac`, inspected from a temporary clone.
+- Verified mechanics: raw trainable adjacency/weight masks, L1 subgradient,
+  learned-mask magnitude thresholding, 5% adjacency and 20% weight pruning per
+  iteration, base-state rewinding, and 200-epoch mask and fixed-mask stages.
+- Official node-classification examples use 512 hidden channels, dataset-specific
+  optimizer settings, dense adjacency masks, and read test accuracy every epoch.
+  The local baseline deliberately uses the shared 64-channel matched backbone,
+  tied undirected masks, validation-loss checkpointing, no search-time test
+  access, exact requested graph budgets, and physically sparse deployment.
+- Correction made before locked tests: mask-learning maximum increased from the
+  draft 50 epochs to the official 200, with shared patience 50. This change was
+  source-driven, not outcome-driven; the audit observed no locked resubmission
+  metric.
+- Classification: modern, leakage-safe matched-study reimplementation—not an
+  exact reproduction of the legacy CUDA environment. Detailed hashes and
+  adaptations are in `docs/RESUBMISSION_BASELINE_PROVENANCE.md`.

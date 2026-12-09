@@ -88,6 +88,15 @@ $$
 
 with $-1$ padding for unused operator positions. The grammar contains 81 depth-two, 486 depth-three, and 1,458 depth-four designs, for 2,025 legal architectures. Every design completed an actual Cora forward pass, training-loss computation, and backward pass before search began.
 
+In the matched resubmission experiments, the fixed two-layer 64-channel GCN
+defines a hard message-passing-MAC ceiling at the applicable edge budget. The
+search samples only grammar members at or below this ceiling, and architecture
+variation is repaired back into that eligible set. Architecture-only search
+uses the analogous full-graph GCN ceiling. The ceiling and eligible-architecture
+count are logged for every dataset and condition; full-graph GCN, GAT, and
+GraphSAGE are reported as contextual references rather than mislabelled as
+sparse-budget-matched models.
+
 ### 3.3 Topology-aware graph variation and repair
 
 Naive independent bit mutation can remove all incident edges from low-degree nodes. The revised method assigns every observed edge $(u,v)$ a label-free priority formed from equal-weight normalized components:
@@ -99,7 +108,11 @@ $$
 
 where $\widetilde{\cos}$ is normalized endpoint-feature cosine similarity, $\widetilde{J}$ is normalized open-neighborhood Jaccard similarity, and $\widetilde{D}$ is normalized endpoint-degree importance. These quantities may use the full observed feature matrix and topology but never validation or test labels.
 
-Uniform graph crossover is followed by retention-preserving swaps. Mutation chooses from small random pools, preferring removal of a low-priority eligible edge and addition of a high-priority absent edge. A deterministic repair then enforces three invariants: the integer-rounded retained-edge count lies in the declared interval, undirected pairs remain complete, and every node that had at least one observed incident edge retains at least one. Original isolates, such as CiteSeer’s 48 isolated nodes, are preserved rather than disguised.
+Uniform graph crossover is followed by retention-preserving swaps. Mutation chooses from small random pools, preferring removal of a low-priority eligible edge and addition of a high-priority absent edge. For the resubmission study, the full repair strengthens the earlier minimum-incidence rule by computing a deterministic maximum-priority spanning forest with Kruskal's algorithm inside every connected component of the original graph. Forest edges are mandatory. Non-forest edges are then added or removed in deterministic priority order until the integer-rounded target is met. Thus, retained undirected pairs remain complete, every original component remains connected internally, disconnected input components are never artificially joined, and original isolates remain isolates. Because CiteSeer's forest alone requires 63.47% retention, the matched repaired budgets are fixed at 70% and 90%.
+
+![](figures/joint_chromosome_repair.svg)
+
+**Figure 1.** The joint chromosome concatenates a binary mask over canonical undirected input edges with a fixed eight-gene GNN encoding. Variation may yield a disconnected raw mask; repair inserts the maximum-priority spanning forest and adjusts only non-backbone edges to reach the exact budget. Neural architecture genes are not graph edges and are unaffected by connectivity repair.
 
 ### 3.4 Multi-objective fitness and compromise selection
 
@@ -151,15 +164,23 @@ for each predeclared final initialization seed:
     evaluate the locked test set exactly once
 ```
 
-Figure 1 summarizes the information boundary.
+Figure 2 summarizes the information boundary.
 
 ![](figures/search_pipeline.svg)
 
-**Figure 1.** Search uses training labels to fit weights and validation labels to rank candidates. Test labels enter only after a compromise and its pre-test hash are frozen.
+**Figure 2.** Search uses training labels to fit weights and validation labels to rank candidates. Test labels enter only after a compromise and its pre-test hash are frozen.
 
 ### 3.6 Complexity
 
-The direct graph genome requires $O(|E|)$ bits and the architecture genome has constant length. Feature-cosine preprocessing costs $O(|E|d_x)$; neighborhood-overlap cost depends on adjacency intersections and is bounded in the implementation by iterating observed endpoint neighborhoods. Nondominated sorting is $O(B^2K)$ for $B$ evaluated candidates and $K=3$ objectives. Candidate training dominates total cost: for $T$ epochs, hidden width $d$, and retained graph $E_M$, a coarse message-passing bound is $O(T(|E_M|d+|V|d^2))$, with an additional head multiplier for GAT. Thus, the current direct mask is transparent on citation graphs but is not a scalable representation claim.
+Let $n=|V|$, $m=|E|$, $P$ be the population size, $G$ the number of generations, $T$ the candidate-training epochs, and $d$ a representative hidden width. The direct graph genome requires $O(m)$ bits per candidate and the architecture genome has constant length, so population storage is $O(Pm+n+m)$. Feature-cosine preprocessing costs $O(md_x)$; neighborhood-overlap cost depends on adjacency intersections and is bounded in the implementation by iterating observed endpoint neighborhoods.
+
+Sorting edges and constructing the maximum-priority forest with Kruskal costs $O(m\log m+m\alpha(n))$, where $\alpha$ is the inverse Ackermann function. A repair is $O(m\log m+m\alpha(n))$ if the forest and rankings are rebuilt and $O(m)$ after the invariant forest and both frozen priority orders are cached. Candidate training costs $O(T(|E_M|d+nd^2))$ for a GCN-like layer stack, with the corresponding attention-head factor for GAT. The complete evolutionary run is therefore
+
+$$
+O\!\left(m\log m+m\alpha(n)+PG\left[T(|E_M|d+nd^2)+m\right]\right)
+$$
+
+with cached rankings, while three-objective nondominated sorting adds $O((PG)^2K)$ in the current all-candidate implementation for $K=3$. Training remains the dominant term. These bounds establish implementation cost; they do not by themselves establish wall-time scalability.
 
 ## 4. Experimental Design
 

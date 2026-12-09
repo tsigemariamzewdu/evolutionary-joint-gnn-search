@@ -32,6 +32,10 @@ run-cora-resource-aware-search = "joint_gnn_search.experiments.cora_resource_awa
 run-citeseer-resource-aware-confirmation = "joint_gnn_search.experiments.citeseer_resource_aware_confirmation:main"
 run-citeseer-gcn-contextual = "joint_gnn_search.experiments.citeseer_gcn_contextual:main"
 run-pubmed-contextual = "joint_gnn_search.experiments.pubmed_contextual:main"
+run-resubmission-baselines = "joint_gnn_search.experiments.resubmission_baselines:main"
+run-resubmission-ablation = "joint_gnn_search.experiments.resubmission_ablation:main"
+analyze-resubmission = "joint_gnn_search.experiments.analyze_resubmission:main"
+run-resubmission-grid = "joint_gnn_search.experiments.resubmission_grid:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
