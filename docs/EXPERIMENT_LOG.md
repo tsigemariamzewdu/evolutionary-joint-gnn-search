@@ -1712,7 +1712,7 @@
 ### EXP-20261210-002 — CiteSeer output-directory collision
 
 - Date: 2026-12-10 Africa/Nairobi.
-- Completed boundary: 195/210 CiteSeer tasks were locked. Task 196, repaired
+- Completed boundary: 200/210 CiteSeer tasks were locked. Task 201, repaired
   joint search at 90% retention with seed 3106, stopped before dataset loading or
   test access because the UTC clock reused the existing seed-3103 timestamp
   `20261210T092059Z` and output creation correctly refused to overwrite it.
