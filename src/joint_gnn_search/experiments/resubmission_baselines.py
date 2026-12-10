@@ -21,7 +21,11 @@ from joint_gnn_search.data.citeseer import load_citeseer
 from joint_gnn_search.data.cora import load_cora
 from joint_gnn_search.data.flickr import load_flickr
 from joint_gnn_search.data.pubmed import load_pubmed
-from joint_gnn_search.experiments.reporting import collect_environment, write_json_atomic
+from joint_gnn_search.experiments.reporting import (
+    collect_environment,
+    create_unique_output_directory,
+    write_json_atomic,
+)
 from joint_gnn_search.metrics.graph import graph_structure_metrics
 from joint_gnn_search.metrics.oversmoothing import normalized_dirichlet_energy
 from joint_gnn_search.models.architecture import (
@@ -183,8 +187,7 @@ def run_cell(
         f"{dataset_name.lower()}_{method}_{budget_label}"
         f"{'_smoke' if smoke else ''}_{_timestamp()}"
     )
-    output_directory = Path(config.output.root) / experiment_id
-    output_directory.mkdir(parents=True, exist_ok=False)
+    output_directory = create_unique_output_directory(config.output.root, experiment_id)
     write_json_atomic(
         output_directory / "resolved_config.json",
         {

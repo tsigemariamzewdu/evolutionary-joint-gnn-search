@@ -15,6 +15,23 @@ from typing import Any
 import torch
 
 
+def create_unique_output_directory(root: str | Path, experiment_id: str) -> Path:
+    """Atomically create a result directory without overwriting a prior run."""
+
+    output_root = Path(root)
+    output_root.mkdir(parents=True, exist_ok=True)
+    suffix = 0
+    while True:
+        name = experiment_id if suffix == 0 else f"{experiment_id}_{suffix:02d}"
+        candidate = output_root / name
+        try:
+            candidate.mkdir(exist_ok=False)
+        except FileExistsError:
+            suffix += 1
+            continue
+        return candidate
+
+
 def _command_output(command: list[str]) -> str | None:
     try:
         result = subprocess.run(

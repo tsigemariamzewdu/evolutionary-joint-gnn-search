@@ -1708,3 +1708,18 @@
   locked test evaluation. Rounds 1--6 remained finite; round 7 recorded a
   `validation_loss` numerical stop at epoch 103 and restored its best finite
   checkpoint. A dry-run then found 108 complete and 102 pending CiteSeer tasks.
+
+### EXP-20261210-002 — CiteSeer output-directory collision
+
+- Date: 2026-12-10 Africa/Nairobi.
+- Completed boundary: 195/210 CiteSeer tasks were locked. Task 196, repaired
+  joint search at 90% retention with seed 3106, stopped before dataset loading or
+  test access because the UTC clock reused the existing seed-3103 timestamp
+  `20261210T092059Z` and output creation correctly refused to overwrite it.
+- Existing artifact audit: the colliding directory is the complete seed-3103
+  result with its manifest, pre-test record, and one locked seed record. The
+  seed-3106 attempt created no directory or result and did not alter seed 3103.
+- Infrastructure correction: result-directory creation now atomically retries
+  the unchanged experiment ID with `_01`, `_02`, and subsequent suffixes when a
+  path already exists. This changes only artifact naming; configurations,
+  random seeds, training, selection, metrics, and test access are unchanged.
