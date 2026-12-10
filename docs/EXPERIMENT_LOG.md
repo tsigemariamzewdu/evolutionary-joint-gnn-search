@@ -1681,3 +1681,25 @@
 - Classification: modern, leakage-safe matched-study reimplementation—not an
   exact reproduction of the legacy CUDA environment. Detailed hashes and
   adaptations are in `docs/RESUBMISSION_BASELINE_PROVENANCE.md`.
+
+### EXP-20261210-001 — CiteSeer grid interruption and UGS numerical guard
+
+- Date: 2026-12-10 Africa/Nairobi.
+- Command: `env -u PYTHONPATH .venv/bin/run-resubmission-grid --dataset
+  CiteSeer --part all` at source revision `2347b3b`.
+- Completed boundary: 107/210 locked seed tasks completed. Task 108, CiteSeer
+  UGS at 70% retention with seed 3103, stopped during mask discovery because the
+  mask objective became non-finite. The failed directory contains only its
+  resolved configuration; it has no manifest, seed record, or locked test
+  evaluation. Later tasks were not started.
+- Infrastructure check: the host had available memory, zero swap use, ample disk
+  space, and normal four-thread CPU load. The failure was numerical rather than
+  an out-of-memory, storage, or thermal event.
+- Approved recovery: D-021 adds no optimizer, regularization, pruning, budget,
+  seed, or selection change. A mask round that becomes non-finite after a valid
+  checkpoint terminates at and restores the best finite validation checkpoint;
+  an instability before any checkpoint remains fatal. The stop epoch and stage
+  are retained in the discovery record.
+- Resume rule: focused and full tests must pass, then the exact failed seed must
+  complete before the restartable grid resumes. The launcher may skip only the
+  107 already locked results. The failed outcome remains recorded here.

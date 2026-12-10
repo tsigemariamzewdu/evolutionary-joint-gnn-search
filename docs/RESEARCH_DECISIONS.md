@@ -37,6 +37,7 @@ For a change, add a dated note instead of erasing history. Approval should ident
 | D-018 | Approved | Add PubMed as a third-dataset feasibility study: ten-seed fixed GCN plus one outer seed of the frozen Phase 7 protocol. | Supplies deadline-scoped third-dataset evidence while making the lack of repeated search seeds explicit. | User explicitly approved the faster PubMed feasibility route, 2026-12-07 |
 | D-019 | Approved | Use full-graph GCN and matched random search as the direct deadline comparators; classify GASSIP and EGNAS as published, unmatched context after a provenance/compatibility audit. | GASSIP has no located authoritative public code; EGNAS has incompatible dependencies, a search-time test-access conflict, and no input-graph optimization. | User approved the faster third-dataset and external-comparator route, 2026-12-07 |
 | D-020 | Approved | Freeze the resubmission study in `docs/RESUBMISSION_PROTOCOL.md`: Cora/CiteSeer/PubMed/Flickr; full GCN/GAT/GraphSAGE, random pruning, canonical DropEdge, UGS, and repaired joint search; 70%/90% edge budgets; normalized Dirichlet energy and message-passing MACs; 15 paired seeds; Wilcoxon tests with Holm correction; and the requested four-row ablation. | Directly addresses the regrade feedback while preventing result-driven tuning. A 50% repaired budget is rejected because CiteSeer's spanning forest alone requires 63.47% retention. | User supplied the resubmission review and instructed implementation, 2026-12-09 |
+| D-021 | Approved | If a UGS mask-learning round becomes non-finite after at least one valid validation checkpoint, stop that round and restore its best finite checkpoint; keep failing when no finite checkpoint exists, and record the stop epoch/stage. | CiteSeer UGS seed 3103 failed before test access because the raw-mask objective became non-finite. This narrow numerical guard preserves all frozen hyperparameters, pruning rules, budgets, and validation selection while preventing a late invalid update from discarding an already valid round. | User approved the proposed numerical-safety recovery after the recorded failure, 2026-12-10 |
 
 Implementation clarification for D-020 (2026-12-09, before any locked
 resubmission test run): the fixed 64-channel two-layer GCN defines a hard
@@ -45,6 +46,14 @@ is filtered/repaired to stay at or below that ceiling. Full-graph GCN/GAT/SAGE
 remain required contextual references and are not called sparse-budget-matched.
 This clarification implements the reviewer's matching requirement and was not
 chosen from predictive results; all checks to this point were no-test smokes.
+
+Implementation clarification for D-021 (2026-12-10): the guard applies only
+after a finite validation-selected checkpoint exists. Non-finite objectives,
+gradients, or validation losses before the first checkpoint remain fatal. A
+guarded round records `numerical_stop_epoch` and `numerical_stop_stage`, restores
+the same best finite validation checkpoint already used by the frozen procedure,
+and then performs the unchanged magnitude-pruning and rewinding steps. No failed
+CiteSeer UGS seed reached the locked test evaluation before this decision.
 
 ## Proposed algorithmic and experimental decisions
 

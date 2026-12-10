@@ -35,6 +35,8 @@ class UGSMaskRoundResult:
     retained_edges_before: int
     retained_edges_after: int
     retained_weights_after: int
+    numerical_stop_epoch: int | None
+    numerical_stop_stage: str | None
     history: list[dict[str, float | int]]
 
     def to_dict(self) -> dict[str, Any]:
@@ -71,7 +73,14 @@ def fit_ugs_mask_round(
     validation_indices: Tensor,
     validation_targets: Tensor,
     config: UGSMaskTrainingConfig,
-) -> tuple[int, int, float, list[dict[str, float | int]]]:
+) -> tuple[
+    int,
+    int,
+    float,
+    list[dict[str, float | int]],
+    int | None,
+    str | None,
+]:
     """Co-optimize graph, weight masks, and weights without test access."""
 
     optimizer = torch.optim.Adam(
@@ -93,6 +102,8 @@ def fit_ugs_mask_round(
     best_epoch = 0
     epochs_without_improvement = 0
     history: list[dict[str, float | int]] = []
+    numerical_stop_epoch: int | None = None
+    numerical_stop_stage: str | None = None
 
     for epoch in range(1, config.max_epochs + 1):
         model.train()
@@ -105,15 +116,45 @@ def fit_ugs_mask_round(
             + config.weight_l1 * weight_penalty
         )
         if not torch.isfinite(objective):
-            raise RuntimeError("UGS mask objective became non-finite.")
+            if best_state is None:
+                raise RuntimeError(
+                    "UGS mask objective became non-finite before a valid "
+                    "validation checkpoint was available."
+                )
+            numerical_stop_epoch = epoch
+            numerical_stop_stage = "objective"
+            break
         objective.backward()
+        if any(
+            parameter.grad is not None
+            and not bool(torch.isfinite(parameter.grad).all())
+            for parameter in model.parameters()
+        ):
+            if best_state is None:
+                raise RuntimeError(
+                    "UGS mask gradients became non-finite before a valid "
+                    "validation checkpoint was available."
+                )
+            numerical_stop_epoch = epoch
+            numerical_stop_stage = "gradient"
+            break
         optimizer.step()
 
         model.eval()
         with torch.no_grad():
-            validation_loss = float(
-                _supervised_loss(model, x, validation_indices, validation_targets)
+            validation_objective = _supervised_loss(
+                model, x, validation_indices, validation_targets
             )
+        if not torch.isfinite(validation_objective):
+            if best_state is None:
+                raise RuntimeError(
+                    "UGS validation loss became non-finite before a valid "
+                    "validation checkpoint was available."
+                )
+            numerical_stop_epoch = epoch
+            numerical_stop_stage = "validation_loss"
+            break
+        validation_loss = float(validation_objective)
         history.append(
             {
                 "epoch": epoch,
@@ -150,7 +191,14 @@ def fit_ugs_mask_round(
             best_state["weight_mask_train"],
         ):
             module.trainable.copy_(values)
-    return best_epoch, len(history), best_validation_loss, history
+    return (
+        best_epoch,
+        len(history),
+        best_validation_loss,
+        history,
+        numerical_stop_epoch,
+        numerical_stop_stage,
+    )
 
 
 def discover_ugs_masks(
@@ -184,7 +232,14 @@ def discover_ugs_masks(
         after = max(target_edges, min(before - 1, proposed))
         model.load_base_state(initial_base_state)
         model.reset_soft_masks(trainable=True)
-        best_epoch, epochs, validation_loss, history = fit_ugs_mask_round(
+        (
+            best_epoch,
+            epochs,
+            validation_loss,
+            history,
+            numerical_stop_epoch,
+            numerical_stop_stage,
+        ) = fit_ugs_mask_round(
             model,
             x,
             train_indices,
@@ -206,6 +261,8 @@ def discover_ugs_masks(
                 retained_edges_before=before,
                 retained_edges_after=masks.retained_edges,
                 retained_weights_after=masks.retained_weights,
+                numerical_stop_epoch=numerical_stop_epoch,
+                numerical_stop_stage=numerical_stop_stage,
                 history=history,
             )
         )
