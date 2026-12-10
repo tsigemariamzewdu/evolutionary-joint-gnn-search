@@ -1703,3 +1703,8 @@
 - Resume rule: focused and full tests must pass, then the exact failed seed must
   complete before the restartable grid resumes. The launcher may skip only the
   107 already locked results. The failed outcome remains recorded here.
+- Recovery outcome: focused UGS tests passed 6/6 and the full suite passed
+  90/90. Under revision `03cd93b`, the exact seed-3103 cell completed with one
+  locked test evaluation. Rounds 1--6 remained finite; round 7 recorded a
+  `validation_loss` numerical stop at epoch 103 and restored its best finite
+  checkpoint. A dry-run then found 108 complete and 102 pending CiteSeer tasks.
