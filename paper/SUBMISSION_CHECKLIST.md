@@ -2,17 +2,20 @@
 
 ## Completed in the repository
 
-- [x] Abstract is 150–250 words and contains exactly six sentences.
+- [x] Abstract states the four-dataset, 15-seed protocol, positive Flickr result, MAC outcome, and negative transfer boundary.
 - [x] Introduction motivates the problem, identifies the comparative gap, lists contributions, and provides a roadmap.
-- [x] Related work is thematic and includes a property comparison.
-- [x] Method defines the joint chromosome, graph repair, objectives, compromise rule, pseudocode, information boundary, and complexity.
-- [x] Experiments state RQs, dataset contracts, budgets, baselines, metrics, statistical units, software, and hardware class.
-- [x] Results include positive and negative outcomes, uncertainty, fidelity, runtime, peak memory, parameters, messages, and latency boundaries.
-- [x] CiteSeer, PubMed, and standard-GCN values match the audited phase summaries.
+- [x] Related work covers full GNNs, graph sparsification, DropEdge, UGS, evolutionary NAS, GASSIP, and the controlled comparative gap.
+- [x] Method defines the joint vector chromosome, spanning-forest repair, hard edge/MAC constraints, information boundary, and Big-O complexity.
+- [x] Experiments state four dataset contracts, 70%/90% budgets, all six requested baselines, 15 paired seeds, metrics, Wilcoxon/Holm procedure, and hardware boundary.
+- [x] Results report mean ± sample SD accuracy, train/inference edge retention, train/inference message-passing MACs, and normalized Dirichlet energy.
+- [x] Full paired Wilcoxon, rank-biserial, and Win/Tie/Loss tables are generated from the 840 locked seed records.
+- [x] The four-row component ablation includes Holm-adjusted $p$-values on all four datasets.
+- [x] Flickr positive results and citation-graph negative results match the complete analysis artifact.
 - [x] GASSIP and EGNAS are labelled published/unmatched and not reproduced.
-- [x] Limitations cover internal, statistical, construct, external, comparative, and literature-review validity.
+- [x] Limitations cover internal, statistical, construct, external, hardware, and comparative validity.
 - [x] Exact commands and the allowed/forbidden claim boundary are included.
-- [x] The repository test suite passes and `git diff --check` is clean.
+- [x] Regenerated Word/PDF files have been visually inspected after the final Markdown edit; the PDF is 15 pages and the SVG figure and principal tables render correctly.
+- [x] The repository test suite passes (91/91) and `git diff --check` is clean after the final report build.
 
 ## Author actions required before upload
 
@@ -30,8 +33,9 @@
 
 ## Claims that must remain unchanged without a new experiment
 
-- The primary Pareto-hypervolume comparison did not demonstrate a general evolutionary advantage.
-- The positive result is the frozen wide-retention CiteSeer final predictive/message trade-off versus matched random search.
-- PubMed has one outer search seed and is feasibility evidence.
-- The standard full-graph GCN is more accurate, smaller, and faster than the selected evolutionary models in the reported CiteSeer/PubMed context.
+- Repaired joint search significantly beats all six requested baselines on Flickr at both 70% and 90% retention under the frozen local protocol.
+- The result does not generalize to Cora, CiteSeer, or PubMed.
+- Architecture-only full-graph search remains more accurate than repaired joint search in the 70% ablation.
+- Connectivity repair significantly improves accuracy over unrepaired joint search only on Cora; elsewhere it is a validity guarantee without a significant predictive gain.
+- Message-passing-MAC and Dirichlet-energy differences do not prove wall-time, energy, robustness, or causality.
 - GASSIP and EGNAS were not reproduced.

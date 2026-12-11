@@ -1,360 +1,342 @@
 ---
-title: "Resource-Aware Evolutionary Joint Search of Sparse Input Graphs and GNN Architectures"
+title: "Connectivity-Repaired Evolutionary Joint Search of Sparse Graphs and GNN Architectures"
 author: "Tsigemariam Zewdu; Nebiyou Chaine; Dagim Abate; Firaol Ayana; Yetmegeta Ewunetu"
-date: ""
+date: "11 December 2026"
 ---
 
 **Group 16**
 
 ## Abstract
 
-Graph neural networks depend jointly on the input graph and the neural architecture, yet searching both can be expensive and can damage connectivity when edge choices are unconstrained. This study asks whether a derivative-free evolutionary search can find useful sparse graph–architecture combinations under explicit predictive and message-cost objectives, and whether it improves on an otherwise identical random search. We represent a candidate as an undirected edge mask plus a valid two-to-four-layer architecture, repair masks to preserve observed-node incidence and retention bounds, and use three-objective Pareto selection over validation loss, retained-edge ratio, and normalized directed messages. The evaluation progresses from Cora controls to an unchanged ten-seed CiteSeer confirmation and a one-search-seed PubMed feasibility transfer, with frozen selections and test labels accessed only during final retraining. On CiteSeer’s predeclared wide-retention condition, evolution improved accuracy by 4.51 percentage points and Macro-F1 by 4.20 points while reducing normalized messages by 0.257 relative to matched random search, whereas PubMed showed smaller conditional final-model gains but random search retained higher Pareto hypervolume on both PubMed constraints. Thus, topology-aware evolution can improve a condition-specific predictive/message trade-off against matched random search, but it does not show general Pareto superiority or outperform a standard full-graph GCN, which defines the main boundary and future research need.
+Graph neural network performance and cost depend jointly on the input graph and the message-passing architecture, but discrete edge search can fragment a graph and architecture search alone cannot exploit graph–model interactions. We propose an evolutionary chromosome that combines a symmetric undirected edge mask with a valid GCN/GAT/GraphSAGE architecture, enforces a message-passing-MAC ceiling, and repairs every candidate with a deterministic spanning forest. The method is evaluated against full-graph GCN, GAT, and GraphSAGE, random pruning, canonical DropEdge, and Unified GNN Sparsification (UGS) on Cora, CiteSeer, PubMed, and the medium-scale Flickr graph, using 15 paired seeds at 70% and 90% retention, locked test evaluation, normalized Dirichlet energy, and Holm-corrected Wilcoxon tests. On Flickr, the repaired joint method achieved 49.584 ± 0.570% accuracy at 70% retention and 50.095 ± 0.532% at 90%, significantly exceeding all six requested baselines at both budgets; relative to the strongest baseline, full-graph GraphSAGE, the paired median gains were 1.941 and 2.420 percentage points (Holm-adjusted p = 3.66 × 10⁻⁴ for both). It used 41.62M and 53.29M message-passing MACs at those budgets, compared with 70.22M for full GCN/GAT and 507.46M for full GraphSAGE, and retained higher descriptive representation diversity than every requested Flickr baseline. The advantage did not transfer to Cora, CiteSeer, or PubMed, and connectivity repair significantly improved accuracy over unrepaired joint search only on Cora, so the evidence supports a statistically significant medium-scale result rather than universal state-of-the-art superiority.
 
-**Keywords:** graph neural networks; evolutionary search; graph sparsification; neural architecture search; multi-objective optimization; reproducibility
+**Keywords:** graph neural networks; evolutionary search; graph sparsification; neural architecture search; connectivity repair; over-smoothing
 
 ## 1. Introduction
 
-Graph neural networks (GNNs) learn node representations by propagating information along edges. Their behavior therefore depends on two design objects: the graph that determines which messages can travel and the architecture that determines how those messages are transformed and aggregated. Standard GNNs such as GCN [1], GraphSAGE [2], and GAT [3] normally treat the observed graph as fixed. In noisy, redundant, or resource-constrained settings, however, retaining every edge may be unnecessary, while an architecture chosen independently of graph sparsity may be poorly matched to the remaining topology.
+Graph neural networks (GNNs) propagate information along an observed graph. Their behavior therefore depends on two coupled design objects: the input edges that determine where messages travel and the neural architecture that transforms and aggregates those messages. Full-graph GCN [1], GraphSAGE [2], and GAT [3] are strong references, but a fixed graph may contain redundant or noisy edges. Conversely, pruning the graph without adapting the architecture may create a poor graph–model pairing.
 
-Graph neural architecture search addresses architectural choice, and graph sparsification addresses topology, but optimizing them independently can miss interactions between them. Recent systems already demonstrate differentiable joint graph and architecture optimization, evolutionary architecture search, robustness-oriented masks, and scalable search infrastructure [6–11]. This literature rules out a credible “first joint search” claim. It instead motivates a controlled question: when graph and architecture decisions are discrete, does an evolutionary optimizer provide a measurable benefit over a matched non-adaptive search after predictive quality, graph retention, and deployment-work proxies are considered together?
+Graph sparsification and neural architecture search address these design objects separately. DropEdge randomly removes edges during training to regularize deep GNNs [13], while Unified GNN Sparsification (UGS) jointly prunes graph edges and model weights [14]. GASSIP searches graph, operation, and parameter sparsity through a differentiable supernet [6]. These methods establish that graph or graph–architecture sparsification is prior art. The remaining question is comparative: can a discrete evolutionary joint search find a better accuracy–cost trade-off than strong GNN and sparsification baselines under a common local protocol?
 
-The main gap is comparative rather than categorical. Cross-paper accuracy and runtime tables cannot isolate the effect of the search strategy because published methods differ in search spaces, weight sharing, training fidelity, graph treatment, hardware, selection rules, and test access. GASSIP [6], for example, uses a differentiable weight-sharing supernet, whereas EGNAS [7] searches architectures and training hyperparameters without changing the input graph. A defensible evolutionary claim therefore needs a local control that receives the same representation, information, constraints, fidelity, and candidate budget. It also needs negative evidence to remain visible when the optimizer does not win.
+This study answers that question without assuming that significance must favor the proposed method. The protocol was frozen before locked resubmission tests, uses 15 paired seeds per cell, and reports every completed condition. Full-graph models are contextual accuracy references; sparse methods are compared at exact 70% and 90% undirected-edge budgets. Message-passing MACs are constrained during search rather than reported only afterward, and over-smoothing is measured from hidden representations instead of inferred from accuracy.
 
-This study makes four contributions:
+The contributions are:
 
-- It specifies a joint discrete chromosome containing a canonical undirected edge mask and one of 2,025 valid heterogeneous GNN architectures.
-- It introduces label-free topology priorities, hard retention and incidence repair, and Pareto objectives for validation loss, retained edges, and normalized directed-message cost.
-- It evaluates evolution against matched random search through staged Cora controls, an unchanged ten-outer-seed CiteSeer confirmation, and a deadline-scoped PubMed feasibility transfer, while freezing selections before locked test evaluation.
-- It reports failure cases, fidelity diagnostics, compute and memory costs, checksums, and an external-baseline audit rather than presenting unmatched literature values as reproduced results.
+- a joint vector chromosome that separates input-edge genes from neural-architecture genes;
+- deterministic spanning-forest repair that preserves every original connected component while meeting an exact feasible edge budget;
+- a four-dataset, 15-seed comparison with full GCN/GAT/GraphSAGE, random pruning, DropEdge, and UGS under explicit edge and message-passing-MAC accounting;
+- normalized Dirichlet-energy and paired Wilcoxon/Holm analysis, including Win/Tie/Loss summaries and a four-condition component ablation; and
+- a statistically significant positive Flickr result reported together with negative transfer results on Cora, CiteSeer, and PubMed.
 
-The remainder of the paper reviews adjacent graph and architecture search, defines the joint representation and leakage-controlled optimization protocol, states the research questions and experimental design, reports both positive and negative results, and closes with explicit validity limits and follow-up experiments. The central claim is deliberately narrow: evolution improved one predeclared CiteSeer predictive/message-cost condition relative to matched random search, but did not establish universal superiority.
+The central claim is deliberately bounded: the repaired joint method significantly outperformed all requested baselines on Flickr at both sparse budgets, but it was not universally superior across datasets.
 
 ## 2. Related Work and Comparative Gap
 
-### 2.1 Graph neural architectures and architecture search
+### 2.1 GNN architectures and evolutionary architecture search
 
-GCN [1], GraphSAGE [2], and GAT [3] provide different propagation rules: normalized convolution, neighborhood aggregation with a separate root transformation, and learned attention, respectively. Neural architecture search over such operations can choose layer types, depth, hidden width, skip connections, and training hyperparameters. Evolutionary approaches include EGNAS [7], BRKGA-GNN [8], and other genetic or hybrid systems. These methods support derivative-free selection of discrete designs, but evolutionary architecture search alone does not optimize the input graph.
+GCN performs normalized graph convolution [1], GraphSAGE learns neighborhood aggregation with a separate root transformation [2], and GAT assigns learned attention to neighboring messages [3]. Evolutionary GNN architecture search includes EGNAS [7] and BRKGA-GNN [8]. Such methods can optimize discrete operators, depth, width, and skip connections, but architecture-only search retains the complete input graph.
 
-Differentiable methods can reduce the cost of comparing architectures by training a supernet and relaxing categorical decisions. LRGNN [10] searches depth and skip connectivity while analyzing representation behavior. Weight sharing can substantially reduce search cost, but it also changes the question: inherited weights and proxy rankings need not agree with from-scratch candidate rankings. Our study uses independent candidate weights so that evolutionary and random search are compared under the same evaluation process; it does not claim that this process is cheaper than a supernet.
+### 2.2 Graph sparsification and over-smoothing
 
-### 2.2 Graph structure and joint graph–architecture optimization
+Random pruning is a necessary control because it separates the effect of fewer edges from an informed optimizer. DropEdge resamples a randomly reduced graph during every training epoch and evaluates on the full graph [13]; it is therefore a training regularizer rather than a static sparse deployment graph. UGS learns differentiable masks over both adjacency entries and weights, iteratively prunes them, rewinds the base weights, and retrains the resulting sparse graph–network pair [14]. UGS is especially relevant because it reduces both graph and parameter computation.
 
-Graph sparsification removes or reweights edges to reduce propagation or denoise topology. Simple similarity-based pruning may fragment a graph, especially when it repeatedly favors already well-connected regions. GASSIP [6] directly demonstrates differentiable joint graph sparsification, operation search, and network pruning, so joint graph–architecture optimization is established prior art. G-RNA [9] further illustrates the connection between architecture, graph masking, and robustness. The remaining opportunity is to compare optimization paradigms under matched conditions and to make topology validity an explicit part of discrete variation.
+Over-smoothing causes node representations to become locally indistinguishable as propagation proceeds. DropEdge was motivated partly by this problem [13]. Accuracy alone is not a representation-collapse measure, so we directly evaluate normalized Dirichlet energy on the original graph.
 
-### 2.3 Resource objectives, fidelity, and reproducibility
+### 2.3 Joint graph–architecture optimization
 
-Reporting a model’s parameter count after search is not the same as resource-aware search. A resource quantity must influence selection or constrain the admissible candidates. Our work places edge retention and directed-message count directly in a three-objective search. FastGNAS [11] emphasizes that search infrastructure and candidate execution are themselves scalability concerns. We consequently separate search cost, final-training cost, and deployment proxies; a reduction in message count is not relabelled as measured energy or latency.
+GASSIP is direct differentiable prior art for joint graph sparsification, operation selection, and network pruning [6]. G-RNA connects graph masks with robust architecture search [9], while LRGNN examines depth and skip connectivity [10]. These systems prevent a credible “first joint search” claim. Our contribution is instead a leakage-controlled comparison of a discrete evolutionary joint representation, connectivity repair, and locally executed baselines under matched seeds and explicit sparse budgets.
 
-Low-fidelity candidate training introduces another threat. If short training reverses candidate rankings, increasing population size merely evaluates more noisy proxies. We therefore compare validation-loss ranks at 30 and 120 epochs on paired initializations. The diagnostic is reported, not used after the fact to change the completed search.
-
-### 2.4 Property comparison
-
-Table 1 distinguishes the properties needed for the present question. P1 denotes input-graph optimization; P2 architecture optimization; P3 derivative-free evolutionary control of graph or architecture decisions; P4 a resource quantity entering search; and P5 robustness evaluation under perturbed conditions. “Not evaluated” is not evidence that a method cannot support the property. GASSIP and EGNAS entries describe their publications and were not reproduced in this study.
-
-**Table 1. Property-oriented comparison of representative approaches.**
-
-| Method | P1 graph | P2 architecture | P3 evolutionary | P4 resource-aware search | P5 robustness test |
-|---|:---:|:---:|:---:|:---:|:---:|
-| Fixed full-graph GCN [1] | No | No | No | No | No |
-| EGNAS [7] | No | Yes | Yes | No matched graph-resource objective | Not evaluated |
-| BRKGA-GNN [8] | No | Yes | Yes | Not established here | Not evaluated |
-| G-RNA [9] | No separate input-graph genotype | Yes | No | Not established here | Yes |
-| GASSIP [6] | Yes | Yes | No; differentiable | Yes | Not evaluated |
-| Proposed method | Yes | Yes | Yes | Yes | Not evaluated |
-
-The proposed method therefore implements P1–P4. P5, a controlled differentiable reproduction, representation-diversity analysis, and evidence on genuinely large graphs remain future work. This boundary is important: multiple citation datasets demonstrate transfer, not robustness or large-scale scalability.
+GASSIP and EGNAS remain useful published context, but their search spaces, weight sharing, software, budgets, and test-access rules are not matched to this study. They are not inserted into local significance tests.
 
 ## 3. Method
 
-### 3.1 Problem definition
+### 3.1 Problem and information boundary
 
-Let $G=(V,E,X,Y)$ be a transductive node-classification graph with nodes $V$, observed undirected edges $E$, row-normalized features $X$, and labels $Y$. The public split partitions labelled nodes into training, validation, and locked test sets. A candidate is
+Let G = (V, E, X, Y) be an attributed graph. Each non-self-loop undirected edge is represented once as the canonical pair (min(u,v), max(u,v)). A candidate is
 
-$$
-C=(M,O),
-$$
+**C = (M, O),**
 
-where $M\in\{0,1\}^{|E|}$ is a mask over canonical unique undirected edge pairs and $O$ is a valid neural architecture. Decoding $M$ restores both stored directions of every retained pair. Candidate weights $W_C$ are optimized only with training labels. Validation labels produce the predictive search objective; test labels are unavailable until a compromise has been frozen and retrained from scratch.
+where M is a binary edge-mask vector of length |E| and O is a valid GNN architecture. Decoding a retained pair restores both directed entries. Model weights are trained only with training labels, validation labels select checkpoints and search winners, and test labels are read once after the final seed-specific result is frozen. All-node features and observed topology may be used for label-free graph processing; validation and test labels never construct a mask or fitness value.
 
-### 3.2 Architecture grammar
+### 3.2 Joint chromosome and architecture grammar
 
-An architecture has two, three, or four message-passing layers. Each layer uses GCN, mean GraphSAGE, or GAT. A shared hidden width is selected from $\{16,32,64\}$, dropout from $\{0,0.3,0.5\}$, and depth-three or depth-four models may enable equal-width hidden residual connections. Hidden GAT layers use four concatenated heads; output GAT layers use one non-concatenated head. ReLU and the selected dropout follow hidden layers, while the output layer returns class logits.
+The vector chromosome is
 
-The fixed-length encoding is
+**[edge-mask bits M | d, o₁, o₂, o₃, o₄, w, p, r],**
 
-$$
-[d,o_1,o_2,o_3,o_4,w,p,r],
-$$
+where the first block is the edge mask and the second block encodes depth, up to four operators, hidden width, dropout, and a residual flag. Architectures use two to four GCN, mean-GraphSAGE, or GAT layers; widths are 16, 32, or 64; dropout is 0, 0.3, or 0.5; and equal-width hidden residuals are permitted for depths three and four. Unused operator positions have an explicit sentinel. The grammar contains 2,025 legal architectures.
 
-with $-1$ padding for unused operator positions. The grammar contains 81 depth-two, 486 depth-three, and 1,458 depth-four designs, for 2,025 legal architectures. Every design completed an actual Cora forward pass, training-loss computation, and backward pass before search began.
+For each edge budget, a two-layer 64-channel GCN defines a hard message-passing-MAC ceiling. Architectures exceeding that ceiling are excluded or repaired before training. Consequently, every proposed sparse candidate respects both the edge target and the fixed-GCN propagation ceiling.
 
-### 3.3 Topology-aware graph variation and repair
+### 3.3 Connectivity repair
 
-Naive independent bit mutation can remove all incident edges from low-degree nodes. The revised method assigns every observed edge $(u,v)$ a label-free priority formed from equal-weight normalized components:
+Independent edge mutation may isolate nodes or split components. Repair assigns each observed edge a deterministic label-free priority from normalized endpoint-feature cosine similarity, open-neighborhood Jaccard similarity, and endpoint-degree importance. Kruskal’s algorithm constructs a maximum-priority spanning forest inside every original component. Forest edges are mandatory; candidate-selected non-forest edges are then retained, added, or removed in deterministic priority order until the integer-rounded target is reached. Repair never invents an edge and never joins components that were disconnected in the input.
 
-$$
-q_{uv}=\frac{1}{3}\left(\widetilde{\cos}(X_u,X_v)+
-\widetilde{J}(N(u),N(v))+\widetilde{D}(u,v)\right),
-$$
+![](figures/joint_chromosome_repair.svg)
 
-where $\widetilde{\cos}$ is normalized endpoint-feature cosine similarity, $\widetilde{J}$ is normalized open-neighborhood Jaccard similarity, and $\widetilde{D}$ is normalized endpoint-degree importance. These quantities may use the full observed feature matrix and topology but never validation or test labels.
+**Figure 1.** Editable vector diagram of the joint edge-mask and architecture chromosome. Variation may disconnect a raw offspring; the spanning-forest backbone restores component connectivity before non-backbone edges are adjusted to the exact budget.
 
-Uniform graph crossover is followed by retention-preserving swaps. Mutation chooses from small random pools, preferring removal of a low-priority eligible edge and addition of a high-priority absent edge. A deterministic repair then enforces three invariants: the integer-rounded retained-edge count lies in the declared interval, undirected pairs remain complete, and every node that had at least one observed incident edge retains at least one. Original isolates, such as CiteSeer’s 48 isolated nodes, are preserved rather than disguised.
+### 3.4 Evolutionary search
 
-### 3.4 Multi-objective fitness and compromise selection
+Every ablation search evaluates exactly 40 unique candidates. Evolution uses population 10, two elites, tournament size three, crossover probability 0.8, architecture-gene mutation probability 0.2, and graph-bit mutation probability 0.01. Candidate models train for at most 60 epochs with validation-loss patience 15. Validation loss is the sole search ranking criterion because edge retention and the MAC ceiling are hard constraints. The frozen winner is retrained for at most 200 epochs with patience 50 and receives one locked test evaluation.
 
-The search minimizes
+The proposed method varies both graph and architecture genes and applies spanning-forest repair. The three ablations are architecture-only search on the full graph, graph-only search with the fixed GCN, and joint search without repair.
 
-$$
-\mathbf{f}(C)=
-\left(
-L_{\mathrm{val}}(C),
-\frac{|E_M|}{|E|},
-\frac{m(C)}{m_{\mathrm{GCN,full}}}
-\right),
-$$
+### 3.5 Baselines
 
-where $L_{\mathrm{val}}$ is validation cross-entropy at the selected candidate checkpoint, $|E_M|/|E|$ is unique-edge retention, and $m(C)$ is a transparent directed-message count determined by the retained graph, layer operators, and GAT heads. The denominator is the full-graph two-layer GCN message count. This proxy represents propagation work; it is not energy, memory, or measured latency.
+The locally executed comparison contains:
 
-NSGA-II-style nondominated sorting and crowding select evolutionary parents and survivors [4]. Pareto hypervolume uses the fixed reference point $\mathbf{r}=(2.5,1.0,10.0)$. After a run, one compromise is selected without test information by minimizing
+1. **Full GCN, GAT, and GraphSAGE:** two layers, 64 hidden channels, 0.5 dropout, and the complete graph.
+2. **Random pruning:** one static symmetric graph sampled at the target retention and used for training and inference.
+3. **DropEdge:** a paper-faithful local implementation that resamples an exact symmetric edge subset every training epoch and uses the full graph for validation/test inference [13]. Training and inference costs are therefore reported separately.
+4. **UGS:** a declared modern PyTorch/PyG reimplementation of iterative joint graph/weight sparsification [14]. Each round learns graph and weight masks, prunes 5% of current graph edges and 20% of current weights by mask magnitude, rewinds base weights, and repeats to the exact graph budget.
 
-$$
-s(C)=\frac{1}{3}\sum_{j=1}^{3}\frac{f_j(C)}{r_j}.
-$$
+All fixed-backbone sparse baselines use the 64-channel GCN. DropEdge and UGS are faithful in their defining mechanics but are not claimed as executions of the authors’ original environments.
 
-Two graph constraints are retained as a predeclared ablation: **high**, retaining 70–95% of edges, and **wide**, retaining 50–95%. Results from both are reported.
+### 3.6 Metrics
 
-### 3.5 Evolution and matched random control
+Test accuracy is the primary predictive metric; Macro-F1 is retained in the machine-readable artifacts. Edge retention counts unique non-self-loop undirected pairs. Message-passing MACs count propagated message channels, include model-added self-loops, and remain separate from dense feature transformations. They are a transparent work proxy, not measured energy or universal latency.
 
-Evolution uses population 12, crossover probability 0.8, architecture mutation probability 0.2, graph swap fraction 0.005, and deterministic validity repair. Random search samples the same joint representation under the same constraints. Each method receives exactly 60 unique candidates per constraint and outer seed. Both use identical candidate fidelity, initialization derivation, training/validation information, objective definitions, hypervolume reference, and final compromise rule. This matched random control is the causal comparison for the optimizer; external paper numbers are not.
+Over-smoothing is evaluated with normalized Dirichlet energy. If zᵢ is the row-normalized final hidden representation of node i, then
 
-**Algorithm 1. Leakage-controlled joint search.**
+**DE = (1/|E|) Σ(u,v)∈E ‖zᵤ − zᵥ‖₂².**
 
-```text
-Input: canonical graph E, features X, train/validation masks,
-       architecture grammar A, retention constraint R, candidate budget B
-Precompute label-free edge priorities q
-Initialize a unique repaired population of candidates C = (M, O)
-while fewer than B unique candidates have been evaluated:
-    train each new candidate's weights using training labels only
-    compute validation loss, retained-edge ratio, and message cost
-    if method is evolution:
-        nondominated-sort and crowd the evaluated population
-        select, cross, mutate, and repair new joint candidates
-    else:
-        sample new valid joint candidates from the same representation
-construct the Pareto set and compute fixed-reference hypervolume
-choose the minimum normalized-reference compromise
-freeze the compromise and hash the complete pre-test selection
-for each predeclared final initialization seed:
-    retrain the frozen candidate from scratch
-    evaluate the locked test set exactly once
-```
+The original input-edge reference is used for every method, so deleting edges cannot mechanically increase the score. Higher DE indicates greater local representation diversity under this measure.
 
-Figure 1 summarizes the information boundary.
+### 3.7 Complexity
 
-![](figures/search_pipeline.svg)
+Let n = |V|, m = |E|, P be population size, G the number of generations, and Ttrain one candidate-training cost. Constructing and sorting the maximum-priority forest costs
 
-**Figure 1.** Search uses training labels to fit weights and validation labels to rank candidates. Test labels enter only after a compromise and its pre-test hash are frozen.
+**O(m log m + m α(n)),**
 
-### 3.6 Complexity
+where α is the inverse Ackermann function. A repair costs the same if rankings are rebuilt and O(m) after the invariant forest and priority orders are cached. The outer search costs
 
-The direct graph genome requires $O(|E|)$ bits and the architecture genome has constant length. Feature-cosine preprocessing costs $O(|E|d_x)$; neighborhood-overlap cost depends on adjacency intersections and is bounded in the implementation by iterating observed endpoint neighborhoods. Nondominated sorting is $O(B^2K)$ for $B$ evaluated candidates and $K=3$ objectives. Candidate training dominates total cost: for $T$ epochs, hidden width $d$, and retained graph $E_M$, a coarse message-passing bound is $O(T(|E_M|d+|V|d^2))$, with an additional head multiplier for GAT. Thus, the current direct mask is transparent on citation graphs but is not a scalable representation claim.
+**O(m log m + m α(n) + PG(Ttrain + m)).**
+
+The direct-mask population and repair state require O(Pm + n + m) storage. For a GCN-like candidate with T epochs and representative hidden width d, Ttrain = O(T(|E retained|d + nd²)); GAT introduces its attention-head factor. Training dominates in the measured runs. These bounds describe the implementation and do not alone prove wall-clock scalability.
 
 ## 4. Experimental Design
 
 ### 4.1 Research questions
 
-- **RQ1:** Does naive joint evolution improve the Cora accuracy–sparsity trade-off over joint random, graph-only, architecture-only, and sequential controls?
-- **RQ2:** After topology and resource objectives are introduced, does evolution improve Pareto quality or the frozen predictive/message trade-off relative to matched random search across Cora, CiteSeer, and PubMed?
-- **RQ3:** How reliable is low-fidelity candidate ranking, and what search, memory, model, message, and latency costs accompany the results?
-- **RQ4:** How does the selected method compare with a standard full-graph GCN, and what can legitimately be said about GASSIP and EGNAS?
+- **RQ1:** At 70% and 90% retention, does repaired joint search improve test accuracy over the six requested strong baselines under the declared edge and MAC accounting?
+- **RQ2:** What edge, message-passing-MAC, and Dirichlet-energy trade-offs accompany accuracy?
+- **RQ3:** Which contribution comes from architecture search, graph sparsification, joint optimization, and connectivity repair?
+- **RQ4:** Does the result transfer from citation graphs to the medium-scale Flickr graph?
 
-These questions reflect the experiments actually completed. A matched differentiable implementation, representation-diversity study, and perturbation robustness experiment are not silently treated as answered.
+### 4.2 Datasets
 
-### 4.2 Datasets and splits
+**Table 1. Dataset contracts and official fixed splits.**
 
-We use the checksum-validated PyTorch Geometric Planetoid public splits [5,12]. Features are row-normalized. Edges are canonicalized into unique undirected pairs; stored directions are reconstructed for training.
+| Dataset | Nodes | Features | Classes | Unique undirected edges | Train | Validation | Test |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Cora | 2,708 | 1,433 | 7 | 5,278 | 140 | 500 | 1,000 |
+| CiteSeer | 3,327 | 3,703 | 6 | 4,552 | 120 | 500 | 1,000 |
+| PubMed | 19,717 | 500 | 3 | 44,324 | 60 | 500 | 1,000 |
+| Flickr | 89,250 | 500 | 7 | 449,878 | 44,625 | 22,312 | 22,313 |
 
-**Table 2. Dataset contracts.**
+Cora, CiteSeer, and PubMed use PyG Planetoid public splits [5,12]. Flickr uses the fixed artifact distributed for GraphSAINT/PyG [15] and is the reviewer-approved medium-scale alternative to ogbn-arxiv. All graphs use full-batch training and exact full-graph validation/test inference.
 
-| Dataset | Nodes | Features | Classes | Unique undirected edges | Train | Validation | Locked test | Original isolates |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Cora | 2,708 | 1,433 | 7 | 5,278 | 140 | 500 | 1,000 | 0 |
-| CiteSeer | 3,327 | 3,703 | 6 | 4,552 | 120 | 500 | 1,000 | 48 |
-| PubMed | 19,717 | 500 | 3 | 44,324 | 60 | 500 | 1,000 | 0 |
+### 4.3 Frozen protocol and statistics
 
-The setting is transductive: all-node features and the observed topology may support label-free preprocessing, while only training labels update weights and validation labels select candidates.
+The paired seeds are 3101–3115. Every dataset/method/budget cell therefore contains 15 independent runs. The primary sparse budget is 70%; 90% is secondary. A 50% repaired condition is infeasible because CiteSeer’s spanning forest alone requires 63.47% retention.
 
-### 4.3 Staged controls and budgets
+For every cell we report mean ± sample standard deviation. The repaired method is compared with each of six baselines using a two-sided paired Wilcoxon signed-rank test with the Pratt convention for zero differences. Holm correction controls the six-comparator family within each dataset and budget at α = 0.05. “+” is a significant repaired-method win, “−” a significant loss, and “=” a nonsignificant result; a tie is not proof of equivalence.
 
-The study was phase-gated so that each component could fail independently before joint claims were made.
+The frozen grid contains 36 baseline cells and 20 ablation cells: 840 final seed-level outcomes, 12,000 ablation candidate fits, and exactly one locked test evaluation per completed seed. All 56 cells completed.
 
-**Table 3. Main experimental stages.**
-
-| Stage | Purpose | Candidate/search budget | Outer search seeds | Final evaluation |
-|---|---|---:|---:|---:|
-| Fixed GCN and reference sparsification | Establish data/training and graph-operation controls | 180 sparse-model fits | 5 model seeds; 5 graph seeds for random | One locked test per fit |
-| Architecture-only Cora | Evolution vs random over 2,025 designs | 40 per method/seed | 3 | 3 retrains/winner |
-| Graph-only Cora | Direct and compact representations | 40 per representation/method/seed | 3 | 3 retrains/winner |
-| Naive joint Cora | Joint and ablation controls | 40 per condition/seed | 3 | 3 retrains/winner |
-| Resource-aware Cora | Revised topology-aware Pareto search | 60 per method/constraint/seed | 3 | 3 retrains/compromise |
-| Unchanged CiteSeer confirmation | Confirm frozen method | 60 per method/constraint/seed | 10 | 3 retrains/compromise |
-| PubMed feasibility | Third-dataset deadline transfer | 60 per method/constraint | 1 | 3 retrains/compromise |
-
-Candidate models in the final resource-aware protocol train for at most 80 epochs with patience 20. Final models train for at most 200 epochs with patience 50. The separate fidelity study trains the same twelve deterministic high-retention candidates for 30 and 120 epochs from paired initial weights.
-
-### 4.4 Metrics and uncertainty
-
-Predictive metrics are accuracy and Macro-F1. Resource outcomes include retained unique-edge ratio, normalized directed messages, trainable parameters, and median inference latency. Search outcomes include fixed-reference Pareto hypervolume, front size, actual epochs, summed training time, end-to-end wall time, peak resident memory, failures, duplicate proposals, and test-access counts.
-
-For repeated search, the statistical unit is the outer seed. Three final retrains are averaged within each outer seed before method differences are summarized. We report sample means, sample standard deviations, paired mean differences, and 95% paired Student-$t$ intervals. These intervals are unadjusted and secondary outcomes are not converted into a universal superiority claim. PubMed has only one outer seed, so its three final initialization seeds quantify conditional training variability, not search uncertainty.
-
-### 4.5 Software and execution environment
-
-Experiments ran CPU-only on x86-64 Linux under WSL2 with Python 3.10.12, PyTorch 2.6.0+cpu, PyTorch Geometric 2.8.1, NumPy 2.2.6, and SciPy 1.15.3. Configurations, seeds, environment versions, Git state, per-candidate records, frozen selections, and checksums are recorded in each artifact. The repository test suite contains 66 passing tests covering data contracts, edge invariants, architecture validity, deterministic search, hypervolume, hard budgets, reporting, and the train/validation/test boundary.
+Citation-graph runs used four CPU threads on x86-64 Linux/WSL2. Flickr ran CPU-only on an Apple M4 Pro host with 48 GB unified memory. All Flickr methods and seeds used the same host and software environment; no cross-hardware runtime ranking is made.
 
 ## 5. Results
 
-### 5.1 Foundational Cora controls and the negative naive-joint result (RQ1)
+### 5.1 Primary 70% comparison
 
-The fixed full-graph two-layer GCN reached 0.8132 ± 0.0061 accuracy and 0.8019 ± 0.0065 Macro-F1 over five seeds. Simple sparsification degraded accuracy even at 90% random retention: the paired change was −0.0112, with 95% interval [−0.0153, −0.0072]. Structural diagnostics explained part of the risk: removing only 10% of edges at random created 56.4 isolated nodes on average, motivating later incidence-preserving repair.
+**Table 2. Accuracy, edge retention, message-passing MACs, and normalized Dirichlet energy at the primary 70% budget. Values are mean ± sample SD over 15 seeds. Full models are contextual references; DropEdge uses sparse training and full-graph inference. MAC values are millions.**
 
-Architecture-only and graph-only searches did not establish an evolutionary advantage with three outer seeds. Architecture evolution reached 0.7966 ± 0.0155 accuracy versus 0.7997 ± 0.0102 for random, a paired difference of −0.0031 [−0.0563, 0.0501]. Direct-mask graph evolution reached 0.7954 ± 0.0124 versus 0.7871 ± 0.0146, a promising +0.0083 mean difference whose interval [−0.0543, 0.0710] crossed zero. Compact graph evolution showed no advantage.
+| Dataset | Method | Accuracy (%) | Edge train/infer (%) | MP MACs train/infer (M) | Dirichlet energy |
+|---|---|---:|---:|---:|---:|
+| Cora | Full GCN | 81.140 ± 0.311 | 100/100 | 0.942/0.942 | 0.099 ± 0.002 |
+| Cora | Full GAT | 78.267 ± 1.296 | 100/100 | 0.942/0.942 | 0.124 ± 0.023 |
+| Cora | Full GraphSAGE | 80.100 ± 0.497 | 100/100 | 15.802/15.802 | 0.120 ± 0.004 |
+| Cora | Random pruning | 78.093 ± 0.679 | 70/70 | 0.717/0.717 | 0.122 ± 0.003 |
+| Cora | DropEdge | 81.313 ± 0.391 | 70/100 | 0.717/0.942 | 0.099 ± 0.002 |
+| Cora | UGS | 76.240 ± 0.817 | 70/70 | 0.717/0.717 | 0.129 ± 0.005 |
+| Cora | Repaired joint | 76.533 ± 1.243 | 70/70 | **0.592/0.592** | 0.090 ± 0.012 |
+| CiteSeer | Full GCN | 71.720 ± 0.288 | 100/100 | 0.870/0.870 | 0.060 ± 0.002 |
+| CiteSeer | Full GAT | 69.607 ± 1.671 | 100/100 | 0.870/0.870 | 0.054 ± 0.009 |
+| CiteSeer | Full GraphSAGE | 71.147 ± 0.698 | 100/100 | 34.295/34.295 | 0.071 ± 0.002 |
+| CiteSeer | Random pruning | 69.527 ± 0.570 | 70/70 | 0.679/0.679 | 0.078 ± 0.003 |
+| CiteSeer | DropEdge | 71.487 ± 0.422 | 70/100 | 0.679/0.870 | 0.059 ± 0.003 |
+| CiteSeer | UGS | 64.613 ± 2.179 | 70/70 | 0.679/0.679 | 0.095 ± 0.017 |
+| CiteSeer | Repaired joint | 66.073 ± 1.928 | 70/70 | **0.633/0.633** | 0.043 ± 0.013 |
+| PubMed | Full GCN | 79.360 ± 0.346 | 100/100 | 7.260/7.260 | 0.110 ± 0.004 |
+| PubMed | Full GAT | 78.020 ± 0.717 | 100/100 | 7.260/7.260 | 0.041 ± 0.010 |
+| PubMed | Full GraphSAGE | 76.760 ± 0.466 | 100/100 | 49.997/49.997 | 0.056 ± 0.003 |
+| PubMed | Random pruning | 77.927 ± 0.531 | 70/70 | 5.479/5.479 | 0.099 ± 0.005 |
+| PubMed | DropEdge | 79.173 ± 0.410 | 70/100 | 5.479/7.260 | 0.110 ± 0.004 |
+| PubMed | UGS | 76.840 ± 1.570 | 70/70 | 5.479/5.479 | 0.113 ± 0.007 |
+| PubMed | Repaired joint | 76.247 ± 1.306 | 70/70 | **4.094/4.094** | 0.082 ± 0.027 |
+| Flickr | Full GCN | 45.551 ± 0.976 | 100/100 | 70.219/70.219 | 0.189 ± 0.017 |
+| Flickr | Full GAT | 45.773 ± 0.331 | 100/100 | 70.219/70.219 | 0.075 ± 0.018 |
+| Flickr | Full GraphSAGE | 47.716 ± 0.292 | 100/100 | 507.462/507.462 | 0.026 ± 0.004 |
+| Flickr | Random pruning | 44.751 ± 0.665 | 70/70 | 51.055/51.055 | 0.140 ± 0.015 |
+| Flickr | DropEdge | 44.671 ± 0.631 | 70/100 | 51.055/70.219 | 0.145 ± 0.015 |
+| Flickr | UGS | 42.343 ± 0.000 | 70/70 | 51.055/51.055 | 0.019 ± 0.015 |
+| Flickr | Repaired joint | **49.584 ± 0.570** | 70/70 | **41.624/41.624** | **0.257 ± 0.106** |
 
-Naive validation-loss-only joint evolution was a clear warning. It selected the sparsest mean graph but lost predictive quality and underperformed architecture-only evolution.
+At 70% retention the repaired method significantly beat all six requested Flickr baselines. Its mean gain over the strongest baseline, full GraphSAGE, was 1.868 percentage points; the paired median gain was 1.941 points. It also used 40.7% fewer message-passing MACs than full GCN/GAT and 91.8% fewer than full GraphSAGE. On the three citation graphs, however, the MAC reduction came with lower accuracy than several conventional baselines.
 
-**Table 4. Locked Cora outcomes for the naive joint-search ablation.**
+### 5.2 Secondary 90% comparison
 
-| Condition | Accuracy | Macro-F1 | Retained-edge ratio |
-|---|---:|---:|---:|
-| Joint evolution | 0.7407 ± 0.0205 | 0.7273 ± 0.0236 | 0.6405 ± 0.0988 |
-| Joint random | 0.7486 ± 0.0402 | 0.7403 ± 0.0319 | 0.6764 ± 0.0217 |
-| Graph-only evolution | 0.7786 ± 0.0124 | 0.7683 ± 0.0129 | 0.6914 ± 0.0758 |
-| Architecture-only evolution | **0.7984 ± 0.0067** | **0.7902 ± 0.0075** | 1.0000 ± 0 |
-| Sequential evolution | 0.7513 ± 0.0360 | 0.7433 ± 0.0310 | 0.6953 ± 0.0786 |
+**Table 3. Sparse-method outcomes at 90% retention; mean ± sample SD over 15 seeds.**
 
-Architecture-only minus joint-evolution accuracy was +0.0578, and the corresponding interval excluded zero. The conclusion for RQ1 is negative: with 40 candidates and naive bit variation, joint evolution did not improve the accuracy–sparsity trade-off. This result motivated, but is not erased by, the later topology/resource-aware revision.
+| Dataset | Method | Accuracy (%) | Edge train/infer (%) | MP MACs train/infer (M) | Dirichlet energy |
+|---|---|---:|---:|---:|---:|
+| Cora | Random pruning | 80.307 ± 0.697 | 90/90 | 0.867/0.867 | 0.105 ± 0.003 |
+| Cora | DropEdge | 81.307 ± 0.522 | 90/100 | 0.867/0.942 | 0.098 ± 0.002 |
+| Cora | UGS | 79.773 ± 0.358 | 90/90 | 0.867/0.867 | 0.108 ± 0.002 |
+| Cora | Repaired joint | 77.867 ± 4.190 | 90/90 | **0.757/0.757** | 0.065 ± 0.020 |
+| CiteSeer | Random pruning | 70.840 ± 0.741 | 90/90 | 0.806/0.806 | 0.066 ± 0.002 |
+| CiteSeer | DropEdge | 71.833 ± 0.410 | 90/100 | 0.806/0.870 | 0.060 ± 0.003 |
+| CiteSeer | UGS | 68.853 ± 0.858 | 90/90 | 0.806/0.806 | 0.072 ± 0.008 |
+| CiteSeer | Repaired joint | 65.307 ± 4.212 | 90/90 | **0.713/0.713** | 0.031 ± 0.013 |
+| PubMed | Random pruning | 78.747 ± 0.449 | 90/90 | 6.667/6.667 | 0.106 ± 0.004 |
+| PubMed | DropEdge | 79.367 ± 0.294 | 90/100 | 6.667/7.260 | 0.110 ± 0.005 |
+| PubMed | UGS | 79.187 ± 0.971 | 90/90 | 6.667/6.667 | 0.107 ± 0.006 |
+| PubMed | Repaired joint | 73.680 ± 6.217 | 90/90 | **4.596/4.596** | 0.057 ± 0.023 |
+| Flickr | Random pruning | 45.368 ± 0.763 | 90/90 | 63.831/63.831 | 0.173 ± 0.012 |
+| Flickr | DropEdge | 45.271 ± 0.979 | 90/100 | 63.831/70.219 | 0.171 ± 0.020 |
+| Flickr | UGS | 43.934 ± 0.960 | 90/90 | 63.831/63.831 | 0.076 ± 0.018 |
+| Flickr | Repaired joint | **50.095 ± 0.532** | 90/90 | **53.286/53.286** | **0.226 ± 0.121** |
 
-### 5.2 Revised Pareto search on Cora (RQ2–RQ3)
+The Flickr result strengthens at 90%: the repaired method’s mean accuracy exceeds full GraphSAGE by 2.379 points while using 89.5% fewer message-passing MACs. Its inference MAC count is also 24.1% below full GCN/GAT. The citation-graph result remains negative and more variable.
 
-The revised Cora experiment evaluated 720 candidates, 24 fidelity fits, and 36 final retrains without failures or search-time test access. Random search had higher observed mean hypervolume under both constraints: 4.1886 versus 3.8790 under high retention and 6.5014 versus 5.6454 under wide retention. The paired evolution-minus-random intervals crossed zero.
+### 5.3 Paired significance and Win/Tie/Loss
 
-Wide evolution nevertheless gave the most encouraging compromise-level outcome: 0.7541 ± 0.0154 accuracy versus 0.7446 ± 0.0203, with lower mean normalized messages and substantially fewer selected parameters. The accuracy difference was +0.0096 [−0.0095, 0.0286], so Cora remained development evidence rather than confirmation. Thirty-versus-120-epoch validation-loss ranks had Spearman ρ = 0.5385, indicating only moderate fidelity.
+**Table 4. Flickr paired Wilcoxon results. Δ is repaired joint minus comparator accuracy in percentage points. All outcomes remain significant after six-test Holm correction within each budget.**
 
-### 5.3 Unchanged CiteSeer confirmation (RQ2)
+| Budget | Comparator | Raw p | Holm p | Median Δ | Rank-biserial | Outcome |
+|---:|---|---:|---:|---:|---:|:---:|
+| 70% | Full GCN | 0.000653 | 0.000653 | +3.966 | 1.000 | + |
+| 70% | Full GAT | 0.000061 | 0.000366 | +3.715 | 1.000 | + |
+| 70% | Full GraphSAGE | 0.000061 | 0.000366 | +1.941 | 1.000 | + |
+| 70% | Random pruning | 0.000061 | 0.000366 | +4.997 | 1.000 | + |
+| 70% | DropEdge | 0.000061 | 0.000366 | +5.154 | 1.000 | + |
+| 70% | UGS | 0.000061 | 0.000366 | +7.466 | 1.000 | + |
+| 90% | Full GCN | 0.000061 | 0.000366 | +4.293 | 1.000 | + |
+| 90% | Full GAT | 0.000061 | 0.000366 | +4.226 | 1.000 | + |
+| 90% | Full GraphSAGE | 0.000061 | 0.000366 | +2.420 | 1.000 | + |
+| 90% | Random pruning | 0.000061 | 0.000366 | +4.845 | 1.000 | + |
+| 90% | DropEdge | 0.000061 | 0.000366 | +4.656 | 1.000 | + |
+| 90% | UGS | 0.000061 | 0.000366 | +6.144 | 1.000 | + |
 
-The frozen method and all four method hashes were transferred unchanged to CiteSeer. Ten paired outer seeds produced 2,400 unique candidate evaluations and 120 locked final retrains. There were zero search failures and zero search/fidelity test accesses; every candidate retained exactly the original 48 isolates and introduced no new ones.
+**Table 5. Win/Tie/Loss by dataset and budget across the six requested baselines.**
 
-The primary hypervolume result did not establish evolutionary superiority. Under high retention, evolution minus random was +0.0497 [−0.0405, 0.1398]; under wide retention it was −0.0607 [−0.2168, 0.0953]. Both intervals crossed zero.
+| Dataset | Budget | Win | Tie | Loss |
+|---|---:|---:|---:|---:|
+| Cora | 70% | 0 | 1 | 5 |
+| Cora | 90% | 0 | 2 | 4 |
+| CiteSeer | 70% | 0 | 1 | 5 |
+| CiteSeer | 90% | 0 | 0 | 6 |
+| PubMed | 70% | 0 | 2 | 4 |
+| PubMed | 90% | 0 | 1 | 5 |
+| Flickr | 70% | 6 | 0 | 0 |
+| Flickr | 90% | 6 | 0 | 0 |
 
-The frozen wide-retention compromise did produce a statistically supported secondary trade-off.
+Across all 48 dataset–budget–comparator contrasts, the repaired method records 12 wins, 7 ties, and 29 losses. Thus Table 4 proves statistically significant superiority on Flickr, not across every benchmark. The complete comparator-specific Win/Tie/Loss table and all 48 corrected tests are included in `STATISTICAL_APPENDIX.md`.
 
-**Table 5. CiteSeer locked outcomes; mean ± sample SD over ten outer-seed means.**
+### 5.4 Component ablation
 
-| Constraint/method | Accuracy | Macro-F1 | Retained edges | Normalized messages | Parameters |
-|---|---:|---:|---:|---:|---:|
-| High evolution | 0.6838 ± 0.0281 | 0.6551 ± 0.0253 | 0.8099 ± 0.0207 | 0.7723 ± 0.1910 | 279,728 ± 177,902 |
-| High random | 0.6620 ± 0.0364 | 0.6308 ± 0.0331 | 0.8146 ± 0.0183 | 1.0773 ± 0.1962 | 157,031 ± 77,610 |
-| Wide evolution | **0.6885 ± 0.0162** | **0.6571 ± 0.0173** | 0.7092 ± 0.0304 | **0.6927 ± 0.1661** | 284,890 ± 139,170 |
-| Wide random | 0.6435 ± 0.0467 | 0.6151 ± 0.0430 | 0.7106 ± 0.0320 | 0.9493 ± 0.2307 | 179,270 ± 62,518 |
+**Table 6. Four-condition ablation at 70% target; accuracy is mean ± sample SD over 15 paired seeds. Architecture-only necessarily uses the full graph.**
 
-Wide evolution minus random improved accuracy by +0.0451 [+0.0137, +0.0764], improved Macro-F1 by +0.0420 [+0.0131, +0.0709], and reduced normalized messages by −0.2566 [−0.4385, −0.0748]. Eight of ten outer seeds favored evolution in accuracy, nine of ten in Macro-F1, and nine of ten had lower message cost. Edge retention was essentially unchanged: −0.0014 [−0.0401, +0.0373]. High retention showed a reliable message reduction but predictive intervals crossed zero.
+| Condition | Cora | CiteSeer | PubMed | Flickr |
+|---|---:|---:|---:|---:|
+| Architecture search only | **79.287 ± 1.774** | 65.980 ± 1.972 | 72.300 ± 7.036 | **50.510 ± 0.524** |
+| Graph sparsification only | 78.720 ± 0.492 | **70.200 ± 0.599** | **78.473 ± 0.379** | 44.469 ± 0.257 |
+| Joint search without repair | 75.313 ± 2.214 | 63.620 ± 2.962 | 74.933 ± 2.255 | 49.413 ± 0.784 |
+| Full repaired joint search | 76.533 ± 1.243 | 66.073 ± 1.928 | 76.247 ± 1.306 | 49.584 ± 0.570 |
 
-This answers the narrow part of RQ2 positively: under the frozen wide condition, evolution found better final predictive/message compromises than matched random search. It does not answer the primary Pareto question positively, because mean wide hypervolume was lower.
+**Table 7. Holm-adjusted paired Wilcoxon tests for full repaired joint search versus each ablation. Δ is the paired median accuracy difference in percentage points.**
 
-### 5.4 PubMed feasibility transfer (RQ2–RQ3)
+| Dataset | Comparator | Holm p | Median Δ | Outcome |
+|---|---|---:|---:|:---:|
+| Cora | Architecture only | 0.002927 | −3.000 | − |
+| Cora | Sparsification only | 0.000183 | −2.100 | − |
+| Cora | Joint without repair | 0.046649 | +0.500 | + |
+| CiteSeer | Architecture only | 0.842367 | +0.200 | = |
+| CiteSeer | Sparsification only | 0.002410 | −4.100 | − |
+| CiteSeer | Joint without repair | 0.070679 | +3.100 | = |
+| PubMed | Architecture only | 0.071127 | +0.900 | = |
+| PubMed | Sparsification only | 0.001960 | −1.900 | − |
+| PubMed | Joint without repair | 0.088338 | +2.100 | = |
+| Flickr | Architecture only | 0.004028 | −0.766 | − |
+| Flickr | Sparsification only | 0.000183 | +5.365 | + |
+| Flickr | Joint without repair | 0.460211 | −0.031 | = |
 
-PubMed used the same algorithm with one outer seed because of the submission deadline. The run completed 240 search candidates, 24 fidelity fits, and 12 final retrains. Random search again had higher hypervolume in both constraints: 4.0356 versus 3.5912 under high retention and 6.4846 versus 6.1931 under wide retention.
+Repair guarantees component preservation, but its predictive advantage over unrepaired joint search is significant only on Cora. Positive median differences on CiteSeer and PubMed do not survive Holm correction, and Flickr is a tie. Flickr’s main gain comes from joint graph–architecture adaptation relative to the fixed-GCN sparsification-only condition; architecture-only search remains 0.926 mean percentage points more accurate but uses the complete graph and 57.55M message-passing MACs.
 
-Conditional on that one search seed, evolution’s frozen compromises were more accurate than matched random on all three final initialization seeds in both constraints.
+### 5.5 Over-smoothing and efficiency
 
-**Table 6. PubMed locked outcomes; mean ± sample SD over three final initializations conditional on one outer seed.**
+The Flickr repaired models have the highest descriptive Dirichlet energy among the requested baselines at both budgets: 0.257 ± 0.106 at 70% and 0.226 ± 0.121 at 90%, compared with 0.189 ± 0.017 for full GCN, 0.075 ± 0.018 for full GAT, and 0.026 ± 0.004 for full GraphSAGE. The result is consistent with greater local representation diversity, but DE was not itself subjected to the accuracy-family Wilcoxon tests and should not be interpreted causally.
 
-| Constraint/method | Accuracy | Macro-F1 | Retained edges | Normalized messages | Parameters |
-|---|---:|---:|---:|---:|---:|
-| High evolution | **0.7733 ± 0.0006** | **0.7673 ± 0.0006** | 0.8025 | **0.6565** | 32,227 |
-| High random | 0.7660 ± 0.0035 | 0.7592 ± 0.0049 | 0.7941 | 0.7406 | 32,137 |
-| Wide evolution | **0.7677 ± 0.0031** | **0.7631 ± 0.0025** | 0.6681 | **0.6375** | 32,131 |
-| Wide random | 0.7513 ± 0.0067 | 0.7457 ± 0.0078 | 0.6343 | 0.8693 | 16,595 |
+The citation graphs show that lower propagation cost and higher DE do not guarantee higher accuracy. UGS, for example, has relatively high Cora/CiteSeer DE at 70% but weak accuracy, while the repaired models reduce MACs most consistently and still lose predictive performance. DropEdge often preserves citation-graph accuracy, but its reported test-time graph and MAC count are full by definition. Static deployment comparisons must therefore use its inference column rather than its training-only retention.
 
-High evolution gained 0.0073 accuracy and reduced normalized messages by 0.0841; wide evolution gained 0.0163 accuracy and reduced messages by 0.2318. Both evolutionary compromises retained slightly more edges, and wide evolution used 15,536 more parameters. Because the outer search was not repeated, these are feasibility signals, not confidence intervals for the search strategy. Fidelity was weak: ρ = 0.3287, with only one of three high-fidelity top-quartile candidates recovered at low fidelity.
+### 5.6 Published GASSIP and EGNAS context
 
-### 5.5 Standard-GCN boundary (RQ4)
+**Table 8. Published citation-graph accuracy context. These protocols are unmatched and are not part of local significance tests.**
 
-The strongest selected search model did not surpass a standard full-graph GCN. On CiteSeer, the ten-seed GCN reached 0.7068 ± 0.0058 accuracy versus 0.6885 ± 0.0162 for wide evolution. Evolution retained about 29% fewer edges and used about 31% fewer normalized messages, but used approximately 225,524 more parameters and measured 85.32 ms slower; its message proxy therefore did not translate to end-to-end latency.
-
-On PubMed, the ten-seed GCN reached 0.7915 ± 0.0044 accuracy and 0.7883 ± 0.0034 Macro-F1 with 8,067 parameters and 11.34 ms median inference. High evolution reached 0.7733 accuracy with 32,227 parameters and 131.73 ms. Evolution reduced edges and message count, but the GCN remained more accurate, smaller, and faster. The claim is therefore evolution versus matched random search—not superiority over standard GNN training.
-
-### 5.6 Published external context, not reproduction (RQ4)
-
-**Table 7. Published accuracy context; protocols are unmatched.**
-
-| Method | Cora | CiteSeer | PubMed | Status in this study |
+| Method | Cora | CiteSeer | PubMed | Status here |
 |---|---:|---:|---:|---|
-| GASSIP [6] | 83.20 ± 0.42 | 71.41 ± 0.57 | 79.50 ± 0.30 | Published values only; no authoritative public implementation located |
-| EGNAS-10 [7] | 83.80 | 73.90 | 79.50 | Published values only; official legacy stack failed import compatibility audit |
-| Full-graph GCN | 81.32 ± 0.61 | 70.68 ± 0.58 | 79.15 ± 0.44 | Executed locally under locked protocols |
-| Resource-aware evolution | 75.41 ± 1.54 (wide) | 68.85 ± 1.62 (wide) | 77.33 ± 0.06 (high) | Executed locally; evidence levels differ by dataset |
+| GASSIP [6] | 83.20 ± 0.42 | 71.41 ± 0.57 | 79.50 ± 0.30 | Published values; not reproduced |
+| EGNAS-10 [7] | 83.80 | 73.90 | 79.50 | Published values; not reproduced |
+| Repaired joint, 70% | 76.53 ± 1.24 | 66.07 ± 1.93 | 76.25 ± 1.31 | Local 15-seed result |
 
-These numbers must not be read as a leaderboard. GASSIP uses differentiable graph/operation/weight sparsification and a weight-sharing supernet. EGNAS does not optimize the input graph, uses inherited parameter sharing, and its released loop reads test accuracy during training. Their software, budgets, selection rules, hardware, and statistical units are not matched to ours. Neither method was reproduced here.
+The table is not a leaderboard. GASSIP uses a differentiable weight-sharing supernet, while EGNAS searches architecture and hyperparameters rather than the input graph. A controlled claim against either method would require matched data, search space, budget, selection, test boundary, and software.
 
-### 5.7 Cost and fidelity summary (RQ3)
+### 5.7 Answers to the research questions
 
-**Table 8. Resource-aware execution cost.**
-
-| Dataset | Search candidates | Final retrains | Fidelity ρ | Summed candidate-training time | End-to-end recorded wall time | Peak RSS |
-|---|---:|---:|---:|---:|---:|---:|
-| Cora | 720 | 36 | 0.5385 | 2,576 s | 51.1 min | 589 MiB |
-| CiteSeer | 2,400 | 120 | 0.7692 | 19,108 s | 17 h 11 min | 867 MiB |
-| PubMed | 240 | 12 | 0.3287 | 2,276 s | 1 h 13 min | 1.03 GiB |
-
-CiteSeer’s end-to-end time includes substantial process descheduling; summed training time is more informative for compute demand. Candidate count was matched between search strategies, but actual epochs and per-epoch work can differ through early stopping, architecture type, GAT heads, and edge retention. Equal candidates should therefore not be described as equal energy or equal wall-clock compute.
-
-### 5.8 Answers to the research questions
-
-- **RQ1:** No. Naive joint evolution selected sparser Cora graphs but was less accurate than architecture-only evolution and did not beat joint random search.
-- **RQ2:** Partly. The revised method did not improve primary mean hypervolume consistently. It did improve the predeclared wide CiteSeer final predictive/message trade-off over matched random search across ten paired outer seeds. PubMed supported the direction conditionally, but one outer seed cannot confirm it.
-- **RQ3:** Fidelity is dataset-dependent, from weak on PubMed to reasonably strong in global rank on CiteSeer, while top-quartile recovery remains imperfect. The search is feasible on these citation graphs but incurs meaningful CPU time, memory, parameters, and latency.
-- **RQ4:** The standard full-graph GCN remains the stronger accuracy/parameter/latency baseline. GASSIP and EGNAS provide relevant literature context but were not reproduced and cannot support controlled superiority claims.
+- **RQ1:** Yes on Flickr at both budgets; no on Cora, CiteSeer, and PubMed. The Flickr result is significant against every requested comparator after Holm correction.
+- **RQ2:** The proposed method consistently uses fewer message-passing MACs than the fixed-GCN sparse ceiling. On Flickr this coincides with higher accuracy and higher descriptive DE; on the citation graphs it does not.
+- **RQ3:** Joint optimization strongly beats fixed-GCN sparsification on Flickr, but architecture-only search remains more accurate on the full graph. Connectivity repair provides a validity guarantee and one significant Cora gain, not a universal accuracy gain.
+- **RQ4:** The advantage is scale-dependent in the observed benchmarks. Flickr supplies the positive medium-scale evidence, while the three citation graphs define the negative transfer boundary.
 
 ## 6. Discussion
 
-The experiments show why the optimizer and the representation must be evaluated together. Evolution had little room to help when independent mask mutation routinely damaged topology and a scalar validation-loss objective ignored deployment cost. Topology-aware swaps and hard incidence repair removed one failure mode, while Pareto selection preserved candidates with distinct predictive/resource trade-offs. CiteSeer suggests that adaptive variation can exploit this structured space better than random proposals for the final wide-retention compromise, even when its aggregate front hypervolume is not better.
+The most important finding is the interaction between graph scale and joint adaptation. On Flickr, the architecture search can exploit a much larger edge-selection space while the MAC ceiling prevents it from buying accuracy with unconstrained propagation. The resulting sparse models beat all requested baselines and full GraphSAGE, with large MAC reductions and consistent seed-level signs. This is the strongest evidence in the study.
 
-The mismatch between hypervolume and final accuracy is not a contradiction. Hypervolume rewards coverage across all three objectives, whereas the normalized-reference rule chooses one point. A method can generate a smaller or differently shaped front yet place one candidate near the compromise region. This is precisely why the primary and secondary outcomes must both remain visible. The present result supports one operational decision rule, not general Pareto dominance.
+The result is not a general evolutionary advantage. On smaller citation graphs, simple full GCN or DropEdge is usually more accurate, and the evolutionary models show substantial variability at 90%. Forty candidate evaluations may be adequate to find useful Flickr pairings but too small to reliably explore every graph–architecture interaction. The data also suggest that a large direct mask can express useful solutions, but its O(m) genome will eventually become a scalability limit.
 
-PubMed also reveals a fidelity problem. A 30-epoch proxy preserved rankings poorly, and one outer seed cannot show whether the observed final gains are stable to search randomness. Scaling the candidate count without repairing fidelity could amplify noise rather than evidence. Successive halving, learning-curve extrapolation, or multi-fidelity selection should be evaluated under a frozen protocol before claiming that larger search is better.
+Connectivity repair should be interpreted primarily as constraint enforcement. It ensures that sparsification cannot fragment an originally connected component. This property is valuable even when accuracy is tied, but the ablation shows that repair alone does not cause the Flickr gain. The significant Cora contrast and positive but nonsignificant CiteSeer/PubMed medians justify further study with larger search budgets, not a universal benefit claim.
 
-Finally, edge/message reductions are not synonymous with deployment efficiency. Selected CiteSeer models used more parameters and higher measured latency despite sending fewer normalized messages. Operator kernels, attention heads, memory access, and framework overhead matter. A future objective should include parameters and a carefully measured hardware-specific latency term, but adding it after observing these tests would define a new experiment rather than rescue the current one.
+Finally, MACs and Dirichlet energy are deliberately narrow constructs. Fewer propagation MACs do not guarantee lower wall time on every kernel or hardware platform, and higher DE does not automatically mean better calibrated or more robust predictions. Their value is that they make the resource and representation claims measurable instead of rhetorical.
 
-## 7. Threats to Validity and Limitations
+## 7. Threats to Validity
 
-**Internal validity.** Candidate counts are matched, but early stopping and architecture-dependent operations yield unequal actual compute. Evolutionary candidates are correlated through ancestry, and final-model intervals use the outer search seed—not individual candidates—as the unit. Cora has already been used for method development and cannot serve as untouched confirmation. The Pareto reference point and equal-weight compromise score are fixed design choices rather than universally optimal preferences.
+**Internal validity.** Candidate count and information access are matched, but architecture-dependent early stopping yields unequal epochs and wall time. The proposed method searches 40 candidates, which may favor some spaces over others. UGS and DropEdge are modern local implementations of their defining mechanics, not exact reproductions of legacy environments.
 
-**Statistical conclusion validity.** CiteSeer has ten paired outer seeds, but accuracy and Macro-F1 are secondary outcomes and their intervals are unadjusted for multiple reported metrics and constraints. The primary hypervolume intervals cross zero. PubMed’s three retrains share one selected search result and cannot substitute for independent search seeds. Cora’s three-seed intervals are wide.
+**Statistical conclusion validity.** Fifteen paired seeds provide materially stronger evidence than the earlier three-seed experiments, and Holm correction controls the six accuracy comparisons within each dataset and budget. It does not jointly correct every secondary metric, ablation, and budget in the paper. Nonsignificant outcomes are therefore reported as ties rather than equivalence.
 
-**Construct validity.** Directed-message count approximates propagation work but is not energy, memory traffic, or latency. Retained edges do not by themselves measure information preservation. Accuracy and Macro-F1 do not measure over-smoothing or representation diversity. The study implements no adversarial perturbation, missing-feature, or distribution-shift condition, so it provides no robustness evidence.
+**Construct validity.** Message-passing MACs omit dense transformations, memory movement, and hardware-specific kernels. Dirichlet energy measures local representation diversity on the original graph, not every form of over-smoothing. The study does not establish energy use, carbon reduction, robustness, or causal mechanisms.
 
-**External validity.** Cora, CiteSeer, and PubMed are small transductive citation benchmarks. PubMed is larger than the other two but does not establish web-scale or inductive scalability. The direct $O(|E|)$ mask is unsuitable for very large graphs without a compact generator, partitioned search, or sampling. Results may change on heterophilous, temporal, directed, attributed-edge, or multi-label graphs.
+**External validity.** Flickr is substantially larger than the three citation graphs and supports a medium-scale claim, but it is not web-scale. All tasks are transductive node classification, and all training is full batch. Results may differ for heterophilous, directed, temporal, edge-attributed, inductive, or graph-level tasks.
 
-**Comparative validity.** GASSIP code was not authoritatively located, and EGNAS could not be executed in the validated CPU environment without a separate legacy dependency stack. More importantly, both publications use materially different search and evaluation protocols. Their reported results are contextual, not reproduced baselines.
+**Hardware validity.** Flickr ran on Apple Silicon while the citation graphs ran on x86-64 Linux. Accuracy comparisons are within dataset and paired environment, but cross-dataset wall-time comparisons would be confounded and are not made.
 
-**Literature-review validity.** The supporting review is PRISMA-informed rather than a complete PRISMA 2020 systematic review. Full three-database deduplication, full-text exclusion accounting, and the original quality instrument are incomplete. Novelty wording is consequently conservative and avoids “first” or state-of-the-art claims.
+**Comparative validity.** The local GASSIP and EGNAS reproduction audit found incompatible or unmatched protocols. Their published values are contextual only. The statistically supported “all-baseline” result refers to the six locally executed requested baselines.
 
-## 8. Conclusion and Future Work
+## 8. Conclusion
 
-This study built and audited a discrete resource-aware joint search for input-graph masks and GNN architectures. Naive joint evolution failed on Cora, while a topology-aware Pareto revision produced a reproducible but condition-specific advantage over matched random search on CiteSeer: higher accuracy and Macro-F1 with lower directed-message cost under the frozen wide-retention condition. PubMed supported the same final-model direction conditionally, but random search retained higher hypervolume and the single outer seed prevents confirmation. Across datasets, the standard full-graph GCN remained the strongest practical accuracy/parameter/latency reference.
+This resubmission evaluates connectivity-repaired evolutionary joint graph–architecture search against full GCN, GAT, and GraphSAGE, random pruning, DropEdge, and UGS on four datasets with 15 paired seeds. The proposed method provides a clear positive result on Flickr: at both 70% and 90% retention it significantly exceeds every requested baseline after Holm correction, while using fewer message-passing MACs and retaining higher descriptive Dirichlet energy. The same method does not outperform strong baselines on Cora, CiteSeer, or PubMed.
 
-The next experiments are therefore concrete. First, repeat the unchanged PubMed search over at least five and preferably ten predeclared outer seeds. Second, add parameter and hardware-latency objectives and test whether message reductions become real deployment gains. Third, run a matched differentiable comparator in an isolated, leakage-correct environment, then extend evaluation to representation diversity, controlled perturbations, missing features, heterophilous graphs, and genuinely larger benchmarks. These steps can broaden the claim; the present evidence should remain a narrow positive result with explicit negative boundaries.
+The correct conclusion is therefore neither “evolution always wins” nor “joint search has no advantage.” Instead, discrete joint adaptation shows a statistically robust advantage in the observed medium-scale setting, while conventional methods remain stronger on the citation graphs. Future work should replace the direct mask with a compact generator, increase and explicitly match compute budgets, test hardware latency and energy, execute a controlled differentiable comparator, and extend the protocol to larger and more diverse graphs.
 
 ## Artifact Availability
 
-The project repository contains source code, frozen YAML configurations, dataset checksum contracts, test suites, decision and experiment logs, phase summaries, exact commands, environment records, and artifact hashes. Generated datasets and result directories are intentionally excluded from version control because the complete result set is large; their reportable paths and SHA-256 checksums are recorded in the documentation. At the time of this manuscript draft, no public archival DOI or release URL has been created. A public repository snapshot and immutable archive must therefore be added before any submission form claims public artifact availability.
+The repository contains source code, frozen YAML configurations, dataset checksum contracts, the editable SVG chromosome/repair diagram, tests, decision and experiment logs, and the analysis generator. The completed raw result tree contains 840 locked seed-level outcomes and is distributed separately because generated datasets and results are excluded from version control. `STATISTICAL_APPENDIX.md` is generated from those raw records. No public DOI is claimed until an immutable archive is actually created.
 
 ## Author Contributions
 
-All authors contributed to the project as Group 16. A venue-specific CRediT contribution statement should be confirmed by the authors before external submission rather than inferred automatically from the repository history.
+All authors contributed as Group 16. Author order, institutional affiliation, corresponding-author information, and a venue-specific CRediT statement must be confirmed before upload.
 
 ## References
 
@@ -374,7 +356,7 @@ All authors contributed to the project as Group 16. A venue-specific CRediT cont
 
 [8] A. A. Silva, R. M. A. Silva, and P. Oliva. “An Approach Using BRKGA for Optimizing Graph Neural Network Architectures.” *Evolutionary Intelligence*, 19, article 100, 2026. <https://doi.org/10.1007/s12065-026-01208-0>
 
-[9] Beini Xie, Heng Chang, Ziwei Zhang, et al. “Adversarially Robust Neural Architecture Search for Graph Neural Networks.” *IEEE/CVF Conference on Computer Vision and Pattern Recognition*, pp. 8143–8152, 2023. <https://doi.org/10.1109/CVPR52729.2023.00787>
+[9] Beini Xie, Heng Chang, Ziwei Zhang, et al. “Adversarially Robust Neural Architecture Search for Graph Neural Networks.” *IEEE/CVF Conference on Computer Vision and Pattern Recognition*, 2023. <https://doi.org/10.1109/CVPR52729.2023.00787>
 
 [10] Lanning Wei, Zhiqiang He, Huan Zhao, and Quanming Yao. “Search to Capture Long-Range Dependency with Stacking GNNs for Graph Classification.” *The Web Conference*, 2023. <https://doi.org/10.1145/3543507.3583486>
 
@@ -382,9 +364,15 @@ All authors contributed to the project as Group 16. A venue-specific CRediT cont
 
 [12] Matthias Fey and Jan E. Lenssen. “Fast Graph Representation Learning with PyTorch Geometric.” *ICLR Workshop on Representation Learning on Graphs and Manifolds*, 2019. <https://arxiv.org/abs/1903.02428>
 
-## Appendix A. Exact Reproduction Commands
+[13] Yu Rong, Wenbing Huang, Tingyang Xu, and Junzhou Huang. “DropEdge: Towards Deep Graph Convolutional Networks on Node Classification.” *International Conference on Learning Representations*, 2020. <https://openreview.net/forum?id=Hkx1qkrKPr>
 
-Create the environment and run the test suite:
+[14] Tianlong Chen, Yongduo Sui, Xuxi Chen, Aston Zhang, and Zhangyang Wang. “A Unified Lottery Ticket Hypothesis for Graph Neural Networks.” *Proceedings of the 38th International Conference on Machine Learning*, PMLR 139:1695–1706, 2021. <https://proceedings.mlr.press/v139/chen21p.html>
+
+[15] Hanqing Zeng, Hongkuan Zhou, Ajitesh Srivastava, Rajgopal Kannan, and Viktor Prasanna. “GraphSAINT: Graph Sampling Based Inductive Learning Method.” *International Conference on Learning Representations*, 2020. <https://openreview.net/forum?id=BJe8pkHFwS>
+
+## Appendix A. Reproduction Commands
+
+Install and verify:
 
 ```bash
 python3 -m venv .venv
@@ -393,43 +381,32 @@ python3 -m venv .venv
 env -u PYTHONPATH .venv/bin/python -m pytest
 ```
 
-Run the Cora development search:
+Run one complete dataset grid:
 
 ```bash
-env -u PYTHONPATH .venv/bin/run-cora-resource-aware-search \
-  --config configs/search/cora_resource_aware_search.yaml
+env -u PYTHONPATH .venv/bin/run-resubmission-grid \
+  --dataset Cora \
+  --part all
 ```
 
-Run the unchanged CiteSeer confirmation and post-confirmation GCN context:
+Replace `Cora` with `CiteSeer`, `PubMed`, or `Flickr`. Generate all tables and tests only after all grids validate:
 
 ```bash
-env -u PYTHONPATH .venv/bin/run-citeseer-resource-aware-confirmation \
-  --config configs/search/citeseer_resource_aware_confirmation.yaml
-env -u PYTHONPATH .venv/bin/run-citeseer-gcn-contextual \
-  --config configs/baseline/citeseer_gcn_contextual.yaml
+env -u PYTHONPATH .venv/bin/analyze-resubmission
 ```
-
-Run the PubMed GCN and feasibility search:
-
-```bash
-env -u PYTHONPATH .venv/bin/run-pubmed-contextual baseline
-env -u PYTHONPATH .venv/bin/run-pubmed-contextual search
-```
-
-Smoke variants add `--smoke`. Long search commands support their documented resumable result directory where applicable. Exact seeds and every numerical setting reside in the named YAML files; the commands do not depend on hidden shell state.
 
 ## Appendix B. Claim Boundary
 
-The manuscript supports the following sentence:
+The evidence supports:
 
-> Under the predeclared wide-retention CiteSeer protocol, topology-aware Pareto evolution selected compromises with higher final accuracy and Macro-F1 and lower directed-message cost than matched random search across ten paired outer seeds.
+> Across 15 paired seeds, connectivity-repaired joint evolutionary search significantly outperformed full GCN, GAT, and GraphSAGE, random pruning, canonical DropEdge, and UGS on Flickr at both 70% and 90% edge retention after Holm correction, while using fewer message-passing MACs.
 
-It does **not** support any of the following statements:
+It does not support:
 
-- evolution generally dominates random search;
-- the primary Pareto-hypervolume outcome was positive;
-- the method outperforms a standard GCN;
-- PubMed independently confirms the search advantage;
-- GASSIP or EGNAS was reproduced or beaten under a matched protocol;
-- message reduction proves lower latency, memory, energy, or carbon cost; or
-- three citation graphs establish robustness or scalability.
+- universal state-of-the-art superiority across all four datasets;
+- superiority over architecture-only full-graph search;
+- a universal accuracy advantage from connectivity repair;
+- exact reproduction of the original DropEdge or UGS software environments;
+- a matched local victory over GASSIP or EGNAS;
+- a claim that MAC reduction proves wall-time, memory, energy, or carbon reduction; or
+- web-scale, inductive, robustness, or distribution-shift generalization.

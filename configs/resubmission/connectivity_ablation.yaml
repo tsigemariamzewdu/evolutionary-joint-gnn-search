@@ -1,0 +1,42 @@
+experiment_name: resubmission_connectivity_ablation
+device: cpu
+deterministic: true
+num_threads: 4
+
+candidate_training:
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  max_epochs: 60
+  patience: 15
+  min_delta: 0.0
+
+final_training:
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  max_epochs: 200
+  patience: 50
+  min_delta: 0.0
+
+protocol:
+  datasets: [Cora, CiteSeer, PubMed, Flickr]
+  conditions: [architecture_only, sparsification_only, joint_without_repair, full_repaired_joint]
+  search_seeds: [3101, 3102, 3103, 3104, 3105, 3106, 3107, 3108, 3109, 3110, 3111, 3112, 3113, 3114, 3115]
+  retention_ratios: [0.7, 0.9]
+  ablation_retention_ratio: 0.7
+  candidate_budget: 40
+  population_size: 10
+  elite_count: 2
+  tournament_size: 3
+  crossover_probability: 0.8
+  architecture_mutation_probability: 0.2
+  graph_mutation_probability: 0.01
+  fixed_hidden_channels: 64
+  fixed_dropout: 0.5
+
+evaluation:
+  inference_warmup: 5
+  inference_repeats: 30
+
+output:
+  root: results/resubmission_ablation
+  save_checkpoint: false

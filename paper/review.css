@@ -112,4 +112,11 @@ a {
   text-decoration: none;
 }
 
+/* WeasyPrint renders MathML presentation nodes but otherwise exposes Pandoc's
+   TeX fallback annotation as duplicate visible text. */
+math annotation,
+math annotation-xml {
+  display: none;
+}
+
 /* This is a readable review layout, not a venue template. */

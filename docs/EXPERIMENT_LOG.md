@@ -1622,3 +1622,145 @@
   higher primary hypervolume, and the full-graph GCN remained more accurate with
   fewer parameters and much lower measured latency. See
   `docs/PUBMED_FEASIBILITY_RESULTS.md` for the complete claim boundary.
+
+### EST-20261209-001 — D-020 resubmission grid and CPU feasibility
+
+- Related decision: D-020; reviewer-requested strong baselines, four datasets,
+  15 seeds, matched edge/MAC budgets, component ablation, and significance tables.
+- Frozen grid: 36 baseline cells and 20 ablation cells. Fifteen paired seeds per
+  cell produce 840 final seed-level outcomes: 540 baseline fits and 300 searches.
+- Search work: 300 searches × 40 candidate fits = 12,000 candidate fits, at most
+  720,000 candidate epochs, plus 300 final retrains/60,000 epochs. Baselines add
+  at most 108,000 final-training epochs; UGS adds at most 120,000 mask-learning
+  epochs across its iterative pruning rounds. Early stopping may reduce epochs
+  but never the seed/candidate count.
+- Flickr contract: official fixed split; 89,250 nodes, 449,878 unique undirected
+  edges, 500 features, seven classes, and 44,625/22,312/22,313 train/validation/
+  test nodes. All four raw SHA-256 values are embedded in the loader.
+- Flickr full-GCN no-test smoke: two epochs, 16.62 s external wall time,
+  1,471,016 KiB peak RSS, and 1.50 s recorded training time.
+- Flickr UGS 70% no-test smoke: seven pruning rounds plus two final epochs,
+  exact 314,915/449,878 retained edges, 27.11 s external wall time, and
+  2,071,608 KiB peak RSS. Sparse deployment used 51,054,680 reported
+  message-passing MACs and physically omitted removed edges.
+- Flickr repaired-joint no-test smoke after dataset-level repair caching: six
+  candidates × two epochs plus a two-epoch final fit, 77.68 s external wall,
+  45.01 s search wall, exact 70% retention, one component, zero isolates, and
+  6,479,304 KiB peak RSS. The earlier uncached profile took approximately 148 s;
+  caching changed no repaired mask semantics.
+- Conservative serial CPU estimate: approximately 10–16 days for the complete
+  frozen grid on this host, with Flickr searches accounting for roughly 5–7 days
+  and the official-length UGS mask stages adding substantial work. Peak measured
+  memory is about 6.5 GiB;
+  allow 8 GiB free and avoid concurrent Flickr searches. Expected ignored result
+  storage is roughly 1–3 GiB because packed masks and candidate histories are
+  retained for audit.
+- Staging rule: run Cora baseline cells first, then its four ablation rows and
+  repaired 90% cell; analyze completeness and failures; continue CiteSeer,
+  PubMed, and Flickr only without changing the frozen method. Do not launch the
+  expensive grid without explicit approval of this estimate.
+- Information boundary: every profiling run used `--smoke`, made zero test
+  evaluations, and cannot appear as a predictive result.
+
+### AUDIT-20261209-001 — Official UGS source verification
+
+- Official repository HEAD:
+  `4f1b08ba6c5c5c9ffbb977cc085d72a6fe1eb7ac`, inspected from a temporary clone.
+- Verified mechanics: raw trainable adjacency/weight masks, L1 subgradient,
+  learned-mask magnitude thresholding, 5% adjacency and 20% weight pruning per
+  iteration, base-state rewinding, and 200-epoch mask and fixed-mask stages.
+- Official node-classification examples use 512 hidden channels, dataset-specific
+  optimizer settings, dense adjacency masks, and read test accuracy every epoch.
+  The local baseline deliberately uses the shared 64-channel matched backbone,
+  tied undirected masks, validation-loss checkpointing, no search-time test
+  access, exact requested graph budgets, and physically sparse deployment.
+- Correction made before locked tests: mask-learning maximum increased from the
+  draft 50 epochs to the official 200, with shared patience 50. This change was
+  source-driven, not outcome-driven; the audit observed no locked resubmission
+  metric.
+- Classification: modern, leakage-safe matched-study reimplementation—not an
+  exact reproduction of the legacy CUDA environment. Detailed hashes and
+  adaptations are in `docs/RESUBMISSION_BASELINE_PROVENANCE.md`.
+
+### EXP-20261210-001 — CiteSeer grid interruption and UGS numerical guard
+
+- Date: 2026-12-10 Africa/Nairobi.
+- Command: `env -u PYTHONPATH .venv/bin/run-resubmission-grid --dataset
+  CiteSeer --part all` at source revision `2347b3b`.
+- Completed boundary: 107/210 locked seed tasks completed. Task 108, CiteSeer
+  UGS at 70% retention with seed 3103, stopped during mask discovery because the
+  mask objective became non-finite. The failed directory contains only its
+  resolved configuration; it has no manifest, seed record, or locked test
+  evaluation. Later tasks were not started.
+- Infrastructure check: the host had available memory, zero swap use, ample disk
+  space, and normal four-thread CPU load. The failure was numerical rather than
+  an out-of-memory, storage, or thermal event.
+- Approved recovery: D-021 adds no optimizer, regularization, pruning, budget,
+  seed, or selection change. A mask round that becomes non-finite after a valid
+  checkpoint terminates at and restores the best finite validation checkpoint;
+  an instability before any checkpoint remains fatal. The stop epoch and stage
+  are retained in the discovery record.
+- Resume rule: focused and full tests must pass, then the exact failed seed must
+  complete before the restartable grid resumes. The launcher may skip only the
+  107 already locked results. The failed outcome remains recorded here.
+- Recovery outcome: focused UGS tests passed 6/6 and the full suite passed
+  90/90. Under revision `03cd93b`, the exact seed-3103 cell completed with one
+  locked test evaluation. Rounds 1--6 remained finite; round 7 recorded a
+  `validation_loss` numerical stop at epoch 103 and restored its best finite
+  checkpoint. A dry-run then found 108 complete and 102 pending CiteSeer tasks.
+
+### EXP-20261210-002 — CiteSeer output-directory collision
+
+- Date: 2026-12-10 Africa/Nairobi.
+- Completed boundary: 200/210 CiteSeer tasks were locked. Task 201, repaired
+  joint search at 90% retention with seed 3106, stopped before dataset loading or
+  test access because the UTC clock reused the existing seed-3103 timestamp
+  `20261210T092059Z` and output creation correctly refused to overwrite it.
+- Existing artifact audit: the colliding directory is the complete seed-3103
+  result with its manifest, pre-test record, and one locked seed record. The
+  seed-3106 attempt created no directory or result and did not alter seed 3103.
+- Infrastructure correction: result-directory creation now atomically retries
+  the unchanged experiment ID with `_01`, `_02`, and subsequent suffixes when a
+  path already exists. This changes only artifact naming; configurations,
+  random seeds, training, selection, metrics, and test access are unchanged.
+
+### EXP-20261211-001 — Complete four-dataset resubmission analysis
+
+- Date: 2026-12-11 Africa/Nairobi.
+- Decision/phase: D-020 and D-021; Phase 10 result synthesis.
+- Completeness checks: `run-resubmission-grid --dry-run` reported 210/210
+  complete and zero pending for Cora, CiteSeer, PubMed, and Flickr. The combined
+  grid contains 36/36 complete baseline cells and 20/20 complete ablation cells,
+  each with paired seeds 3101--3115 and one locked test evaluation per seed.
+- Flickr transfer: imported archive
+  `results/flickr_results_2347b3b.tar.gz`, SHA-256
+  `81eb9598af49dfc053c19b3ef4925dbb763996cba0e917f5d4268a6b2e43fe3c`.
+  Archive paths were checked for absolute paths and parent traversal before
+  extraction; macOS AppleDouble metadata was excluded. The post-import Flickr
+  validator reported 210/210 complete.
+- Analysis command: `env -u PYTHONPATH .venv/bin/analyze-resubmission`.
+- Artifact: `results/resubmission_analysis/20261211T182059Z`.
+- Completeness: 840/840 locked seed-level outcomes; no incomplete statistical
+  family. Smoke manifests were excluded by the required `locked_test_once`
+  protocol marker.
+- Primary positive result: on Flickr, repaired joint search achieved
+  `49.584 +/- 0.570%` accuracy at 70% and `50.095 +/- 0.532%` at 90%. It beat
+  all six requested comparators after Holm correction at both budgets. Against
+  the strongest comparator, full GraphSAGE, paired median gains were `+1.941`
+  and `+2.420` percentage points with adjusted `p=0.000366` for both.
+- Flickr resource result: repaired joint search used 41,623,632 MP MACs at 70%
+  and 53,285,848 at 90%, versus 70,219,426 for full GCN/GAT and 507,462,384 for
+  full GraphSAGE. Descriptive normalized Dirichlet energy was 0.257 and 0.226.
+- Negative boundary: Cora W/T/L was 0/1/5 and 0/2/4; CiteSeer 0/1/5 and 0/0/6;
+  PubMed 0/2/4 and 0/1/5. Across all 48 comparisons the result was 12/7/29.
+- Ablation: repair versus unrepaired joint search was significant only on Cora
+  (median `+0.500` pp, Holm `p=0.046649`). Flickr repaired joint search beat
+  sparsification-only by median `+5.365` pp (`p=0.000183`) but remained below
+  full-graph architecture-only search.
+- Analysis hashes: `analysis.json`
+  `40043d8969f239c0b3104a44c10a09b5eb4e866813a2174c0219181d97d22ff7`;
+  generated `tables.md`
+  `ba3c17da388b1eb6a9d8c3cbfcca392d535c1844abcf0d9ad26cc15f45c4ed0f`.
+- Interpretation: statistically significant superiority is supported on Flickr
+  under the frozen local protocol, not universally. Full evidence and the claim
+  boundary are in `docs/RESUBMISSION_RESULTS.md`.

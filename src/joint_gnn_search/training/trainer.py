@@ -6,7 +6,7 @@ import copy
 import statistics
 import time
 from dataclasses import asdict, dataclass
-from typing import Any
+from typing import Any, Callable
 
 import torch
 from torch import Tensor, nn
@@ -68,6 +68,7 @@ def fit_with_validation(
     validation_targets: Tensor,
     num_classes: int,
     config: TrainingConfig,
+    training_edge_sampler: Callable[[int], Tensor] | None = None,
 ) -> FitResult:
     """Train with train labels and select a checkpoint with validation labels.
 
@@ -90,7 +91,12 @@ def fit_with_validation(
     for epoch in range(1, config.max_epochs + 1):
         model.train()
         optimizer.zero_grad(set_to_none=True)
-        logits = model(x, edge_index)
+        training_edge_index = (
+            training_edge_sampler(epoch)
+            if training_edge_sampler is not None
+            else edge_index
+        )
+        logits = model(x, training_edge_index)
         training_loss = nn.functional.cross_entropy(logits[train_indices], train_targets)
         training_loss.backward()
         optimizer.step()

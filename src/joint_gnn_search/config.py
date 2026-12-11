@@ -299,6 +299,112 @@ class ResourceAwareExperimentConfig:
         return asdict(self)
 
 
+@dataclass(frozen=True)
+class UGSProtocolConfig:
+    mask_learning_rate: float = 0.01
+    mask_epochs: int = 200
+    mask_patience: int = 50
+    per_round_edge_prune_fraction: float = 0.05
+    per_round_weight_prune_fraction: float = 0.2
+    default_edge_l1: float = 0.01
+    default_weight_l1: float = 0.01
+    large_graph_edge_l1: float = 1e-6
+    large_graph_weight_l1: float = 1e-3
+
+
+@dataclass(frozen=True)
+class ResubmissionBaselineProtocolConfig:
+    datasets: list[str] = field(
+        default_factory=lambda: ["Cora", "CiteSeer", "PubMed", "Flickr"]
+    )
+    methods: list[str] = field(
+        default_factory=lambda: [
+            "full_gcn",
+            "full_gat",
+            "full_sage",
+            "random_pruning",
+            "dropedge",
+            "ugs",
+        ]
+    )
+    retention_ratios: list[float] = field(default_factory=lambda: [0.7, 0.9])
+    hidden_channels: int = 64
+    dropout: float = 0.5
+
+
+@dataclass(frozen=True)
+class ResubmissionBaselineConfig:
+    experiment_name: str = "resubmission_strong_baselines"
+    device: str = "cpu"
+    deterministic: bool = True
+    num_threads: int = 4
+    training: TrainingConfig = field(
+        default_factory=lambda: TrainingConfig(
+            seeds=list(range(3101, 3116)),
+        )
+    )
+    protocol: ResubmissionBaselineProtocolConfig = field(
+        default_factory=ResubmissionBaselineProtocolConfig
+    )
+    ugs: UGSProtocolConfig = field(default_factory=UGSProtocolConfig)
+    evaluation: EvaluationConfig = field(default_factory=EvaluationConfig)
+    output: OutputConfig = field(
+        default_factory=lambda: OutputConfig(root="results/resubmission_baselines")
+    )
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class ConnectivityAblationProtocolConfig:
+    datasets: list[str] = field(
+        default_factory=lambda: ["Cora", "CiteSeer", "PubMed", "Flickr"]
+    )
+    conditions: list[str] = field(
+        default_factory=lambda: [
+            "architecture_only",
+            "sparsification_only",
+            "joint_without_repair",
+            "full_repaired_joint",
+        ]
+    )
+    search_seeds: list[int] = field(default_factory=lambda: list(range(3101, 3116)))
+    retention_ratios: list[float] = field(default_factory=lambda: [0.7, 0.9])
+    ablation_retention_ratio: float = 0.7
+    candidate_budget: int = 40
+    population_size: int = 10
+    elite_count: int = 2
+    tournament_size: int = 3
+    crossover_probability: float = 0.8
+    architecture_mutation_probability: float = 0.2
+    graph_mutation_probability: float = 0.01
+    fixed_hidden_channels: int = 64
+    fixed_dropout: float = 0.5
+
+
+@dataclass(frozen=True)
+class ConnectivityAblationConfig:
+    experiment_name: str = "resubmission_connectivity_ablation"
+    device: str = "cpu"
+    deterministic: bool = True
+    num_threads: int = 4
+    candidate_training: SearchTrainingConfig = field(default_factory=SearchTrainingConfig)
+    final_training: SearchTrainingConfig = field(
+        default_factory=lambda: SearchTrainingConfig(max_epochs=200, patience=50)
+    )
+    protocol: ConnectivityAblationProtocolConfig = field(
+        default_factory=ConnectivityAblationProtocolConfig
+    )
+    evaluation: EvaluationConfig = field(default_factory=EvaluationConfig)
+    output: OutputConfig = field(
+        default_factory=lambda: OutputConfig(root="results/resubmission_ablation")
+    )
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
 ConfigSection = TypeVar("ConfigSection")
 
 
@@ -338,6 +444,85 @@ def load_config(path: str | Path) -> BaselineConfig:
         output=_parse_section(OutputConfig, raw.get("output"), "output"),
     )
     validate_config(config)
+    return config
+
+
+def load_resubmission_baseline_config(
+    path: str | Path,
+) -> ResubmissionBaselineConfig:
+    """Load and validate the pre-result strong-baseline protocol."""
+
+    config_path = Path(path)
+    with config_path.open("r", encoding="utf-8") as handle:
+        raw = yaml.safe_load(handle) or {}
+    if not isinstance(raw, dict):
+        raise ValueError("Top-level configuration must be a mapping.")
+    section_names = {"training", "protocol", "ugs", "evaluation", "output"}
+    top_level_names = set(ResubmissionBaselineConfig.__dataclass_fields__) - section_names
+    unknown = set(raw) - section_names - top_level_names
+    if unknown:
+        raise ValueError(f"Unknown top-level configuration keys: {sorted(unknown)}")
+    config = ResubmissionBaselineConfig(
+        **{key: raw[key] for key in top_level_names if key in raw},
+        training=_parse_section(TrainingConfig, raw.get("training"), "training"),
+        protocol=_parse_section(
+            ResubmissionBaselineProtocolConfig,
+            raw.get("protocol"),
+            "protocol",
+        ),
+        ugs=_parse_section(UGSProtocolConfig, raw.get("ugs"), "ugs"),
+        evaluation=_parse_section(EvaluationConfig, raw.get("evaluation"), "evaluation"),
+        output=_parse_section(OutputConfig, raw.get("output"), "output"),
+    )
+    expected = ResubmissionBaselineConfig()
+    if config != expected:
+        raise ValueError(
+            "Resubmission baseline configuration differs from frozen decision D-020."
+        )
+    return config
+
+
+def load_connectivity_ablation_config(path: str | Path) -> ConnectivityAblationConfig:
+    """Load the frozen four-row resubmission ablation."""
+
+    config_path = Path(path)
+    with config_path.open("r", encoding="utf-8") as handle:
+        raw = yaml.safe_load(handle) or {}
+    if not isinstance(raw, dict):
+        raise ValueError("Top-level configuration must be a mapping.")
+    section_names = {
+        "candidate_training",
+        "final_training",
+        "protocol",
+        "evaluation",
+        "output",
+    }
+    top_level_names = set(ConnectivityAblationConfig.__dataclass_fields__) - section_names
+    unknown = set(raw) - section_names - top_level_names
+    if unknown:
+        raise ValueError(f"Unknown top-level configuration keys: {sorted(unknown)}")
+    config = ConnectivityAblationConfig(
+        **{key: raw[key] for key in top_level_names if key in raw},
+        candidate_training=_parse_section(
+            SearchTrainingConfig,
+            raw.get("candidate_training"),
+            "candidate_training",
+        ),
+        final_training=_parse_section(
+            SearchTrainingConfig,
+            raw.get("final_training"),
+            "final_training",
+        ),
+        protocol=_parse_section(
+            ConnectivityAblationProtocolConfig,
+            raw.get("protocol"),
+            "protocol",
+        ),
+        evaluation=_parse_section(EvaluationConfig, raw.get("evaluation"), "evaluation"),
+        output=_parse_section(OutputConfig, raw.get("output"), "output"),
+    )
+    if config != ConnectivityAblationConfig():
+        raise ValueError("Connectivity ablation differs from frozen decision D-020.")
     return config
 
 

@@ -9,6 +9,10 @@ This directory contains the submission-oriented synthesis of the completed exper
 - `REVIEW_COPY.pdf`: generic A4 review rendering; it is not a venue template.
 - `REVIEW_COPY.html`: browser-renderable source of the generic PDF.
 - `figures/search_pipeline.svg`: editable method and leakage-boundary figure.
+- `figures/joint_chromosome_repair.svg`: editable vector chromosome and repair figure.
+- `STATISTICAL_APPENDIX.md`: complete generated outcome, Wilcoxon, and Win/Tie/Loss tables.
+- `RESUBMISSION_RESPONSE.md`: point-by-point response to the grading comment.
+- `GROUP16_RESUBMISSION_PACKAGE_2026-12-11.zip`: upload-ready bundle of the manuscript, PDF, response, statistical appendix, SVG figure, and editable sources.
 - `AUTHOR_METADATA.md`: student roster and metadata still requiring author confirmation.
 - `SUBMISSION_CHECKLIST.md`: completed checks and the few author/venue actions that cannot be inferred from the repository.
 
@@ -30,9 +34,10 @@ The included PDF is only a readable review copy. Final PDF export should be repe
 
 ## Evidence hierarchy
 
-1. CiteSeer is the repeated unchanged confirmation with ten paired outer seeds.
-2. Cora is development and ablation evidence.
-3. PubMed is one-outer-seed feasibility evidence, not an independent confirmation.
-4. GASSIP and EGNAS are published unmatched context, not reproduced baselines.
+1. The frozen resubmission grid contains 15 paired seeds in every cell on Cora, CiteSeer, PubMed, and Flickr.
+2. The statistically positive strong-baseline result is Flickr at both 70% and 90% retention.
+3. Cora, CiteSeer, and PubMed are negative transfer evidence and must remain visible.
+4. Connectivity repair is a graph-validity guarantee; its accuracy benefit over unrepaired search is significant only on Cora.
+5. GASSIP and EGNAS are published unmatched context, not reproduced baselines.
 
-Do not collapse these four levels into a single leaderboard or general GA-superiority statement.
+Do not convert the Flickr result into a universal SOTA or general GA-superiority statement.
