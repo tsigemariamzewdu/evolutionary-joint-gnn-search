@@ -1623,9 +1623,9 @@
   fewer parameters and much lower measured latency. See
   `docs/PUBMED_FEASIBILITY_RESULTS.md` for the complete claim boundary.
 
-### EST-20261209-001 — D-020 resubmission grid and CPU feasibility
+### EST-20261209-001 — D-020 comparative grid and CPU feasibility
 
-- Related decision: D-020; reviewer-requested strong baselines, four datasets,
+- Related decision: D-020; strong baselines, four datasets,
   15 seeds, matched edge/MAC budgets, component ablation, and significance tables.
 - Frozen grid: 36 baseline cells and 20 ablation cells. Fifteen paired seeds per
   cell produce 840 final seed-level outcomes: 540 baseline fits and 300 searches.
@@ -1676,16 +1676,16 @@
   access, exact requested graph budgets, and physically sparse deployment.
 - Correction made before locked tests: mask-learning maximum increased from the
   draft 50 epochs to the official 200, with shared patience 50. This change was
-  source-driven, not outcome-driven; the audit observed no locked resubmission
+  source-driven, not outcome-driven; the audit observed no locked comparative
   metric.
 - Classification: modern, leakage-safe matched-study reimplementation—not an
   exact reproduction of the legacy CUDA environment. Detailed hashes and
-  adaptations are in `docs/RESUBMISSION_BASELINE_PROVENANCE.md`.
+  adaptations are in `docs/BASELINE_PROVENANCE.md`.
 
 ### EXP-20261210-001 — CiteSeer grid interruption and UGS numerical guard
 
 - Date: 2026-12-10 Africa/Nairobi.
-- Command: `env -u PYTHONPATH .venv/bin/run-resubmission-grid --dataset
+- Command: `env -u PYTHONPATH .venv/bin/run-evaluation-grid --dataset
   CiteSeer --part all` at source revision `2347b3b`.
 - Completed boundary: 107/210 locked seed tasks completed. Task 108, CiteSeer
   UGS at 70% retention with seed 3103, stopped during mask discovery because the
@@ -1724,11 +1724,11 @@
   path already exists. This changes only artifact naming; configurations,
   random seeds, training, selection, metrics, and test access are unchanged.
 
-### EXP-20261211-001 — Complete four-dataset resubmission analysis
+### EXP-20261211-001 — Complete four-dataset comparative analysis
 
 - Date: 2026-12-11 Africa/Nairobi.
 - Decision/phase: D-020 and D-021; Phase 10 result synthesis.
-- Completeness checks: `run-resubmission-grid --dry-run` reported 210/210
+- Completeness checks: `run-evaluation-grid --dry-run` reported 210/210
   complete and zero pending for Cora, CiteSeer, PubMed, and Flickr. The combined
   grid contains 36/36 complete baseline cells and 20/20 complete ablation cells,
   each with paired seeds 3101--3115 and one locked test evaluation per seed.
@@ -1738,8 +1738,8 @@
   Archive paths were checked for absolute paths and parent traversal before
   extraction; macOS AppleDouble metadata was excluded. The post-import Flickr
   validator reported 210/210 complete.
-- Analysis command: `env -u PYTHONPATH .venv/bin/analyze-resubmission`.
-- Artifact: `results/resubmission_analysis/20261211T182059Z`.
+- Analysis command: `env -u PYTHONPATH .venv/bin/analyze-evaluation`.
+- Neutral presentation rerun: `results/comparative_analysis/20261211T194016Z`.
 - Completeness: 840/840 locked seed-level outcomes; no incomplete statistical
   family. Smoke manifests were excluded by the required `locked_test_once`
   protocol marker.
@@ -1758,9 +1758,9 @@
   sparsification-only by median `+5.365` pp (`p=0.000183`) but remained below
   full-graph architecture-only search.
 - Analysis hashes: `analysis.json`
-  `40043d8969f239c0b3104a44c10a09b5eb4e866813a2174c0219181d97d22ff7`;
+  `cc53b9e128007d07724fa0707acc31fcb16b870395ea8553e6dd329054d223b1`;
   generated `tables.md`
-  `ba3c17da388b1eb6a9d8c3cbfcca392d535c1844abcf0d9ad26cc15f45c4ed0f`.
+  `fb07759de06afacfc3f14f3426fee4e4b316cde4501bce350482c5c691c9044b`.
 - Interpretation: statistically significant superiority is supported on Flickr
   under the frozen local protocol, not universally. Full evidence and the claim
-  boundary are in `docs/RESUBMISSION_RESULTS.md`.
+  boundary are in `docs/COMPARATIVE_EVALUATION_RESULTS.md`.

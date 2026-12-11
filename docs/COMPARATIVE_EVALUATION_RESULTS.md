@@ -1,4 +1,4 @@
-# Completed Resubmission Results
+# Completed Comparative Evaluation Results
 
 ## Audit boundary
 
@@ -8,9 +8,9 @@
 - Completeness: 36/36 baseline cells and 20/20 ablation cells.
 - Final outcomes: 840/840 locked seed-level results.
 - Dataset grids: Cora 210/210, CiteSeer 210/210, PubMed 210/210, Flickr 210/210.
-- Analysis artifact: `results/resubmission_analysis/20261211T182059Z`.
-- `analysis.json` SHA-256: `40043d8969f239c0b3104a44c10a09b5eb4e866813a2174c0219181d97d22ff7`.
-- generated `tables.md` SHA-256: `ba3c17da388b1eb6a9d8c3cbfcca392d535c1844abcf0d9ad26cc15f45c4ed0f`.
+- Analysis artifact: `results/comparative_analysis/20261211T194016Z`.
+- `analysis.json` SHA-256: `cc53b9e128007d07724fa0707acc31fcb16b870395ea8553e6dd329054d223b1`.
+- generated `tables.md` SHA-256: `fb07759de06afacfc3f14f3426fee4e4b316cde4501bce350482c5c691c9044b`.
 - imported Flickr archive SHA-256: `81eb9598af49dfc053c19b3ef4925dbb763996cba0e917f5d4268a6b2e43fe3c`.
 
 The complete analysis ran without `--allow-incomplete`. Smoke directories were excluded because their manifests do not use `locked_test_once`. Every included record contains exactly one locked test evaluation.
@@ -55,5 +55,4 @@ DropEdge uses sparse graphs only during training and the full graph during valid
 
 - Authoritative editable report: `paper/FINAL_MANUSCRIPT.md`.
 - Full generated tables and tests: `paper/STATISTICAL_APPENDIX.md`.
-- Point-by-point reviewer response: `paper/RESUBMISSION_RESPONSE.md`.
 - Editable vector diagram: `paper/figures/joint_chromosome_repair.svg`.

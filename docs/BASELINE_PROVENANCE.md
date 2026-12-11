@@ -1,8 +1,8 @@
-# Resubmission Baseline Provenance
+# Comparative Baseline Provenance
 
 This record distinguishes a paper-faithful local reimplementation from an
-execution of the authors' original environment. It was written before locked
-resubmission runs.
+execution of the authors' original environment. It was written before the
+locked comparative runs.
 
 ## DropEdge
 

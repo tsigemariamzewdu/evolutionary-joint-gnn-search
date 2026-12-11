@@ -18,7 +18,7 @@ Graph neural networks (GNNs) propagate information along an observed graph. Thei
 
 Graph sparsification and neural architecture search address these design objects separately. DropEdge randomly removes edges during training to regularize deep GNNs [13], while Unified GNN Sparsification (UGS) jointly prunes graph edges and model weights [14]. GASSIP searches graph, operation, and parameter sparsity through a differentiable supernet [6]. These methods establish that graph or graph–architecture sparsification is prior art. The remaining question is comparative: can a discrete evolutionary joint search find a better accuracy–cost trade-off than strong GNN and sparsification baselines under a common local protocol?
 
-This study answers that question without assuming that significance must favor the proposed method. The protocol was frozen before locked resubmission tests, uses 15 paired seeds per cell, and reports every completed condition. Full-graph models are contextual accuracy references; sparse methods are compared at exact 70% and 90% undirected-edge budgets. Message-passing MACs are constrained during search rather than reported only afterward, and over-smoothing is measured from hidden representations instead of inferred from accuracy.
+This study answers that question without assuming that significance must favor the proposed method. The protocol was frozen before locked comparative tests, uses 15 paired seeds per cell, and reports every completed condition. Full-graph models are contextual accuracy references; sparse methods are compared at exact 70% and 90% undirected-edge budgets. Message-passing MACs are constrained during search rather than reported only afterward, and over-smoothing is measured from hidden representations instead of inferred from accuracy.
 
 The contributions are:
 
@@ -135,7 +135,7 @@ The direct-mask population and repair state require O(Pm + n + m) storage. For a
 | PubMed | 19,717 | 500 | 3 | 44,324 | 60 | 500 | 1,000 |
 | Flickr | 89,250 | 500 | 7 | 449,878 | 44,625 | 22,312 | 22,313 |
 
-Cora, CiteSeer, and PubMed use PyG Planetoid public splits [5,12]. Flickr uses the fixed artifact distributed for GraphSAINT/PyG [15] and is the reviewer-approved medium-scale alternative to ogbn-arxiv. All graphs use full-batch training and exact full-graph validation/test inference.
+Cora, CiteSeer, and PubMed use PyG Planetoid public splits [5,12]. Flickr uses the fixed artifact distributed for GraphSAINT/PyG [15] and is the predeclared medium-scale benchmark. All graphs use full-batch training and exact full-graph validation/test inference.
 
 ### 4.3 Frozen protocol and statistics
 
@@ -326,7 +326,7 @@ Finally, MACs and Dirichlet energy are deliberately narrow constructs. Fewer pro
 
 ## 8. Conclusion
 
-This resubmission evaluates connectivity-repaired evolutionary joint graph–architecture search against full GCN, GAT, and GraphSAGE, random pruning, DropEdge, and UGS on four datasets with 15 paired seeds. The proposed method provides a clear positive result on Flickr: at both 70% and 90% retention it significantly exceeds every requested baseline after Holm correction, while using fewer message-passing MACs and retaining higher descriptive Dirichlet energy. The same method does not outperform strong baselines on Cora, CiteSeer, or PubMed.
+This study evaluates connectivity-repaired evolutionary joint graph–architecture search against full GCN, GAT, and GraphSAGE, random pruning, DropEdge, and UGS on four datasets with 15 paired seeds. The proposed method provides a clear positive result on Flickr: at both 70% and 90% retention it significantly exceeds every evaluated baseline after Holm correction, while using fewer message-passing MACs and retaining higher descriptive Dirichlet energy. The same method does not outperform strong baselines on Cora, CiteSeer, or PubMed.
 
 The correct conclusion is therefore neither “evolution always wins” nor “joint search has no advantage.” Instead, discrete joint adaptation shows a statistically robust advantage in the observed medium-scale setting, while conventional methods remain stronger on the citation graphs. Future work should replace the direct mask with a compact generator, increase and explicitly match compute budgets, test hardware latency and energy, execute a controlled differentiable comparator, and extend the protocol to larger and more diverse graphs.
 
@@ -384,7 +384,7 @@ env -u PYTHONPATH .venv/bin/python -m pytest
 Run one complete dataset grid:
 
 ```bash
-env -u PYTHONPATH .venv/bin/run-resubmission-grid \
+env -u PYTHONPATH .venv/bin/run-evaluation-grid \
   --dataset Cora \
   --part all
 ```
@@ -392,7 +392,7 @@ env -u PYTHONPATH .venv/bin/run-resubmission-grid \
 Replace `Cora` with `CiteSeer`, `PubMed`, or `Flickr`. Generate all tables and tests only after all grids validate:
 
 ```bash
-env -u PYTHONPATH .venv/bin/analyze-resubmission
+env -u PYTHONPATH .venv/bin/analyze-evaluation
 ```
 
 ## Appendix B. Claim Boundary

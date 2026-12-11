@@ -1,4 +1,4 @@
-"""Aggregate the frozen resubmission runs and generate statistical tables."""
+"""Aggregate the frozen comparative runs and generate statistical tables."""
 
 from __future__ import annotations
 
@@ -384,7 +384,7 @@ def _wtl_table(rows: list[dict[str, Any]]) -> list[str]:
 def _markdown(report: dict[str, Any]) -> str:
     summary_rows = report["baseline_summaries"] + report["ablation_summaries"]
     sections = [
-        "# Resubmission Results",
+        "# Comparative Evaluation Results",
         "",
         "Generated only from locked-test cells. Accuracy is mean ± sample SD over 15 paired seeds. `+` favors the repaired joint method after Holm correction, `-` favors the comparator, and `=` is not significant at 0.05.",
         "",
@@ -476,17 +476,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--baseline-root",
         type=Path,
-        default=Path("results/resubmission_baselines"),
+        default=Path("results/evaluation_baselines"),
     )
     parser.add_argument(
         "--ablation-root",
         type=Path,
-        default=Path("results/resubmission_ablation"),
+        default=Path("results/evaluation_ablation"),
     )
     parser.add_argument(
         "--output-root",
         type=Path,
-        default=Path("results/resubmission_analysis"),
+        default=Path("results/comparative_analysis"),
     )
     parser.add_argument("--allow-incomplete", action="store_true")
     return parser

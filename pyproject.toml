@@ -36,6 +36,10 @@ run-resubmission-baselines = "joint_gnn_search.experiments.resubmission_baseline
 run-resubmission-ablation = "joint_gnn_search.experiments.resubmission_ablation:main"
 analyze-resubmission = "joint_gnn_search.experiments.analyze_resubmission:main"
 run-resubmission-grid = "joint_gnn_search.experiments.resubmission_grid:main"
+run-evaluation-baselines = "joint_gnn_search.experiments.resubmission_baselines:main"
+run-evaluation-ablation = "joint_gnn_search.experiments.resubmission_ablation:main"
+analyze-evaluation = "joint_gnn_search.experiments.analyze_resubmission:main"
+run-evaluation-grid = "joint_gnn_search.experiments.resubmission_grid:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -4,11 +4,11 @@ Research code for derivative-free joint optimization of input-graph structure
 and GNN architecture. The project is phase-gated; see
 [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md),
 [`docs/RESEARCH_CONTEXT.md`](docs/RESEARCH_CONTEXT.md), and the frozen
-[`resubmission protocol`](docs/RESUBMISSION_PROTOCOL.md).
+[`comparative evaluation protocol`](docs/COMPARATIVE_EVALUATION_PROTOCOL.md).
 
-## Current status: complete resubmission study
+## Current status: complete comparative study
 
-The four-dataset resubmission grid is complete: Cora, CiteSeer, PubMed, and
+The four-dataset evaluation grid is complete: Cora, CiteSeer, PubMed, and
 Flickr each have 210/210 finished tasks. Across 36 baseline cells and 20
 ablation cells, the analysis includes 840/840 locked seed-level outcomes using
 15 paired seeds per cell.
@@ -22,8 +22,8 @@ strongest requested baseline, full GraphSAGE, paired median accuracy gains were
 the repository does not claim universal state-of-the-art performance.
 
 The complete numerical audit and claim boundary are in
-[`docs/RESUBMISSION_RESULTS.md`](docs/RESUBMISSION_RESULTS.md). Submission files,
-including the manuscript, PDF, statistical appendix, reviewer response, vector
+[`docs/COMPARATIVE_EVALUATION_RESULTS.md`](docs/COMPARATIVE_EVALUATION_RESULTS.md).
+Final report files, including the manuscript, PDF, statistical appendix, vector
 diagram, author metadata, and checklist, are documented in
 [`paper/README.md`](paper/README.md).
 
@@ -249,7 +249,7 @@ The standard GCN remained more accurate, smaller, and faster. This must be
 described as feasibility evidence rather than confirmation; see
 `docs/PUBMED_FEASIBILITY_RESULTS.md` for results, costs, hashes, and limitations.
 
-## Completed resubmission benchmark
+## Completed comparative evaluation
 
 The frozen protocol compares the repaired joint method with full-graph GCN,
 GAT, and GraphSAGE, static random pruning, canonical DropEdge, and a declared
@@ -268,7 +268,7 @@ sparsification-only, unrepaired joint, and connectivity-repaired joint search.
 Verify that a copied or resumed dataset grid is complete without starting work:
 
 ```bash
-env -u PYTHONPATH .venv/bin/run-resubmission-grid \
+env -u PYTHONPATH .venv/bin/run-evaluation-grid \
   --dataset Flickr \
   --part all \
   --dry-run
@@ -281,7 +281,7 @@ skips only seed records that already completed one locked test evaluation.
 Generate the final mean±SD, Wilcoxon/Holm, effect-size, and Win/Tie/Loss tables:
 
 ```bash
-env -u PYTHONPATH .venv/bin/analyze-resubmission
+env -u PYTHONPATH .venv/bin/analyze-evaluation
 ```
 
 The analyzer rejects incomplete cells by default. `--allow-incomplete` is only
@@ -290,19 +290,16 @@ from partial seeds.
 
 ### Final evidence and paper artifacts
 
-- [`docs/RESUBMISSION_PROTOCOL.md`](docs/RESUBMISSION_PROTOCOL.md): frozen
+- [`docs/COMPARATIVE_EVALUATION_PROTOCOL.md`](docs/COMPARATIVE_EVALUATION_PROTOCOL.md): frozen
   methods, budgets, metrics, seeds, statistical plan, and stopping rules.
-- [`docs/RESUBMISSION_BASELINE_PROVENANCE.md`](docs/RESUBMISSION_BASELINE_PROVENANCE.md):
+- [`docs/BASELINE_PROVENANCE.md`](docs/BASELINE_PROVENANCE.md):
   DropEdge/UGS source audit, implementation adaptations, and claim boundary.
-- [`docs/RESUBMISSION_RESULTS.md`](docs/RESUBMISSION_RESULTS.md): completed-grid
+- [`docs/COMPARATIVE_EVALUATION_RESULTS.md`](docs/COMPARATIVE_EVALUATION_RESULTS.md): completed-grid
   audit, hashes, main findings, negative transfer results, and ablation summary.
 - [`paper/FINAL_MANUSCRIPT.md`](paper/FINAL_MANUSCRIPT.md): authoritative editable
   manuscript; DOCX and generic A4 PDF renderings are in the same directory.
 - [`paper/STATISTICAL_APPENDIX.md`](paper/STATISTICAL_APPENDIX.md): every summary,
   paired test, and Win/Tie/Loss table generated from locked records.
-- [`paper/RESUBMISSION_RESPONSE.md`](paper/RESUBMISSION_RESPONSE.md): point-by-point
-  response to the grading comment.
-
 GASSIP and EGNAS remain published, unmatched context rather than reproduced
 baselines. The supported claim is statistically significant superiority over
 the six locally executed requested baselines on Flickr under the frozen 15-seed

@@ -1,4 +1,4 @@
-experiment_name: resubmission_connectivity_ablation
+experiment_name: comparative_connectivity_ablation
 device: cpu
 deterministic: true
 num_threads: 4
@@ -38,5 +38,5 @@ evaluation:
   inference_repeats: 30
 
 output:
-  root: results/resubmission_ablation
+  root: results/evaluation_ablation
   save_checkpoint: false

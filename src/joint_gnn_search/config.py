@@ -334,7 +334,7 @@ class ResubmissionBaselineProtocolConfig:
 
 @dataclass(frozen=True)
 class ResubmissionBaselineConfig:
-    experiment_name: str = "resubmission_strong_baselines"
+    experiment_name: str = "comparative_strong_baselines"
     device: str = "cpu"
     deterministic: bool = True
     num_threads: int = 4
@@ -349,7 +349,7 @@ class ResubmissionBaselineConfig:
     ugs: UGSProtocolConfig = field(default_factory=UGSProtocolConfig)
     evaluation: EvaluationConfig = field(default_factory=EvaluationConfig)
     output: OutputConfig = field(
-        default_factory=lambda: OutputConfig(root="results/resubmission_baselines")
+        default_factory=lambda: OutputConfig(root="results/evaluation_baselines")
     )
 
     def to_dict(self) -> dict[str, Any]:
@@ -385,7 +385,7 @@ class ConnectivityAblationProtocolConfig:
 
 @dataclass(frozen=True)
 class ConnectivityAblationConfig:
-    experiment_name: str = "resubmission_connectivity_ablation"
+    experiment_name: str = "comparative_connectivity_ablation"
     device: str = "cpu"
     deterministic: bool = True
     num_threads: int = 4
@@ -398,7 +398,7 @@ class ConnectivityAblationConfig:
     )
     evaluation: EvaluationConfig = field(default_factory=EvaluationConfig)
     output: OutputConfig = field(
-        default_factory=lambda: OutputConfig(root="results/resubmission_ablation")
+        default_factory=lambda: OutputConfig(root="results/evaluation_ablation")
     )
 
     def to_dict(self) -> dict[str, Any]:
@@ -477,13 +477,13 @@ def load_resubmission_baseline_config(
     expected = ResubmissionBaselineConfig()
     if config != expected:
         raise ValueError(
-            "Resubmission baseline configuration differs from frozen decision D-020."
+            "Baseline configuration differs from frozen comparative decision D-020."
         )
     return config
 
 
 def load_connectivity_ablation_config(path: str | Path) -> ConnectivityAblationConfig:
-    """Load the frozen four-row resubmission ablation."""
+    """Load the frozen four-row comparative ablation."""
 
     config_path = Path(path)
     with config_path.open("r", encoding="utf-8") as handle:

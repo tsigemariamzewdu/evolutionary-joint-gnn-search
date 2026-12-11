@@ -11,8 +11,7 @@ This directory contains the submission-oriented synthesis of the completed exper
 - `figures/search_pipeline.svg`: editable method and leakage-boundary figure.
 - `figures/joint_chromosome_repair.svg`: editable vector chromosome and repair figure.
 - `STATISTICAL_APPENDIX.md`: complete generated outcome, Wilcoxon, and Win/Tie/Loss tables.
-- `RESUBMISSION_RESPONSE.md`: point-by-point response to the grading comment.
-- `GROUP16_RESUBMISSION_PACKAGE_2026-12-11.zip`: upload-ready bundle of the manuscript, PDF, response, statistical appendix, SVG figure, and editable sources.
+- `GROUP16_FINAL_REPORT_PACKAGE_2026-12-11.zip`: local upload bundle of the manuscript, PDF, statistical appendix, SVG figure, and editable sources; ZIP bundles are not committed.
 - `AUTHOR_METADATA.md`: student roster and metadata still requiring author confirmation.
 - `SUBMISSION_CHECKLIST.md`: completed checks and the few author/venue actions that cannot be inferred from the repository.
 
@@ -34,7 +33,7 @@ The included PDF is only a readable review copy. Final PDF export should be repe
 
 ## Evidence hierarchy
 
-1. The frozen resubmission grid contains 15 paired seeds in every cell on Cora, CiteSeer, PubMed, and Flickr.
+1. The frozen comparative grid contains 15 paired seeds in every cell on Cora, CiteSeer, PubMed, and Flickr.
 2. The statistically positive strong-baseline result is Flickr at both 70% and 90% retention.
 3. Cora, CiteSeer, and PubMed are negative transfer evidence and must remain visible.
 4. Connectivity repair is a graph-validity guarantee; its accuracy benefit over unrepaired search is significant only on Cora.

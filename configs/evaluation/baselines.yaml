@@ -1,4 +1,4 @@
-experiment_name: resubmission_strong_baselines
+experiment_name: comparative_strong_baselines
 device: cpu
 deterministic: true
 num_threads: 4
@@ -34,5 +34,5 @@ evaluation:
   inference_repeats: 30
 
 output:
-  root: results/resubmission_baselines
+  root: results/evaluation_baselines
   save_checkpoint: false

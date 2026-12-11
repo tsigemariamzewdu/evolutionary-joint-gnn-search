@@ -1,14 +1,14 @@
-# Frozen Resubmission Protocol
+# Frozen Comparative Evaluation Protocol
 
 ## Purpose and evidence rule
 
-This protocol responds to the resubmission review requesting stronger graph-
-sparsification baselines, four datasets, direct efficiency and over-smoothing
-measurements, at least 15 seeds, paired significance tests, a component
-ablation, a chromosome/repair diagram, and formal complexity analysis. It is
-frozen before the new test results are inspected. All completed conditions will
-be reported regardless of direction. Statistical significance is an empirical
-outcome, not a result the implementation is allowed to manufacture.
+This protocol defines a controlled comparison with strong graph-sparsification
+baselines, four datasets, direct efficiency and over-smoothing measurements, 15
+paired seeds, significance tests, a component ablation, a chromosome/repair
+diagram, and formal complexity analysis. It was frozen before the new test
+results were inspected. All completed conditions are reported regardless of
+direction. Statistical significance is an empirical outcome, not a result the
+implementation is allowed to manufacture.
 
 ## Datasets and information boundary
 

@@ -1,4 +1,4 @@
-"""Run frozen strong-baseline cells for the resubmission benchmark."""
+"""Run frozen strong-baseline cells for the comparative benchmark."""
 
 from __future__ import annotations
 
@@ -88,7 +88,7 @@ def _dataset(name: str) -> tuple[DatasetConfig, DatasetLoader]:
             DatasetConfig(name="Flickr", root="data/Flickr", split="official"),
             load_flickr,
         )
-    raise ValueError(f"Unsupported resubmission dataset: {name}")
+    raise ValueError(f"Unsupported comparative dataset: {name}")
 
 
 def _architecture(method: str, hidden_channels: int, dropout: float) -> ArchitectureSpec:
@@ -436,7 +436,7 @@ def run_cell(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default="configs/resubmission/baselines.yaml")
+    parser.add_argument("--config", default="configs/evaluation/baselines.yaml")
     parser.add_argument("--dataset", required=True, choices=["Cora", "CiteSeer", "PubMed", "Flickr"])
     parser.add_argument(
         "--method",

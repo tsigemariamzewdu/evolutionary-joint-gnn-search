@@ -1,4 +1,4 @@
-"""Run the frozen resubmission grid as restartable one-seed subprocesses."""
+"""Run the frozen comparative grid as restartable one-seed subprocesses."""
 
 from __future__ import annotations
 
@@ -169,12 +169,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--baseline-config",
         type=Path,
-        default=Path("configs/resubmission/baselines.yaml"),
+        default=Path("configs/evaluation/baselines.yaml"),
     )
     parser.add_argument(
         "--ablation-config",
         type=Path,
-        default=Path("configs/resubmission/connectivity_ablation.yaml"),
+        default=Path("configs/evaluation/connectivity_ablation.yaml"),
     )
     parser.add_argument("--dry-run", action="store_true")
     return parser

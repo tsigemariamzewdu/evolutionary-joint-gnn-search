@@ -1,4 +1,4 @@
-"""Run the frozen four-row component ablation for the resubmission."""
+"""Run the frozen four-row component ablation for the comparative study."""
 
 from __future__ import annotations
 
@@ -462,7 +462,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--config",
-        default="configs/resubmission/connectivity_ablation.yaml",
+        default="configs/evaluation/connectivity_ablation.yaml",
     )
     parser.add_argument(
         "--dataset",

@@ -1,4 +1,4 @@
-"""Predeclared paired non-parametric analysis for the resubmission."""
+"""Predeclared paired non-parametric analysis for the comparative study."""
 
 from __future__ import annotations
 

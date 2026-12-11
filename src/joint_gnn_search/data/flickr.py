@@ -1,4 +1,4 @@
-"""Official GraphSAINT Flickr loading for the resubmission benchmark."""
+"""Official GraphSAINT Flickr loading for the comparative benchmark."""
 
 from __future__ import annotations
 
