@@ -13,6 +13,9 @@ dist/
 /results/
 /artifacts/
 
+# Local upload bundles duplicate the tracked paper sources and renderings
+/paper/*.zip
+
 # Editor and operating-system files
 .idea/
 .vscode/

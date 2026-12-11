@@ -11,10 +11,10 @@
       .arch-panel { fill:#f5f3ff; stroke:#7c3aed; }
       .raw-panel { fill:#fff7ed; stroke:#ea580c; }
       .repair-panel { fill:#ecfdf5; stroke:#059669; }
-      .title { font:700 22px sans-serif; fill:#0f172a; }
-      .heading { font:700 18px sans-serif; fill:#0f172a; }
-      .body { font:15px sans-serif; fill:#334155; }
-      .small { font:13px sans-serif; fill:#475569; }
+      .title { font-family:Arial,Helvetica,sans-serif; font-size:22px; font-weight:700; fill:#0f172a; }
+      .heading { font-family:Arial,Helvetica,sans-serif; font-size:18px; font-weight:700; fill:#0f172a; }
+      .body { font-family:Arial,Helvetica,sans-serif; font-size:15px; font-weight:400; fill:#334155; }
+      .small { font-family:Arial,Helvetica,sans-serif; font-size:13px; font-weight:400; fill:#475569; }
       .gene { stroke:#334155; stroke-width:1.4; rx:5; }
       .edge { stroke:#64748b; stroke-width:2.2; }
       .edge-off { stroke:#94a3b8; stroke-width:2; stroke-dasharray:6 5; }

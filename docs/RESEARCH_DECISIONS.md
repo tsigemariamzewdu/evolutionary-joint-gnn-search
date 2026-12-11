@@ -55,6 +55,18 @@ the same best finite validation checkpoint already used by the frozen procedure,
 and then performs the unchanged magnitude-pruning and rewinding steps. No failed
 CiteSeer UGS seed reached the locked test evaluation before this decision.
 
+Outcome note for D-020 (2026-12-11): all four 210-task dataset grids completed,
+giving 36/36 baseline cells, 20/20 ablation cells, and 840/840 locked seed-level
+outcomes. At both 70% and 90% retention, repaired joint search significantly
+outperformed all six requested baselines on Flickr after within-budget Holm
+correction; its strongest-baseline paired median gains were 1.941 and 2.420
+accuracy percentage points versus full GraphSAGE (`p_adj=0.000366` for both).
+The result did not transfer to Cora, CiteSeer, or PubMed. Connectivity repair
+significantly improved accuracy over unrepaired joint search only on Cora. The
+approved claim is therefore a statistically significant Flickr result under the
+frozen protocol, not universal SOTA superiority. Full evidence and hashes are in
+`docs/RESUBMISSION_RESULTS.md`.
+
 ## Proposed algorithmic and experimental decisions
 
 | ID | Status | Proposal | Decision needed before | Main alternatives / issue |

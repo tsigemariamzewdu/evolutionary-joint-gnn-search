@@ -1723,3 +1723,44 @@
   the unchanged experiment ID with `_01`, `_02`, and subsequent suffixes when a
   path already exists. This changes only artifact naming; configurations,
   random seeds, training, selection, metrics, and test access are unchanged.
+
+### EXP-20261211-001 — Complete four-dataset resubmission analysis
+
+- Date: 2026-12-11 Africa/Nairobi.
+- Decision/phase: D-020 and D-021; Phase 10 result synthesis.
+- Completeness checks: `run-resubmission-grid --dry-run` reported 210/210
+  complete and zero pending for Cora, CiteSeer, PubMed, and Flickr. The combined
+  grid contains 36/36 complete baseline cells and 20/20 complete ablation cells,
+  each with paired seeds 3101--3115 and one locked test evaluation per seed.
+- Flickr transfer: imported archive
+  `results/flickr_results_2347b3b.tar.gz`, SHA-256
+  `81eb9598af49dfc053c19b3ef4925dbb763996cba0e917f5d4268a6b2e43fe3c`.
+  Archive paths were checked for absolute paths and parent traversal before
+  extraction; macOS AppleDouble metadata was excluded. The post-import Flickr
+  validator reported 210/210 complete.
+- Analysis command: `env -u PYTHONPATH .venv/bin/analyze-resubmission`.
+- Artifact: `results/resubmission_analysis/20261211T182059Z`.
+- Completeness: 840/840 locked seed-level outcomes; no incomplete statistical
+  family. Smoke manifests were excluded by the required `locked_test_once`
+  protocol marker.
+- Primary positive result: on Flickr, repaired joint search achieved
+  `49.584 +/- 0.570%` accuracy at 70% and `50.095 +/- 0.532%` at 90%. It beat
+  all six requested comparators after Holm correction at both budgets. Against
+  the strongest comparator, full GraphSAGE, paired median gains were `+1.941`
+  and `+2.420` percentage points with adjusted `p=0.000366` for both.
+- Flickr resource result: repaired joint search used 41,623,632 MP MACs at 70%
+  and 53,285,848 at 90%, versus 70,219,426 for full GCN/GAT and 507,462,384 for
+  full GraphSAGE. Descriptive normalized Dirichlet energy was 0.257 and 0.226.
+- Negative boundary: Cora W/T/L was 0/1/5 and 0/2/4; CiteSeer 0/1/5 and 0/0/6;
+  PubMed 0/2/4 and 0/1/5. Across all 48 comparisons the result was 12/7/29.
+- Ablation: repair versus unrepaired joint search was significant only on Cora
+  (median `+0.500` pp, Holm `p=0.046649`). Flickr repaired joint search beat
+  sparsification-only by median `+5.365` pp (`p=0.000183`) but remained below
+  full-graph architecture-only search.
+- Analysis hashes: `analysis.json`
+  `40043d8969f239c0b3104a44c10a09b5eb4e866813a2174c0219181d97d22ff7`;
+  generated `tables.md`
+  `ba3c17da388b1eb6a9d8c3cbfcca392d535c1844abcf0d9ad26cc15f45c4ed0f`.
+- Interpretation: statistically significant superiority is supported on Flickr
+  under the frozen local protocol, not universally. Full evidence and the claim
+  boundary are in `docs/RESUBMISSION_RESULTS.md`.

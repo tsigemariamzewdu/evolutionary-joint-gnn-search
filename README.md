@@ -1,12 +1,31 @@
 # Evolutionary Joint GNN Search
 
-Research code for studying derivative-free joint optimization of input-graph structure and GNN architecture. Development is phase-gated; see [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) and [`docs/RESEARCH_CONTEXT.md`](docs/RESEARCH_CONTEXT.md).
+Research code for derivative-free joint optimization of input-graph structure
+and GNN architecture. The project is phase-gated; see
+[`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md),
+[`docs/RESEARCH_CONTEXT.md`](docs/RESEARCH_CONTEXT.md), and the frozen
+[`resubmission protocol`](docs/RESUBMISSION_PROTOCOL.md).
 
-The consolidated manuscript, generic PDF/DOCX review copies, method figure,
-author metadata, and final submission checklist are in
-[`paper/`](paper/README.md). The manuscript preserves the evidence hierarchy:
-CiteSeer is repeated confirmation, PubMed is one-outer-seed feasibility, and
-GASSIP/EGNAS are published unmatched context rather than reproduced baselines.
+## Current status: complete resubmission study
+
+The four-dataset resubmission grid is complete: Cora, CiteSeer, PubMed, and
+Flickr each have 210/210 finished tasks. Across 36 baseline cells and 20
+ablation cells, the analysis includes 840/840 locked seed-level outcomes using
+15 paired seeds per cell.
+
+The main positive result is scale-dependent. On Flickr, connectivity-repaired
+joint search significantly outperformed full GCN, GAT, and GraphSAGE, random
+pruning, canonical DropEdge, and UGS at both 70% and 90% retention. Against the
+strongest requested baseline, full GraphSAGE, paired median accuracy gains were
+1.941 and 2.420 percentage points, respectively; both Holm-adjusted p-values are
+0.000366. This superiority did not transfer to Cora, CiteSeer, or PubMed, and
+the repository does not claim universal state-of-the-art performance.
+
+The complete numerical audit and claim boundary are in
+[`docs/RESUBMISSION_RESULTS.md`](docs/RESUBMISSION_RESULTS.md). Submission files,
+including the manuscript, PDF, statistical appendix, reviewer response, vector
+diagram, author metadata, and checklist, are documented in
+[`paper/README.md`](paper/README.md).
 
 ## Phase 1: Cora GCN baseline
 
@@ -230,56 +249,61 @@ The standard GCN remained more accurate, smaller, and faster. This must be
 described as feasibility evidence rather than confirmation; see
 `docs/PUBMED_FEASIBILITY_RESULTS.md` for results, costs, hashes, and limitations.
 
-## Resubmission benchmark
+## Completed resubmission benchmark
 
-The frozen regrade protocol is in `docs/RESUBMISSION_PROTOCOL.md`. It adds Cora,
-CiteSeer, PubMed, and Flickr; full-graph GCN/GAT/GraphSAGE; random pruning;
-canonical DropEdge; a declared UGS reimplementation; the connectivity-repaired
-joint method; normalized Dirichlet energy; message-passing MACs; 15 paired seeds;
-Holm-corrected Wilcoxon tests; and the requested four-row component ablation.
-DropEdge/UGS sources, the pinned official UGS commit, implementation adaptations,
-and claim boundaries are recorded in `docs/RESUBMISSION_BASELINE_PROVENANCE.md`.
+The frozen protocol compares the repaired joint method with full-graph GCN,
+GAT, and GraphSAGE, static random pruning, canonical DropEdge, and a declared
+modern UGS reimplementation. Sparse conditions use exact 70% and 90% edge
+targets. Proposed architectures must also remain at or below the applicable
+two-layer 64-channel GCN message-passing-MAC ceiling. Full-graph references are
+reported as context and are not mislabeled as sparse-budget-matched.
 
-Smoke checks never read test metrics:
+The study reports test accuracy, Macro-F1, train/inference edge retention,
+train/inference message-passing MACs, normalized Dirichlet energy, parameter
+counts, and execution metadata. Paired accuracy comparisons use two-sided
+Wilcoxon signed-rank tests with Pratt zeros and Holm correction within each
+dataset/budget family. The requested ablation contains architecture-only,
+sparsification-only, unrepaired joint, and connectivity-repaired joint search.
 
-```bash
-env -u PYTHONPATH .venv/bin/python -m \
-  joint_gnn_search.experiments.resubmission_baselines \
-  --config configs/resubmission/baselines.yaml \
-  --dataset Cora --method ugs --retention 0.7 --smoke
-
-env -u PYTHONPATH .venv/bin/python -m \
-  joint_gnn_search.experiments.resubmission_ablation \
-  --config configs/resubmission/connectivity_ablation.yaml \
-  --dataset Cora --condition full_repaired_joint --retention 0.7 --smoke
-```
-
-Remove `--smoke` to execute a complete 15-seed cell. Each sparse joint-search
-cell enforces both the exact edge budget and a hard message-passing-MAC ceiling
-defined by the fixed two-layer GCN. Full-graph references are intentionally
-reported as context rather than called sparse-budget-matched.
-
-For long runs, use the restartable one-seed launcher. It skips only seed records
-that already completed a locked test evaluation, so an interruption loses at
-most one seed:
+Verify that a copied or resumed dataset grid is complete without starting work:
 
 ```bash
-env -u PYTHONPATH .venv/bin/python -m \
-  joint_gnn_search.experiments.resubmission_grid \
-  --dataset Cora --part baselines
+env -u PYTHONPATH .venv/bin/run-resubmission-grid \
+  --dataset Flickr \
+  --part all \
+  --dry-run
 ```
 
-Use `--part ablation` after the baseline stage and `--dry-run` to inspect the
-pending command list without starting work.
+A complete grid ends with `0 pending tasks; 210 already complete`. To reproduce
+a dataset from scratch, remove `--dry-run`. The launcher is restartable and
+skips only seed records that already completed one locked test evaluation.
 
-After all cells finish, generate the paper-ready mean±SD, paired Wilcoxon/Holm,
-and Win/Tie/Loss tables with:
+Generate the final mean±SD, Wilcoxon/Holm, effect-size, and Win/Tie/Loss tables:
 
 ```bash
-env -u PYTHONPATH .venv/bin/python -m \
-  joint_gnn_search.experiments.analyze_resubmission
+env -u PYTHONPATH .venv/bin/analyze-resubmission
 ```
 
-The analyzer rejects incomplete cells by default. `--allow-incomplete` creates
-an explicitly labelled progress report and never treats partial seeds as a
-significance result.
+The analyzer rejects incomplete cells by default. `--allow-incomplete` is only
+for explicitly labelled progress reports and cannot create a significance claim
+from partial seeds.
+
+### Final evidence and paper artifacts
+
+- [`docs/RESUBMISSION_PROTOCOL.md`](docs/RESUBMISSION_PROTOCOL.md): frozen
+  methods, budgets, metrics, seeds, statistical plan, and stopping rules.
+- [`docs/RESUBMISSION_BASELINE_PROVENANCE.md`](docs/RESUBMISSION_BASELINE_PROVENANCE.md):
+  DropEdge/UGS source audit, implementation adaptations, and claim boundary.
+- [`docs/RESUBMISSION_RESULTS.md`](docs/RESUBMISSION_RESULTS.md): completed-grid
+  audit, hashes, main findings, negative transfer results, and ablation summary.
+- [`paper/FINAL_MANUSCRIPT.md`](paper/FINAL_MANUSCRIPT.md): authoritative editable
+  manuscript; DOCX and generic A4 PDF renderings are in the same directory.
+- [`paper/STATISTICAL_APPENDIX.md`](paper/STATISTICAL_APPENDIX.md): every summary,
+  paired test, and Win/Tie/Loss table generated from locked records.
+- [`paper/RESUBMISSION_RESPONSE.md`](paper/RESUBMISSION_RESPONSE.md): point-by-point
+  response to the grading comment.
+
+GASSIP and EGNAS remain published, unmatched context rather than reproduced
+baselines. The supported claim is statistically significant superiority over
+the six locally executed requested baselines on Flickr under the frozen 15-seed
+protocol—not universal SOTA dominance.
