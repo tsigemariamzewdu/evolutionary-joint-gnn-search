@@ -5,7 +5,9 @@ from joint_gnn_search.sparsification.topology_aware import (
     build_connectivity_repair_plan,
     maximum_spanning_forest_indices,
     repair_connectivity_mask,
+    cosine_backbone_priority,
 )
+from joint_gnn_search.sparsification.representations import EdgeScoreComponents
 
 
 def _fixture() -> tuple[torch.Tensor, torch.Tensor]:
@@ -74,3 +76,16 @@ def test_cached_connectivity_repair_plan_preserves_exact_semantics() -> None:
     )
 
     assert cached == uncached
+
+
+def test_revision_backbone_uses_cosine_and_no_other_score() -> None:
+    components = EdgeScoreComponents(
+        cosine=torch.tensor([0.2, 0.9, 0.4], dtype=torch.float64),
+        jaccard=torch.tensor([1.0, 0.0, 1.0], dtype=torch.float64),
+        structural=torch.tensor([1.0, 0.0, 1.0], dtype=torch.float64),
+    )
+
+    priority = cosine_backbone_priority(components)
+    components.cosine[1] = 0.0
+
+    assert priority.tolist() == [0.2, 0.9, 0.4]

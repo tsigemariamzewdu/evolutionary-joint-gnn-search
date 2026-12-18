@@ -8,6 +8,7 @@ from joint_gnn_search.models.architecture import (
     architecture_macs,
     architecture_space_cardinality,
     iter_architecture_specs,
+    revision_guide_macs,
 )
 
 
@@ -111,3 +112,17 @@ def test_embeddings_and_mac_convention_are_explicit() -> None:
         "dense_transformation_macs": 576,
         "reported_total_macs": 766,
     }
+
+
+def test_revision_guide_mac_equation_is_exact() -> None:
+    specification = ArchitectureSpec(("gcn", "sage", "gat"), 32, 0.3, True)
+
+    observed = revision_guide_macs(
+        specification,
+        num_nodes=100,
+        retained_undirected_edges=250,
+    )
+
+    assert observed == 3 * (100 * 32**2 + 250 * 32)
+    with pytest.raises(ValueError, match="cannot be negative"):
+        revision_guide_macs(specification, -1, 250)

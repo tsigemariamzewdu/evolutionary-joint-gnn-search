@@ -6,7 +6,7 @@ and GNN architecture. The project is phase-gated; see
 [`docs/RESEARCH_CONTEXT.md`](docs/RESEARCH_CONTEXT.md), and the frozen
 [`comparative evaluation protocol`](docs/COMPARATIVE_EVALUATION_PROTOCOL.md).
 
-## Current status: complete comparative study
+## Current status: comparative study complete; revision-guide study in progress
 
 The four-dataset evaluation grid is complete: Cora, CiteSeer, PubMed, and
 Flickr each have 210/210 finished tasks. Across 36 baseline cells and 20
@@ -26,6 +26,48 @@ The complete numerical audit and claim boundary are in
 Final report files, including the manuscript, PDF, statistical appendix, vector
 diagram, author metadata, and checklist, are documented in
 [`paper/README.md`](paper/README.md).
+
+On 18 December 2026, the group authorized a separate study implementing the
+instructor's Phase 2 mathematical-rigor guide. It uses a cosine-only maximum
+spanning forest, two-objective NSGA-II selection over validation error and the
+guide-defined MAC equation, and the optional ACO homophily-pheromone pathway.
+The frozen protocol and feasibility proof are in
+[`docs/PHASE_2_REVISION_PROTOCOL.md`](docs/PHASE_2_REVISION_PROTOCOL.md). The
+earlier 840 outcomes remain unchanged and are not relabelled as results of the
+new method.
+
+Run a no-test implementation smoke:
+
+```bash
+env -u PYTHONPATH .venv/bin/run-phase2-revision \
+  --dataset Cora \
+  --condition full_repaired_joint \
+  --guidance ga \
+  --retention 0.7 \
+  --smoke
+```
+
+Inspect the restartable task count without training:
+
+```bash
+env -u PYTHONPATH .venv/bin/run-phase2-revision-grid \
+  --dataset Flickr \
+  --part all \
+  --dry-run
+```
+
+The frozen grid contains 75 tasks for each citation dataset and 105 for Flickr,
+including 15 paired standard-GA and GA+ACO searches at 20% retention. Generate
+only a clearly labelled progress report while the grid is incomplete with:
+
+```bash
+env -u PYTHONPATH .venv/bin/analyze-phase2-revision --allow-incomplete
+```
+
+The protected forest makes 90% sparsity infeasible on all four approved
+datasets; Flickr at 80% sparsity is the only feasible point in the requested
+80%--90% interval. The final report will state this mathematical boundary rather
+than weaken the connectivity guarantee or invent edges.
 
 ## Phase 1: Cora GCN baseline
 

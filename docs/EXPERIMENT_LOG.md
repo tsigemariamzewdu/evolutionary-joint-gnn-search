@@ -1764,3 +1764,60 @@
 - Interpretation: statistically significant superiority is supported on Flickr
   under the frozen local protocol, not universally. Full evidence and the claim
   boundary are in `docs/COMPARATIVE_EVALUATION_RESULTS.md`.
+
+### EST-20261218-001 — D-022 cosine/Pareto/ACO revision estimate
+
+- Date: 2026-12-18 Africa/Nairobi.
+- Authorization: the group instructed implementation of every item in the
+  instructor's Phase 2 revision guide, including the optional ACO-or-BGWO path.
+- Frozen choice: ACO was selected because homophily-guided pheromones map
+  directly to the edge-mask genes; the guide requires ACO or BGWO, not both.
+- Mandatory rerun: four component conditions at 70% retention plus repaired
+  joint search at 90%, for 300 seed-level searches using seeds 3101--3115.
+- Optional rerun: paired standard GA and GA+ACO repaired searches on Flickr at
+  20% retention/80% sparsity, adding 30 tasks. The unchanged 540 strong-baseline
+  outcomes are reused rather than retrained.
+- Work bound: 330 searches x 40 unique candidates = 13,200 candidate fits, at
+  most 792,000 candidate epochs, plus 330 final retrains/66,000 epochs. Recorded
+  D-020 runtimes imply roughly 35--40 aggregate machine-hours and 12--18 elapsed
+  hours when split across the x86 host and three M4 Pro workers.
+- Feasibility proof: maximum forest-preserving sparsity is 50.17% for Cora,
+  36.53% for CiteSeer, 55.52% for PubMed, and 80.16% for Flickr. Flickr at 80%
+  sparsity is the only feasible requested 80--90% point; 90% is infeasible on all
+  four datasets. CiteSeer's 48 input-isolated vertices cannot be connected while
+  enforcing `E' subset E`.
+- Gate: no locked run may begin before the versioned protocol, focused tests,
+  full suite, component smokes, both Flickr hybrid smokes, and analysis dry run
+  pass. Predictive outcomes cannot change the frozen method or seed count.
+
+### EXP-20261218-001 — D-022 implementation and no-test smoke verification
+
+- Date: 2026-12-18 Africa/Nairobi.
+- Protocol: `docs/PHASE_2_REVISION_PROTOCOL.md`; decision D-022; configuration
+  `configs/evaluation/phase2_revision.yaml`.
+- Implemented: guide MAC equation `L*(n*d_h^2+|E'|*d_h)`, cosine-only
+  maximum-spanning-forest priority, two-objective NSGA-II selection over
+  validation error and guide MACs, deterministic equal-weight compromise, and
+  bounded ACO pheromone evaporation/reinforcement over non-backbone edges.
+- Statistical freeze: the analysis code was written before locked results. It
+  requires all six strong-baseline cells per family, all four component rows,
+  and all 15 paired GA/GA+ACO Flickr seeds before producing a significance claim.
+- Tests: the full repository suite passed 99/99; `git diff --check` passed.
+- Grid dry run: Cora 75 pending, CiteSeer 75, PubMed 75, and Flickr 105, totaling
+  the frozen 330 tasks with no completed locked D-022 result.
+- Cora repaired smoke: six candidates and final fit completed without test
+  access; the cosine forest contained 2,630 edges, minimum feasible retention was
+  49.829%, final retention was 70.008%, and the graph retained 78 components,
+  zero isolated nodes, and minimum degree one.
+- Cora component smokes: architecture-only, graph-only repair, and unrepaired
+  joint conditions each completed the six-candidate no-test path.
+- Flickr ACO smoke: six candidates and final fit completed at 20.0001% retention
+  with an 89,249-edge cosine tree, one component, zero isolated nodes, and
+  minimum degree one. Pheromones remained bounded (`0.64` to `1.3858`) and the
+  seed record made zero test evaluations.
+- Flickr standard-GA smoke: the matched non-ACO six-candidate no-test path also
+  completed at 20% retention.
+- Analysis dry run: an incomplete-progress report was generated successfully;
+  every smoke directory was excluded by its `smoke_no_test` marker.
+- Outcome boundary: these are implementation/feasibility checks only. They
+  contain no locked test result and support no predictive or ACO-benefit claim.

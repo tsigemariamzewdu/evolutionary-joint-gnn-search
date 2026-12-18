@@ -274,3 +274,28 @@ def architecture_macs(
         "dense_transformation_macs": dense_transformation_macs,
         "reported_total_macs": message_passing_macs + dense_transformation_macs,
     }
+
+
+def revision_guide_macs(
+    specification: ArchitectureSpec,
+    num_nodes: int,
+    retained_undirected_edges: int,
+) -> int:
+    """Return the Phase 2 revision guide's declared GNN MAC objective.
+
+    The instructor-provided formula is
+
+    ``L * (|V| * d_h**2 + |E'| * d_h)``,
+
+    where ``L`` is architecture depth, ``d_h`` is the shared hidden width, and
+    ``|E'|`` counts retained unique undirected input edges.  This objective is
+    intentionally kept separate from :func:`architecture_macs`, whose
+    operator-specific audit includes directed storage and model-added loops.
+    """
+
+    if num_nodes < 0 or retained_undirected_edges < 0:
+        raise ValueError("Graph sizes cannot be negative.")
+    hidden = specification.hidden_channels
+    return specification.depth * (
+        num_nodes * hidden * hidden + retained_undirected_edges * hidden
+    )

@@ -161,6 +161,37 @@ Phases are ordered gates. Do not start Phase 1 until the group approves the init
 - Citation metadata and novelty statements are reverified against authoritative sources.
 - Code/data/configuration availability and archival statements describe artifacts that actually exist.
 
+## Phase 11 — Revision-guide exactness and optional ACO hybrid
+
+**Goal:** implement the instructor's cosine-backbone and validation-accuracy/MAC
+Pareto formulation exactly where mathematically feasible, and evaluate the
+optional nature-inspired hybrid pathway without rewriting completed evidence.
+
+**Planned work:** cosine-only maximum spanning forest; guide-defined MAC
+calculation; two-objective NSGA-II selection; matched rerun of the four component
+conditions; Flickr 80%-sparsity GA-versus-GA+ACO ablation; feasibility proof for
+disconnected and originally isolated graphs; regenerated statistical analysis
+and manuscript.
+
+**Acceptance criteria**
+
+- Unit tests prove that cosine alone determines deterministic forest membership,
+  every forest edge is protected, feasible masks meet the exact target, and no
+  originally non-isolated vertex becomes isolated.
+- The guide MAC formula is independently checked on representative depths,
+  widths, node counts, and edge counts.
+- Search tests prove two-objective dominance, crowding selection, hard candidate
+  termination, deterministic compromise selection, and absence of test access.
+- ACO tests prove deterministic seeded proposals, pheromone evaporation/bounds,
+  homophily-weighted reinforcement, and unchanged forest protection.
+- The full protocol, seeds, budgets, feasibility boundary, compute estimate,
+  failure policy, and paired Wilcoxon analysis are frozen in
+  `docs/PHASE_2_REVISION_PROTOCOL.md` before locked runs.
+- All completed and failed runs are appended to `docs/EXPERIMENT_LOG.md`; the
+  original D-020 records and claims remain auditable and unchanged.
+- The final PDF states that 80% sparsity is feasible only on Flickr and that 90%
+  is infeasible under the protected observed-edge forest on all four datasets.
+
 ## Proposed repository structure
 
 Only the documentation files are created during initialization. The remaining paths are a proposal for later phases.

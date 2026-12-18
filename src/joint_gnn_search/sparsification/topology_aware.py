@@ -219,6 +219,18 @@ def preservation_priority(components: EdgeScoreComponents) -> Tensor:
     return (components.cosine + components.jaccard + components.structural) / 3.0
 
 
+def cosine_backbone_priority(components: EdgeScoreComponents) -> Tensor:
+    """Return the revision guide's cosine-only maximum-forest priority.
+
+    ``EdgeScoreComponents.cosine`` is already min-max normalized and computed
+    solely from endpoint node features.  Returning a clone prevents a caller
+    from mutating the shared component cache while preserving deterministic
+    canonical-endpoint tie handling in ``maximum_spanning_forest_indices``.
+    """
+
+    return components.cosine.clone()
+
+
 def _incidence(unique_edges: Tensor, num_nodes: int) -> list[list[int]]:
     incident: list[list[int]] = [[] for _ in range(num_nodes)]
     for index, (source, destination) in enumerate(unique_edges.tolist()):

@@ -12,6 +12,7 @@ from joint_gnn_search.config import (
     load_pubmed_baseline_config,
     load_pubmed_feasibility_config,
     load_resource_aware_config,
+    load_revision_guide_config,
     load_citeseer_confirmation_config,
     load_sparsification_config,
 )
@@ -149,3 +150,13 @@ def test_frozen_pubmed_contextual_configs_load() -> None:
     assert search.search.search_seeds == [2501]
     assert search.search.candidate_budget == 60
     assert search.search.final_evaluation_seeds == [2601, 2602, 2603]
+
+
+def test_phase2_revision_config_is_frozen() -> None:
+    config = load_revision_guide_config("configs/evaluation/phase2_revision.yaml")
+
+    assert config.protocol.retention_ratios == [0.2, 0.7, 0.9]
+    assert config.protocol.search_seeds == list(range(3101, 3116))
+    assert config.protocol.hybrid_dataset == "Flickr"
+    assert config.protocol.aco_beta == 2.0
+    assert config.protocol.candidate_budget == 40

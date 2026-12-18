@@ -38,6 +38,7 @@ For a change, add a dated note instead of erasing history. Approval should ident
 | D-019 | Approved | Use full-graph GCN and matched random search as the direct deadline comparators; classify GASSIP and EGNAS as published, unmatched context after a provenance/compatibility audit. | GASSIP has no located authoritative public code; EGNAS has incompatible dependencies, a search-time test-access conflict, and no input-graph optimization. | User approved the faster third-dataset and external-comparator route, 2026-12-07 |
 | D-020 | Approved | Freeze the comparative study in `docs/COMPARATIVE_EVALUATION_PROTOCOL.md`: Cora/CiteSeer/PubMed/Flickr; full GCN/GAT/GraphSAGE, random pruning, canonical DropEdge, UGS, and repaired joint search; 70%/90% edge budgets; normalized Dirichlet energy and message-passing MACs; 15 paired seeds; Wilcoxon tests with Holm correction; and a four-row ablation. | Establishes stronger baselines and statistical evidence while preventing result-driven tuning. A 50% repaired condition is rejected because CiteSeer's spanning forest alone requires 63.47% retention. | Group approval, 2026-12-09 |
 | D-021 | Approved | If a UGS mask-learning round becomes non-finite after at least one valid validation checkpoint, stop that round and restore its best finite checkpoint; keep failing when no finite checkpoint exists, and record the stop epoch/stage. | CiteSeer UGS seed 3103 failed before test access because the raw-mask objective became non-finite. This narrow numerical guard preserves all frozen hyperparameters, pruning rules, budgets, and validation selection while preventing a late invalid update from discarding an already valid round. | User approved the proposed numerical-safety recovery after the recorded failure, 2026-12-10 |
+| D-022 | Approved | Add a separately labelled revision-guide study using a cosine-only maximum spanning forest, NSGA-II selection over validation error and the guide-defined MAC objective, and a Flickr ACO hybrid ablation at the feasible 80% sparsity boundary. | Implements both mandatory mathematical upgrades and the optional “ACO or BGWO” pathway without relabelling the completed D-020 experiment. The original six-baseline records remain unchanged; only affected search conditions are rerun. | User instructed the group to address all comments, 2026-12-18 |
 
 Implementation clarification for D-020 (2026-12-09, before any locked
 comparative test run): the fixed 64-channel two-layer GCN defines a hard
@@ -66,6 +67,44 @@ significantly improved accuracy over unrepaired joint search only on Cora. The
 approved claim is therefore a statistically significant Flickr result under the
 frozen protocol, not universal SOTA superiority. Full evidence and hashes are in
 `docs/COMPARATIVE_EVALUATION_RESULTS.md`.
+
+Implementation clarification for D-022 (2026-12-18, before any new locked
+test run): the guide's single-tree formula assumes a connected input graph. The
+implementation therefore uses its graph-theoretically exact generalization: a
+cosine-similarity maximum spanning forest containing `n-c` observed edges for
+an input with `c` connected components. It preserves each original component
+and creates no additional isolated nodes, but it does not claim to connect
+vertices that are isolated in the input. In particular, CiteSeer contains 48
+pre-existing isolated vertices, and inventing feature-similarity edges for them
+would violate the guide's `E' subset E` boundary.
+
+The D-022 search uses two minimization objectives: `1 - validation_accuracy`
+and the guide-defined `L * (n * d_h^2 + |E'| * d_h)` MAC count. NSGA-II rank
+and crowding determine survival and tournaments. A frozen equal-weight
+compromise score normalizes validation error by 1 and MACs by the fixed
+two-layer, 64-channel GCN ceiling. The previous, more operator-specific MAC
+accounting remains reported as a secondary audit metric. Candidate count,
+training fidelity, final retraining, seeds, and locked-test boundary remain
+matched to D-020.
+
+The four component conditions are rerun at 70% retention, and the repaired
+joint condition is also rerun at 90% retention: 300 seed-level tasks. The
+optional ACO study adds repaired GA and GA+ACO at 20% retention on Flickr using
+the same 15 paired seeds and 40-candidate budget: 30 tasks. ACO evaporates and
+deposits pheromone only from validation-selected Pareto information and biases
+non-backbone edge proposals with cosine homophily; test outcomes never update
+pheromones. The paired accuracy contrast uses the same Wilcoxon/Pratt procedure
+with Holm correction if more than one hybrid contrast is reported.
+
+The protected-forest feasibility limit is reported rather than bypassed. The
+maximum possible sparsities are 50.17% on Cora, 36.53% on CiteSeer, 55.52% on
+PubMed, and 80.16% on Flickr. Thus Flickr at 80% sparsity is the only requested
+80--90% point feasible on the approved datasets, and 90% is infeasible on all
+four. This mathematical infeasibility is not treated as a failed run. The 330
+new tasks are estimated at 35--40 aggregate machine-hours from the recorded
+D-020 timings, or approximately 12--18 elapsed hours when divided between the
+existing x86 PC and three concurrent workers on the M4 Pro. Full runs may begin
+only after unit tests and no-test smokes pass.
 
 ## Proposed algorithmic and experimental decisions
 

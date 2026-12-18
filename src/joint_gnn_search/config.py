@@ -405,6 +405,66 @@ class ConnectivityAblationConfig:
         return asdict(self)
 
 
+@dataclass(frozen=True)
+class RevisionGuideProtocolConfig:
+    """Frozen D-022 cosine/Pareto/ACO revision protocol."""
+
+    datasets: list[str] = field(
+        default_factory=lambda: ["Cora", "CiteSeer", "PubMed", "Flickr"]
+    )
+    conditions: list[str] = field(
+        default_factory=lambda: [
+            "architecture_only",
+            "sparsification_only",
+            "joint_without_repair",
+            "full_repaired_joint",
+        ]
+    )
+    search_seeds: list[int] = field(default_factory=lambda: list(range(3101, 3116)))
+    retention_ratios: list[float] = field(default_factory=lambda: [0.2, 0.7, 0.9])
+    ablation_retention_ratio: float = 0.7
+    secondary_retention_ratio: float = 0.9
+    hybrid_dataset: str = "Flickr"
+    hybrid_retention_ratio: float = 0.2
+    candidate_budget: int = 40
+    population_size: int = 10
+    tournament_size: int = 3
+    crossover_probability: float = 0.8
+    architecture_mutation_probability: float = 0.2
+    graph_mutation_probability: float = 0.01
+    fixed_hidden_channels: int = 64
+    fixed_dropout: float = 0.5
+    aco_evaporation: float = 0.2
+    aco_deposit: float = 1.0
+    aco_alpha: float = 1.0
+    aco_beta: float = 2.0
+    aco_resample_fraction: float = 0.1
+    aco_min_pheromone: float = 0.05
+    aco_max_pheromone: float = 10.0
+
+
+@dataclass(frozen=True)
+class RevisionGuideConfig:
+    experiment_name: str = "phase2_cosine_pareto_aco_revision"
+    device: str = "cpu"
+    deterministic: bool = True
+    num_threads: int = 4
+    candidate_training: SearchTrainingConfig = field(default_factory=SearchTrainingConfig)
+    final_training: SearchTrainingConfig = field(
+        default_factory=lambda: SearchTrainingConfig(max_epochs=200, patience=50)
+    )
+    protocol: RevisionGuideProtocolConfig = field(
+        default_factory=RevisionGuideProtocolConfig
+    )
+    evaluation: EvaluationConfig = field(default_factory=EvaluationConfig)
+    output: OutputConfig = field(
+        default_factory=lambda: OutputConfig(root="results/phase2_revision")
+    )
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
 ConfigSection = TypeVar("ConfigSection")
 
 
@@ -523,6 +583,50 @@ def load_connectivity_ablation_config(path: str | Path) -> ConnectivityAblationC
     )
     if config != ConnectivityAblationConfig():
         raise ValueError("Connectivity ablation differs from frozen decision D-020.")
+    return config
+
+
+def load_revision_guide_config(path: str | Path) -> RevisionGuideConfig:
+    """Load and validate the D-022 mathematical-rigor and ACO protocol."""
+
+    config_path = Path(path)
+    with config_path.open("r", encoding="utf-8") as handle:
+        raw = yaml.safe_load(handle) or {}
+    if not isinstance(raw, dict):
+        raise ValueError("Top-level configuration must be a mapping.")
+    section_names = {
+        "candidate_training",
+        "final_training",
+        "protocol",
+        "evaluation",
+        "output",
+    }
+    top_level_names = set(RevisionGuideConfig.__dataclass_fields__) - section_names
+    unknown = set(raw) - section_names - top_level_names
+    if unknown:
+        raise ValueError(f"Unknown top-level configuration keys: {sorted(unknown)}")
+    config = RevisionGuideConfig(
+        **{key: raw[key] for key in top_level_names if key in raw},
+        candidate_training=_parse_section(
+            SearchTrainingConfig,
+            raw.get("candidate_training"),
+            "candidate_training",
+        ),
+        final_training=_parse_section(
+            SearchTrainingConfig,
+            raw.get("final_training"),
+            "final_training",
+        ),
+        protocol=_parse_section(
+            RevisionGuideProtocolConfig,
+            raw.get("protocol"),
+            "protocol",
+        ),
+        evaluation=_parse_section(EvaluationConfig, raw.get("evaluation"), "evaluation"),
+        output=_parse_section(OutputConfig, raw.get("output"), "output"),
+    )
+    if config != RevisionGuideConfig():
+        raise ValueError("Revision-guide configuration differs from approved D-022.")
     return config
 
 

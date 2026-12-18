@@ -40,6 +40,9 @@ run-evaluation-baselines = "joint_gnn_search.experiments.resubmission_baselines:
 run-evaluation-ablation = "joint_gnn_search.experiments.resubmission_ablation:main"
 analyze-evaluation = "joint_gnn_search.experiments.analyze_resubmission:main"
 run-evaluation-grid = "joint_gnn_search.experiments.resubmission_grid:main"
+run-phase2-revision = "joint_gnn_search.experiments.phase2_revision:main"
+run-phase2-revision-grid = "joint_gnn_search.experiments.phase2_revision_grid:main"
+analyze-phase2-revision = "joint_gnn_search.experiments.analyze_phase2_revision:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
