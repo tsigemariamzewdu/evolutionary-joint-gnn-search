@@ -1,4 +1,14 @@
-# Evolutionary Joint GNN Search
+# Evolutionary Joint Search of Sparse Graphs and GNN Architectures
+
+## Group 16 roster and contribution matrix
+
+| Member | Student ID | Full-paper contribution |
+|---|---|---|
+| Tsigemariam Zewdu | UGR/6174/15 | Research conceptualization and coordination; joint graph–GNN search methodology; algorithm integration; experimental evaluation; manuscript drafting and final revisions |
+| Nebiyou Chaine | UGR/1398/15 | Literature screening and technical extraction; benchmark and baseline analysis; experimental methodology documentation; review of comparative results |
+| Dagim Abate | UGR/9640/15 | Evolutionary optimization literature synthesis; theoretical and algorithmic analysis; interpretation of optimization trade-offs; methodology and discussion contributions |
+| Firaol Ayana | UGR/5016/15 | PRISMA review methodology and flow diagram; research figures and visual reporting; experimental-results presentation; manuscript organization |
+| Yetmegeta Ewunetu | UGR/1582/15 | Research-gap identification; comparative analysis; interpretation of experimental results and limitations; manuscript editing and quality review |
 
 Research code for derivative-free joint optimization of input-graph structure
 and GNN architecture. The project is phase-gated; see
@@ -6,35 +16,63 @@ and GNN architecture. The project is phase-gated; see
 [`docs/RESEARCH_CONTEXT.md`](docs/RESEARCH_CONTEXT.md), and the frozen
 [`comparative evaluation protocol`](docs/COMPARATIVE_EVALUATION_PROTOCOL.md).
 
-## Current status: comparative study complete; revision-guide study in progress
+## Current status: four-dataset study and full paper complete
 
-The four-dataset evaluation grid is complete: Cora, CiteSeer, PubMed, and
-Flickr each have 210/210 finished tasks. Across 36 baseline cells and 20
-ablation cells, the analysis includes 840/840 locked seed-level outcomes using
-15 paired seeds per cell.
+The cosine-backbone Pareto study is complete on Cora, CiteSeer, PubMed, and
+Flickr. Its 22 search cells contain 330 locked outcomes using 15 paired seeds.
+The strict analysis combines them with 36 frozen strong-baseline cells (540
+outcomes), for 870 locked outcomes in total. The proposed method uses a
+cosine-only maximum spanning forest, NSGA-II over validation error and the exact
+analytical MAC equation, and an optional ACO edge-guidance ablation.
 
-The main positive result is scale-dependent. On Flickr, connectivity-repaired
-joint search significantly outperformed full GCN, GAT, and GraphSAGE, random
-pruning, canonical DropEdge, and UGS at both 70% and 90% retention. Against the
-strongest requested baseline, full GraphSAGE, paired median accuracy gains were
-1.941 and 2.420 percentage points, respectively; both Holm-adjusted p-values are
-0.000366. This superiority did not transfer to Cora, CiteSeer, or PubMed, and
-the repository does not claim universal state-of-the-art performance.
+Across 48 Holm-corrected comparisons, the result is 2 wins, 19 ties, and 27
+losses. The two significant wins are over UGS at 70% retention on CiteSeer and
+Flickr. There is no significant win over full GCN, GAT, GraphSAGE, random
+pruning, or DropEdge. Repair prevents every additional isolated node, but does
+not significantly improve accuracy over unrepaired joint search. At Flickr's
+feasible 80% sparsity boundary, GA+ACO is numerically higher than GA but the
+paired result is nonsignificant (`p=0.276855`). The repository therefore makes
+no universal SOTA or significant ACO-advantage claim.
 
-The complete numerical audit and claim boundary are in
-[`docs/COMPARATIVE_EVALUATION_RESULTS.md`](docs/COMPARATIVE_EVALUATION_RESULTS.md).
-Final report files, including the manuscript, PDF, statistical appendix, vector
-diagram, author metadata, and checklist, are documented in
-[`paper/README.md`](paper/README.md).
+The frozen protocol is in
+[`docs/PHASE_2_REVISION_PROTOCOL.md`](docs/PHASE_2_REVISION_PROTOCOL.md), final
+evidence is summarized in
+[`docs/PHASE_2_REVISION_RESULTS.md`](docs/PHASE_2_REVISION_RESULTS.md), and the
+submission paper package is documented in [`paper/README.md`](paper/README.md).
 
-On 18 December 2026, the group authorized a separate study implementing the
-instructor's Phase 2 mathematical-rigor guide. It uses a cosine-only maximum
-spanning forest, two-objective NSGA-II selection over validation error and the
-guide-defined MAC equation, and the optional ACO homophily-pheromone pathway.
-The frozen protocol and feasibility proof are in
-[`docs/PHASE_2_REVISION_PROTOCOL.md`](docs/PHASE_2_REVISION_PROTOCOL.md). The
-earlier 840 outcomes remain unchanged and are not relabelled as results of the
-new method.
+## From-scratch optimization implementation
+
+The project does not depend on DEAP, NiaPy, PySwarms, pymoo, or another
+metaheuristic framework. The optimization machinery is implemented directly in
+the repository:
+
+- NSGA-II nondominated sorting, crowding distance, tournaments, and
+  environmental selection: [`search/resource_aware.py`](src/joint_gnn_search/search/resource_aware.py).
+- Deterministic Kruskal cosine maximum-spanning-forest construction and exact
+  connectivity repair: [`sparsification/topology_aware.py`](src/joint_gnn_search/sparsification/topology_aware.py).
+- ACO pheromone initialization, proposal weighting, evaporation,
+  Pareto-survivor reinforcement, and bounded updates:
+  [`search/revision_guide.py`](src/joint_gnn_search/search/revision_guide.py).
+- Architecture encoding, uniform crossover, mutation, and legality repair:
+  [`search/architecture.py`](src/joint_gnn_search/search/architecture.py).
+
+## Frozen public evidence and provenance
+
+- Final paper: [`Evolutionary_Joint_Search_of_Sparse_Graphs_and_GNN_Architectures.pdf`](paper/Evolutionary_Joint_Search_of_Sparse_Graphs_and_GNN_Architectures.pdf).
+- Strict 22-cell analysis: [`analysis.json`](results/phase2_revision_analysis/20261220T115912Z/analysis.json)
+  and [`tables.md`](results/phase2_revision_analysis/20261220T115912Z/tables.md).
+- All 870 compact seed-level outcomes:
+  [`per_seed_outcomes.jsonl`](results/frozen_submission_20261220/per_seed_outcomes.jsonl).
+- Self-contained supporting archive:
+  [`GROUP16_SUPPORTING_RESULTS_2026-12-20.zip`](paper/GROUP16_SUPPORTING_RESULTS_2026-12-20.zip).
+- Frozen experiment implementation:
+  [`b1e39023b192d020d40f10d10d69f8f1afc10e4a`](https://github.com/tsigemariamzewdu/evolutionary-joint-gnn-search/commit/b1e39023b192d020d40f10d10d69f8f1afc10e4a),
+  protected by tag `experiment-b1e3902`.
+- The cleaned public submission is identified by tag `v1.0-submission`.
+
+The full raw result trees, downloaded datasets, transfer archives, and model
+checkpoints remain excluded. They are not needed to audit the reported tables,
+paired tests, cost summaries, or convergence curves.
 
 Run a no-test implementation smoke:
 
@@ -57,17 +95,18 @@ env -u PYTHONPATH .venv/bin/run-phase2-revision-grid \
 ```
 
 The frozen grid contains 75 tasks for each citation dataset and 105 for Flickr,
-including 15 paired standard-GA and GA+ACO searches at 20% retention. Generate
-only a clearly labelled progress report while the grid is incomplete with:
+including 15 paired standard-GA and GA+ACO searches at 20% retention. The
+restartable runner now reports zero pending tasks. Recreate the strict final
+analysis with:
 
 ```bash
-env -u PYTHONPATH .venv/bin/analyze-phase2-revision --allow-incomplete
+env -u PYTHONPATH .venv/bin/analyze-phase2-revision
 ```
 
 The protected forest makes 90% sparsity infeasible on all four approved
 datasets; Flickr at 80% sparsity is the only feasible point in the requested
-80%--90% interval. The final report will state this mathematical boundary rather
-than weaken the connectivity guarantee or invent edges.
+80%--90% interval. The paper reports this mathematical boundary rather than
+weakening the connectivity guarantee or inventing edges.
 
 ## Phase 1: Cora GCN baseline
 
@@ -332,17 +371,21 @@ from partial seeds.
 
 ### Final evidence and paper artifacts
 
-- [`docs/COMPARATIVE_EVALUATION_PROTOCOL.md`](docs/COMPARATIVE_EVALUATION_PROTOCOL.md): frozen
-  methods, budgets, metrics, seeds, statistical plan, and stopping rules.
-- [`docs/BASELINE_PROVENANCE.md`](docs/BASELINE_PROVENANCE.md):
-  DropEdge/UGS source audit, implementation adaptations, and claim boundary.
-- [`docs/COMPARATIVE_EVALUATION_RESULTS.md`](docs/COMPARATIVE_EVALUATION_RESULTS.md): completed-grid
-  audit, hashes, main findings, negative transfer results, and ablation summary.
-- [`paper/FINAL_MANUSCRIPT.md`](paper/FINAL_MANUSCRIPT.md): authoritative editable
-  manuscript; DOCX and generic A4 PDF renderings are in the same directory.
-- [`paper/STATISTICAL_APPENDIX.md`](paper/STATISTICAL_APPENDIX.md): every summary,
-  paired test, and Win/Tie/Loss table generated from locked records.
+- [`docs/PHASE_2_REVISION_PROTOCOL.md`](docs/PHASE_2_REVISION_PROTOCOL.md):
+  frozen cosine-forest, protocol-MAC, Pareto, and ACO study design.
+- [`docs/PHASE_2_REVISION_RESULTS.md`](docs/PHASE_2_REVISION_RESULTS.md): final
+  completeness audit, findings, hashes, and bounded claim statement.
+- [`docs/BASELINE_PROVENANCE.md`](docs/BASELINE_PROVENANCE.md): DropEdge/UGS
+  source audit, implementation adaptations, and claim boundary.
+- [`paper/Evolutionary_Joint_Search_of_Sparse_Graphs_and_GNN_Architectures.pdf`](paper/Evolutionary_Joint_Search_of_Sparse_Graphs_and_GNN_Architectures.pdf):
+  canonical final paper.
+- [`paper/STATISTICAL_APPENDIX.md`](paper/STATISTICAL_APPENDIX.md): complete
+  summary and paired-test tables generated from locked records.
+- [`results/frozen_submission_20261220/per_seed_outcomes.jsonl`](results/frozen_submission_20261220/per_seed_outcomes.jsonl):
+  all 870 compact locked outcomes.
+
 GASSIP and EGNAS remain published, unmatched context rather than reproduced
-baselines. The supported claim is statistically significant superiority over
-the six locally executed requested baselines on Flickr under the frozen 15-seed
-protocol—not universal SOTA dominance.
+baselines. The supported positive comparisons are limited to the evaluated
+local UGS implementation at 70% retention on CiteSeer and Flickr. The overall
+record is 2 wins, 19 ties, and 27 losses; the repository does not claim
+universal SOTA performance or a significant ACO advantage.

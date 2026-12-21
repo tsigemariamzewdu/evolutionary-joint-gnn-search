@@ -1821,3 +1821,53 @@
   every smoke directory was excluded by its `smoke_no_test` marker.
 - Outcome boundary: these are implementation/feasibility checks only. They
   contain no locked test result and support no predictive or ACO-benefit claim.
+
+### EXP-20261220-001 — Complete D-022 revision analysis
+
+- Date: 2026-12-20 Africa/Nairobi.
+- Decision/protocol: D-022 and `docs/PHASE_2_REVISION_PROTOCOL.md`.
+- Completion: strict validation found 22/22 revised cells and 330/330 locked
+  revised outcomes. They were combined with 36/36 unchanged baseline cells and
+  540/540 baseline outcomes, for 870 locked outcomes.
+- Flickr transfer: imported the full-run portion of
+  `results/flickr_phase2_revision_b1e3902_send.zip` after ZIP and inner-archive
+  integrity validation. SHA-256 was
+  `78f092ad1d6f45d8e6ec0fc2815b896deaa35aee076672da59327ed390094a8c`;
+  the sender commit was `b1e39023b192d020d40f10d10d69f8f1afc10e4a`.
+  A no-test smoke directory and AppleDouble metadata were excluded.
+- Analysis command: `env -u PYTHONPATH .venv/bin/analyze-phase2-revision`.
+- Analysis directory:
+  `results/phase2_revision_analysis/20261220T084746Z`.
+- Strong-baseline outcome: corrected Win/Tie/Loss was 2/19/27. Significant
+  wins were limited to UGS at 70% retention on CiteSeer (median `+2.900` pp,
+  `p_adj=0.001526`) and Flickr (`+1.967` pp, `p_adj=0.004338`).
+- Structural outcome: the repaired method introduced no additional isolated
+  vertex on any dataset. Unrepaired search introduced averages of 217.13,
+  488.27, 3,099.40, and 103.80 additional isolates on Cora, CiteSeer, PubMed,
+  and Flickr.
+- ACO outcome: at 80% Flickr sparsity, GA+ACO reached
+  `45.324 +/- 1.512%` versus `44.851 +/- 1.466%` for GA, but the paired result
+  was nonsignificant (`p=0.276855`, rank-biserial `0.333`).
+- Analysis hashes: `analysis.json`
+  `ce8b723cb96ca57d4379b492470b315995b75925a0db1d28d8c39c170c8d7c68`;
+  `tables.md`
+  `6621e8a48a56c464add0c209775e9fb15d7b8c42cdb35d86ccae241be93f1af3`.
+- Interpretation: D-022 addresses both mandatory mathematical upgrades and the
+  optional ACO pathway, but supports only dataset-specific UGS superiority and
+  a graph-validity guarantee. It does not support broad SOTA or ACO-superiority
+  claims.
+
+### EXP-20261220-002 — Final reporting audit and compact evidence export
+
+- Date: 2026-12-20 Africa/Nairobi.
+- No experiment was rerun and no outcome changed. The strict analyzer was
+  regenerated at `results/phase2_revision_analysis/20261220T115912Z` so its
+  generated table reports protocol and audit message MAC mean ± sample SD.
+- Added an implementation-matched audit-MAC definition, candidate-training
+  memory bound, and 15-seed validation-only search discovery curves.
+- Exported all 330 proposed-method and 540 baseline seed-level outcomes into
+  `paper/GROUP16_SUPPORTING_RESULTS_2026-12-20.zip`; the compact archive is
+  sufficient to recompute the paper tables, paired tests, cost uncertainty,
+  and convergence curves without datasets or checkpoints.
+- Verification: public repository URL returned HTTP 200 without
+  authentication; full tests passed 104/104.

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720" role="img" aria-labelledby="title desc">
-  <title id="title">Joint edge-mask and GNN chromosome with spanning-forest connectivity repair</title>
-  <desc id="desc">The candidate vector concatenates a binary mask over canonical undirected edges and eight GNN architecture genes. Evolution creates a raw offspring mask. A maximum-priority spanning forest supplies mandatory edges, after which non-backbone edges are added or removed to reach the exact retention budget.</desc>
+  <title id="title">Joint edge-mask and GNN chromosome with cosine-forest connectivity repair</title>
+  <desc id="desc">The candidate vector concatenates a binary mask over canonical undirected edges and eight GNN architecture genes. Evolution creates a raw offspring mask. A cosine-similarity maximum spanning forest supplies mandatory edges, after which non-backbone edge genes are adjusted to reach the exact feasible retention budget.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
       <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
@@ -13,8 +13,8 @@
       .repair-panel { fill:#ecfdf5; stroke:#059669; }
       .title { font-family:Arial,Helvetica,sans-serif; font-size:22px; font-weight:700; fill:#0f172a; }
       .heading { font-family:Arial,Helvetica,sans-serif; font-size:18px; font-weight:700; fill:#0f172a; }
-      .body { font-family:Arial,Helvetica,sans-serif; font-size:15px; font-weight:400; fill:#334155; }
-      .small { font-family:Arial,Helvetica,sans-serif; font-size:13px; font-weight:400; fill:#475569; }
+      .body { font-family:Arial,Helvetica,sans-serif; font-size:16px; font-weight:400; fill:#334155; }
+      .small { font-family:Arial,Helvetica,sans-serif; font-size:15px; font-weight:400; fill:#475569; }
       .gene { stroke:#334155; stroke-width:1.4; rx:5; }
       .edge { stroke:#64748b; stroke-width:2.2; }
       .edge-off { stroke:#94a3b8; stroke-width:2; stroke-dasharray:6 5; }
@@ -79,8 +79,8 @@
   <path d="M430 480 L495 480" class="arrow"/>
 
   <rect x="495" y="305" width="410" height="350" class="panel repair-panel"/>
-  <text x="520" y="340" class="heading">2. Mandatory maximum-priority forest</text>
-  <text x="520" y="366" class="body">Kruskal over each original component</text>
+  <text x="520" y="340" class="heading">2. Cosine maximum spanning forest</text>
+  <text x="520" y="366" class="body">Kruskal: decreasing cosine; canonical ties</text>
   <g transform="translate(535 405)">
     <line x1="55" y1="55" x2="155" y2="25" class="backbone"/>
     <line x1="55" y1="55" x2="145" y2="135" class="backbone"/>
@@ -99,7 +99,7 @@
 
   <rect x="970" y="305" width="390" height="350" class="panel mask-panel"/>
   <text x="995" y="340" class="heading">3. Repaired exact-budget graph</text>
-  <text x="995" y="366" class="body">Keep forest; rank optional edges by q</text>
+  <text x="995" y="366" class="body">Protect forest; adjust non-forest genes</text>
   <g transform="translate(1005 405)">
     <line x1="55" y1="55" x2="155" y2="25" class="backbone"/>
     <line x1="55" y1="55" x2="145" y2="135" class="backbone"/>

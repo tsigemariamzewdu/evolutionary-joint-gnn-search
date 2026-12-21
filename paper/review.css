@@ -67,6 +67,26 @@ table {
   break-inside: avoid;
 }
 
+.table-block {
+  break-inside: avoid;
+}
+
+.long-table table {
+  break-inside: auto;
+}
+
+.long-table thead {
+  display: table-header-group;
+}
+
+.long-table tr {
+  break-inside: avoid;
+}
+
+body > h1:not(:first-child) {
+  break-before: page;
+}
+
 th, td {
   border: 0.6pt solid #94a3b8;
   padding: 1.5mm 1.7mm;

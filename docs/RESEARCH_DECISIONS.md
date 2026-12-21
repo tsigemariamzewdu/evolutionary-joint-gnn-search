@@ -106,6 +106,20 @@ D-020 timings, or approximately 12--18 elapsed hours when divided between the
 existing x86 PC and three concurrent workers on the M4 Pro. Full runs may begin
 only after unit tests and no-test smokes pass.
 
+Outcome note for D-022 (2026-12-20): all 22 revised cells completed with 330
+locked outcomes and were analyzed against the 540 unchanged D-020 baseline
+outcomes. The strict 870-outcome analysis produced an overall corrected
+Win/Tie/Loss count of 2/19/27. The two significant wins were against UGS at 70%
+retention on CiteSeer (median `+2.900` pp, `p_adj=0.001526`) and Flickr (median
+`+1.967` pp, `p_adj=0.004338`). No significant win occurred against full GCN,
+GAT, GraphSAGE, random pruning, or DropEdge. Repair prevented every additional
+isolated vertex but did not significantly improve accuracy over unrepaired
+joint search. At 80% Flickr sparsity, GA+ACO was numerically higher than GA but
+nonsignificant (`p=0.276855`). The final claim is therefore a connectivity and
+resource-aware formulation with dataset-specific UGS gains, not universal SOTA
+or a significant ACO advantage. Full evidence and hashes are in
+`docs/PHASE_2_REVISION_RESULTS.md`.
+
 ## Proposed algorithmic and experimental decisions
 
 | ID | Status | Proposal | Decision needed before | Main alternatives / issue |
