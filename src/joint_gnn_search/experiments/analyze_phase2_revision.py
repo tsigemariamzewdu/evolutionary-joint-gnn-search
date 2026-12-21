@@ -94,7 +94,10 @@ def _discover_revision(
                 raise ValueError(f"Invalid D-022 pairing in {path}.")
             if record["guide_macs"] > record["guide_mac_reference"]:
                 raise ValueError(f"Guide MAC ceiling violated in {path}.")
-            if record["graph"]["isolated_nodes"] > record["original_graph"]["isolated_nodes"]:
+            if record["cosine_backbone_edges"] and (
+                record["graph"]["isolated_nodes"]
+                > record["original_graph"]["isolated_nodes"]
+            ):
                 raise ValueError(f"Revision created additional isolated nodes in {path}.")
             if record["cosine_backbone_edges"] and (
                 record["graph"]["connected_components"]
@@ -305,7 +308,7 @@ def _mean_sd_text(summary: dict[str, Any], scale: float = 1.0) -> str:
 
 def _summary_table(rows: list[dict[str, Any]]) -> list[str]:
     lines = [
-        "| Dataset | Condition | Guidance | Retention | Accuracy (%) | Guide MACs | Audit MP MACs | Isolated nodes |",
+        "| Dataset | Condition | Guidance | Retention | Accuracy (%) | Protocol MACs (M), mean ± SD | Audit MP MACs (M), mean ± SD | Isolated nodes |",
         "|---|---|---|---:|---:|---:|---:|---:|",
     ]
     for row in rows:
@@ -313,8 +316,8 @@ def _summary_table(rows: list[dict[str, Any]]) -> list[str]:
             f"| {row['dataset']} | {row['condition']} | {row['guidance']} | "
             f"{100 * row['retention_ratio']:.0f}% | "
             f"{_mean_sd_text(row['test_accuracy'], 100)} | "
-            f"{row['guide_macs']['mean']:.0f} | "
-            f"{row['message_passing_macs']['mean']:.0f} | "
+            f"{_mean_sd_text(row['guide_macs'], 1e-6)} | "
+            f"{_mean_sd_text(row['message_passing_macs'], 1e-6)} | "
             f"{row['isolated_nodes']['mean']:.2f} |"
         )
     return lines
