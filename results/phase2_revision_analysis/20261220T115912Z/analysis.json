@@ -1,0 +1,2353 @@
+{
+  "aco_incomplete_test_families": [],
+  "aco_tests": [
+    {
+      "adjusted_p_value": 0.27685546875,
+      "comparator": "ga",
+      "dataset": "Flickr",
+      "median_difference": 0.013310641050338745,
+      "outcome": "=",
+      "p_value": 0.27685546875,
+      "pairs": 15,
+      "proposed": "ga_aco",
+      "rank_biserial": 0.3333333333333333,
+      "retention_ratio": 0.2,
+      "statistic": 40.0
+    }
+  ],
+  "analysis_status": "complete",
+  "baseline_incomplete_test_families": [],
+  "baseline_root": "results/evaluation_baselines",
+  "baseline_tests": [
+    {
+      "adjusted_p_value": 0.0026000969548722512,
+      "comparator": "full_gcn",
+      "dataset": "Cora",
+      "median_difference": -0.04399996995925903,
+      "outcome": "-",
+      "p_value": 0.0006516660806139112,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.7,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 0.00091552734375,
+      "comparator": "full_gat",
+      "dataset": "Cora",
+      "median_difference": -0.020000040531158447,
+      "outcome": "-",
+      "p_value": 0.00018310546875,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.9666666666666667,
+      "retention_ratio": 0.7,
+      "statistic": 2.0
+    },
+    {
+      "adjusted_p_value": 0.0003662109375,
+      "comparator": "full_sage",
+      "dataset": "Cora",
+      "median_difference": -0.03700000047683716,
+      "outcome": "-",
+      "p_value": 6.103515625e-05,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.7,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 0.0026461504028430995,
+      "comparator": "random_pruning",
+      "dataset": "Cora",
+      "median_difference": -0.018000006675720215,
+      "outcome": "-",
+      "p_value": 0.0013230752014215497,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.9619047619047619,
+      "retention_ratio": 0.7,
+      "statistic": 3.0
+    },
+    {
+      "adjusted_p_value": 0.0026000969548722512,
+      "comparator": "dropedge",
+      "dataset": "Cora",
+      "median_difference": -0.046999990940093994,
+      "outcome": "-",
+      "p_value": 0.0006500242387180628,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.7,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 0.9773171980764999,
+      "comparator": "ugs",
+      "dataset": "Cora",
+      "median_difference": 0.0,
+      "outcome": "=",
+      "p_value": 0.9773171980764999,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": 0.009523809523809525,
+      "retention_ratio": 0.7,
+      "statistic": 59.0
+    },
+    {
+      "adjusted_p_value": 0.003266553907075688,
+      "comparator": "full_gcn",
+      "dataset": "Cora",
+      "median_difference": -0.02499997615814209,
+      "outcome": "-",
+      "p_value": 0.000803313257091444,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.9833333333333333,
+      "retention_ratio": 0.9,
+      "statistic": 1.0
+    },
+    {
+      "adjusted_p_value": 0.7332196494460775,
+      "comparator": "full_gat",
+      "dataset": "Cora",
+      "median_difference": 0.006999969482421875,
+      "outcome": "=",
+      "p_value": 0.7332196494460775,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.1,
+      "retention_ratio": 0.9,
+      "statistic": 54.0
+    },
+    {
+      "adjusted_p_value": 0.004389831423120261,
+      "comparator": "full_sage",
+      "dataset": "Cora",
+      "median_difference": -0.012000024318695068,
+      "outcome": "-",
+      "p_value": 0.0014632771410400872,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.9333333333333333,
+      "retention_ratio": 0.9,
+      "statistic": 4.0
+    },
+    {
+      "adjusted_p_value": 0.003266553907075688,
+      "comparator": "random_pruning",
+      "dataset": "Cora",
+      "median_difference": -0.01900005340576172,
+      "outcome": "-",
+      "p_value": 0.0006533107814151376,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.9,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 0.0003662109375,
+      "comparator": "dropedge",
+      "dataset": "Cora",
+      "median_difference": -0.033000051975250244,
+      "outcome": "-",
+      "p_value": 6.103515625e-05,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.9,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 0.00824101734207735,
+      "comparator": "ugs",
+      "dataset": "Cora",
+      "median_difference": -0.013999998569488525,
+      "outcome": "-",
+      "p_value": 0.004120508671038675,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.8416666666666667,
+      "retention_ratio": 0.9,
+      "statistic": 9.5
+    },
+    {
+      "adjusted_p_value": 0.0003662109375,
+      "comparator": "full_gcn",
+      "dataset": "CiteSeer",
+      "median_difference": -0.03100001811981201,
+      "outcome": "-",
+      "p_value": 6.103515625e-05,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.7,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 0.06474809213434932,
+      "comparator": "full_gat",
+      "dataset": "CiteSeer",
+      "median_difference": -0.021000027656555176,
+      "outcome": "=",
+      "p_value": 0.06474809213434932,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.580952380952381,
+      "retention_ratio": 0.7,
+      "statistic": 27.0
+    },
+    {
+      "adjusted_p_value": 0.0026132431256605504,
+      "comparator": "full_sage",
+      "dataset": "CiteSeer",
+      "median_difference": -0.0350000262260437,
+      "outcome": "-",
+      "p_value": 0.000801353534356698,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.9833333333333333,
+      "retention_ratio": 0.7,
+      "statistic": 1.0
+    },
+    {
+      "adjusted_p_value": 0.022913486989975897,
+      "comparator": "random_pruning",
+      "dataset": "CiteSeer",
+      "median_difference": -0.012000024318695068,
+      "outcome": "-",
+      "p_value": 0.011456743494987948,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.7714285714285715,
+      "retention_ratio": 0.7,
+      "statistic": 15.0
+    },
+    {
+      "adjusted_p_value": 0.0026132431256605504,
+      "comparator": "dropedge",
+      "dataset": "CiteSeer",
+      "median_difference": -0.03799998760223389,
+      "outcome": "-",
+      "p_value": 0.0006533107814151376,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.7,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 0.00152587890625,
+      "comparator": "ugs",
+      "dataset": "CiteSeer",
+      "median_difference": 0.02899998426437378,
+      "outcome": "+",
+      "p_value": 0.00030517578125,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": 0.95,
+      "retention_ratio": 0.7,
+      "statistic": 3.0
+    },
+    {
+      "adjusted_p_value": 0.0010986328125,
+      "comparator": "full_gcn",
+      "dataset": "CiteSeer",
+      "median_difference": -0.02399998903274536,
+      "outcome": "-",
+      "p_value": 0.00018310546875,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.9666666666666667,
+      "retention_ratio": 0.9,
+      "statistic": 2.0
+    },
+    {
+      "adjusted_p_value": 1.0,
+      "comparator": "full_gat",
+      "dataset": "CiteSeer",
+      "median_difference": -0.006999969482421875,
+      "outcome": "=",
+      "p_value": 0.5699831072633743,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.16666666666666666,
+      "retention_ratio": 0.9,
+      "statistic": 50.0
+    },
+    {
+      "adjusted_p_value": 0.010422251789783506,
+      "comparator": "full_sage",
+      "dataset": "CiteSeer",
+      "median_difference": -0.015999972820281982,
+      "outcome": "-",
+      "p_value": 0.0026055629474458766,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.8833333333333333,
+      "retention_ratio": 0.9,
+      "statistic": 7.0
+    },
+    {
+      "adjusted_p_value": 0.010422251789783506,
+      "comparator": "random_pruning",
+      "dataset": "CiteSeer",
+      "median_difference": -0.013000011444091797,
+      "outcome": "-",
+      "p_value": 0.0028487448169708207,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.9047619047619048,
+      "retention_ratio": 0.9,
+      "statistic": 7.0
+    },
+    {
+      "adjusted_p_value": 0.0048774070862908515,
+      "comparator": "dropedge",
+      "dataset": "CiteSeer",
+      "median_difference": -0.02399998903274536,
+      "outcome": "-",
+      "p_value": 0.0009754814172581702,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.9666666666666667,
+      "retention_ratio": 0.9,
+      "statistic": 2.0
+    },
+    {
+      "adjusted_p_value": 1.0,
+      "comparator": "ugs",
+      "dataset": "CiteSeer",
+      "median_difference": 0.006999969482421875,
+      "outcome": "=",
+      "p_value": 0.5320471843202862,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": 0.18333333333333332,
+      "retention_ratio": 0.9,
+      "statistic": 49.0
+    },
+    {
+      "adjusted_p_value": 0.003909996483683467,
+      "comparator": "full_gcn",
+      "dataset": "PubMed",
+      "median_difference": -0.025000035762786865,
+      "outcome": "-",
+      "p_value": 0.0006533107814151376,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.7,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 0.009449456338662815,
+      "comparator": "full_gat",
+      "dataset": "PubMed",
+      "median_difference": -0.01100003719329834,
+      "outcome": "-",
+      "p_value": 0.0023623640846657037,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.8916666666666667,
+      "retention_ratio": 0.7,
+      "statistic": 6.5
+    },
+    {
+      "adjusted_p_value": 1.0,
+      "comparator": "full_sage",
+      "dataset": "PubMed",
+      "median_difference": 0.0009999871253967285,
+      "outcome": "=",
+      "p_value": 0.5133157446084083,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": 0.2,
+      "retention_ratio": 0.7,
+      "statistic": 48.0
+    },
+    {
+      "adjusted_p_value": 0.02683052147353815,
+      "comparator": "random_pruning",
+      "dataset": "PubMed",
+      "median_difference": -0.014999985694885254,
+      "outcome": "-",
+      "p_value": 0.00894350715784605,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.7666666666666667,
+      "retention_ratio": 0.7,
+      "statistic": 14.0
+    },
+    {
+      "adjusted_p_value": 0.003909996483683467,
+      "comparator": "dropedge",
+      "dataset": "PubMed",
+      "median_difference": -0.024000048637390137,
+      "outcome": "-",
+      "p_value": 0.0006516660806139112,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.7,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 1.0,
+      "comparator": "ugs",
+      "dataset": "PubMed",
+      "median_difference": -0.004999995231628418,
+      "outcome": "=",
+      "p_value": 0.569827428596361,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.16666666666666666,
+      "retention_ratio": 0.7,
+      "statistic": 50.0
+    },
+    {
+      "adjusted_p_value": 0.003250121193590314,
+      "comparator": "full_gcn",
+      "dataset": "PubMed",
+      "median_difference": -0.0209999680519104,
+      "outcome": "-",
+      "p_value": 0.0006516660806139112,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.9,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 0.06908791715591991,
+      "comparator": "full_gat",
+      "dataset": "PubMed",
+      "median_difference": -0.006000041961669922,
+      "outcome": "=",
+      "p_value": 0.06908791715591991,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.5333333333333333,
+      "retention_ratio": 0.9,
+      "statistic": 28.0
+    },
+    {
+      "adjusted_p_value": 0.06629594885761524,
+      "comparator": "full_sage",
+      "dataset": "PubMed",
+      "median_difference": 0.005000054836273193,
+      "outcome": "=",
+      "p_value": 0.03314797442880762,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": 0.625,
+      "retention_ratio": 0.9,
+      "statistic": 22.5
+    },
+    {
+      "adjusted_p_value": 0.0003662109375,
+      "comparator": "random_pruning",
+      "dataset": "PubMed",
+      "median_difference": -0.012999951839447021,
+      "outcome": "-",
+      "p_value": 6.103515625e-05,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.9,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 0.003250121193590314,
+      "comparator": "dropedge",
+      "dataset": "PubMed",
+      "median_difference": -0.018999993801116943,
+      "outcome": "-",
+      "p_value": 0.0006500242387180628,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.9,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 0.003259679605648369,
+      "comparator": "ugs",
+      "dataset": "PubMed",
+      "median_difference": -0.0209999680519104,
+      "outcome": "-",
+      "p_value": 0.0010865598685494563,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.9583333333333334,
+      "retention_ratio": 0.9,
+      "statistic": 2.5
+    },
+    {
+      "adjusted_p_value": 1.0,
+      "comparator": "full_gcn",
+      "dataset": "Flickr",
+      "median_difference": -0.011831670999526978,
+      "outcome": "=",
+      "p_value": 0.67877197265625,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.13333333333333333,
+      "retention_ratio": 0.7,
+      "statistic": 52.0
+    },
+    {
+      "adjusted_p_value": 1.0,
+      "comparator": "full_gat",
+      "dataset": "Flickr",
+      "median_difference": -0.012772828340530396,
+      "outcome": "=",
+      "p_value": 0.389404296875,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.26666666666666666,
+      "retention_ratio": 0.7,
+      "statistic": 44.0
+    },
+    {
+      "adjusted_p_value": 0.020527248310649504,
+      "comparator": "full_sage",
+      "dataset": "Flickr",
+      "median_difference": -0.03545019030570984,
+      "outcome": "-",
+      "p_value": 0.004105449662129901,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.8857142857142857,
+      "retention_ratio": 0.7,
+      "statistic": 9.0
+    },
+    {
+      "adjusted_p_value": 1.0,
+      "comparator": "random_pruning",
+      "dataset": "Flickr",
+      "median_difference": -0.002644181251525879,
+      "outcome": "=",
+      "p_value": 0.52447509765625,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": 0.2,
+      "retention_ratio": 0.7,
+      "statistic": 48.0
+    },
+    {
+      "adjusted_p_value": 1.0,
+      "comparator": "dropedge",
+      "dataset": "Flickr",
+      "median_difference": -0.003943890333175659,
+      "outcome": "=",
+      "p_value": 0.359130859375,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": 0.2833333333333333,
+      "retention_ratio": 0.7,
+      "statistic": 43.0
+    },
+    {
+      "adjusted_p_value": 0.004337511712459457,
+      "comparator": "ugs",
+      "dataset": "Flickr",
+      "median_difference": 0.019674628973007202,
+      "outcome": "+",
+      "p_value": 0.0007229186187432429,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": 1.0,
+      "retention_ratio": 0.7,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 1.0,
+      "comparator": "full_gcn",
+      "dataset": "Flickr",
+      "median_difference": -0.0043024420738220215,
+      "outcome": "=",
+      "p_value": 0.846923828125,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.06666666666666667,
+      "retention_ratio": 0.9,
+      "statistic": 56.0
+    },
+    {
+      "adjusted_p_value": 1.0,
+      "comparator": "full_gat",
+      "dataset": "Flickr",
+      "median_difference": -0.015865206718444824,
+      "outcome": "=",
+      "p_value": 0.6700661059135956,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.125,
+      "retention_ratio": 0.9,
+      "statistic": 52.5
+    },
+    {
+      "adjusted_p_value": 0.0615234375,
+      "comparator": "full_sage",
+      "dataset": "Flickr",
+      "median_difference": -0.030520319938659668,
+      "outcome": "=",
+      "p_value": 0.01025390625,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.7333333333333333,
+      "retention_ratio": 0.9,
+      "statistic": 16.0
+    },
+    {
+      "adjusted_p_value": 1.0,
+      "comparator": "random_pruning",
+      "dataset": "Flickr",
+      "median_difference": -0.00425758957862854,
+      "outcome": "=",
+      "p_value": 0.93408203125,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.03333333333333333,
+      "retention_ratio": 0.9,
+      "statistic": 58.0
+    },
+    {
+      "adjusted_p_value": 1.0,
+      "comparator": "dropedge",
+      "dataset": "Flickr",
+      "median_difference": -0.003092348575592041,
+      "outcome": "=",
+      "p_value": 0.846923828125,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": -0.06666666666666667,
+      "retention_ratio": 0.9,
+      "statistic": 56.0
+    },
+    {
+      "adjusted_p_value": 0.75714111328125,
+      "comparator": "ugs",
+      "dataset": "Flickr",
+      "median_difference": 0.005243569612503052,
+      "outcome": "=",
+      "p_value": 0.15142822265625,
+      "pairs": 15,
+      "proposed": "cosine_pareto_joint",
+      "rank_biserial": 0.43333333333333335,
+      "retention_ratio": 0.9,
+      "statistic": 34.0
+    }
+  ],
+  "baseline_win_tie_loss": [
+    {
+      "comparator": "dropedge",
+      "loss": 6,
+      "tie": 2,
+      "win": 0
+    },
+    {
+      "comparator": "full_gat",
+      "loss": 2,
+      "tie": 6,
+      "win": 0
+    },
+    {
+      "comparator": "full_gcn",
+      "loss": 6,
+      "tie": 2,
+      "win": 0
+    },
+    {
+      "comparator": "full_sage",
+      "loss": 5,
+      "tie": 3,
+      "win": 0
+    },
+    {
+      "comparator": "random_pruning",
+      "loss": 6,
+      "tie": 2,
+      "win": 0
+    },
+    {
+      "comparator": "ugs",
+      "loss": 2,
+      "tie": 4,
+      "win": 2
+    }
+  ],
+  "component_incomplete_test_families": [],
+  "component_tests": [
+    {
+      "adjusted_p_value": 0.022758154628324055,
+      "comparator": "architecture_only",
+      "dataset": "Cora",
+      "median_difference": -0.029999971389770508,
+      "outcome": "-",
+      "p_value": 0.007586051542774685,
+      "pairs": 15,
+      "proposed": "full_repaired_joint",
+      "rank_biserial": -0.7833333333333333,
+      "retention_ratio": 0.7,
+      "statistic": 13.0
+    },
+    {
+      "adjusted_p_value": 0.04255396806697004,
+      "comparator": "sparsification_only",
+      "dataset": "Cora",
+      "median_difference": -0.009999990463256836,
+      "outcome": "-",
+      "p_value": 0.02127698403348502,
+      "pairs": 15,
+      "proposed": "full_repaired_joint",
+      "rank_biserial": -0.675,
+      "retention_ratio": 0.7,
+      "statistic": 19.5
+    },
+    {
+      "adjusted_p_value": 0.7330123826118418,
+      "comparator": "joint_without_repair",
+      "dataset": "Cora",
+      "median_difference": -0.0040000081062316895,
+      "outcome": "=",
+      "p_value": 0.7330123826118418,
+      "pairs": 15,
+      "proposed": "full_repaired_joint",
+      "rank_biserial": -0.1,
+      "retention_ratio": 0.7,
+      "statistic": 54.0
+    },
+    {
+      "adjusted_p_value": 0.93408203125,
+      "comparator": "architecture_only",
+      "dataset": "CiteSeer",
+      "median_difference": -0.014999985694885254,
+      "outcome": "=",
+      "p_value": 0.93408203125,
+      "pairs": 15,
+      "proposed": "full_repaired_joint",
+      "rank_biserial": -0.03333333333333333,
+      "retention_ratio": 0.7,
+      "statistic": 58.0
+    },
+    {
+      "adjusted_p_value": 0.0019599323442454127,
+      "comparator": "sparsification_only",
+      "dataset": "CiteSeer",
+      "median_difference": -0.028000056743621826,
+      "outcome": "-",
+      "p_value": 0.0006533107814151376,
+      "pairs": 15,
+      "proposed": "full_repaired_joint",
+      "rank_biserial": -1.0,
+      "retention_ratio": 0.7,
+      "statistic": 0.0
+    },
+    {
+      "adjusted_p_value": 0.2139892578125,
+      "comparator": "joint_without_repair",
+      "dataset": "CiteSeer",
+      "median_difference": 0.015999972820281982,
+      "outcome": "=",
+      "p_value": 0.10699462890625,
+      "pairs": 15,
+      "proposed": "full_repaired_joint",
+      "rank_biserial": 0.48333333333333334,
+      "retention_ratio": 0.7,
+      "statistic": 31.0
+    },
+    {
+      "adjusted_p_value": 0.9533306450839467,
+      "comparator": "architecture_only",
+      "dataset": "PubMed",
+      "median_difference": 0.0,
+      "outcome": "=",
+      "p_value": 0.47666532254197336,
+      "pairs": 15,
+      "proposed": "full_repaired_joint",
+      "rank_biserial": -0.25274725274725274,
+      "retention_ratio": 0.7,
+      "statistic": 46.0
+    },
+    {
+      "adjusted_p_value": 0.0036024174808788733,
+      "comparator": "sparsification_only",
+      "dataset": "PubMed",
+      "median_difference": -0.013000011444091797,
+      "outcome": "-",
+      "p_value": 0.0012008058269596244,
+      "pairs": 15,
+      "proposed": "full_repaired_joint",
+      "rank_biserial": -0.95,
+      "retention_ratio": 0.7,
+      "statistic": 3.0
+    },
+    {
+      "adjusted_p_value": 0.9533306450839467,
+      "comparator": "joint_without_repair",
+      "dataset": "PubMed",
+      "median_difference": -0.0040000081062316895,
+      "outcome": "=",
+      "p_value": 0.6091628911933872,
+      "pairs": 15,
+      "proposed": "full_repaired_joint",
+      "rank_biserial": 0.15,
+      "retention_ratio": 0.7,
+      "statistic": 51.0
+    },
+    {
+      "adjusted_p_value": 0.14373779296875,
+      "comparator": "architecture_only",
+      "dataset": "Flickr",
+      "median_difference": -0.015237748622894287,
+      "outcome": "=",
+      "p_value": 0.04791259765625,
+      "pairs": 15,
+      "proposed": "full_repaired_joint",
+      "rank_biserial": -0.5833333333333334,
+      "retention_ratio": 0.7,
+      "statistic": 25.0
+    },
+    {
+      "adjusted_p_value": 0.5047607421875,
+      "comparator": "sparsification_only",
+      "dataset": "Flickr",
+      "median_difference": -0.002644181251525879,
+      "outcome": "=",
+      "p_value": 0.25238037109375,
+      "pairs": 15,
+      "proposed": "full_repaired_joint",
+      "rank_biserial": 0.35,
+      "retention_ratio": 0.7,
+      "statistic": 39.0
+    },
+    {
+      "adjusted_p_value": 0.890380859375,
+      "comparator": "joint_without_repair",
+      "dataset": "Flickr",
+      "median_difference": 0.003047555685043335,
+      "outcome": "=",
+      "p_value": 0.890380859375,
+      "pairs": 15,
+      "proposed": "full_repaired_joint",
+      "rank_biserial": -0.05,
+      "retention_ratio": 0.7,
+      "statistic": 57.0
+    }
+  ],
+  "component_win_tie_loss": [
+    {
+      "comparator": "architecture_only",
+      "loss": 1,
+      "tie": 3,
+      "win": 0
+    },
+    {
+      "comparator": "joint_without_repair",
+      "loss": 0,
+      "tie": 4,
+      "win": 0
+    },
+    {
+      "comparator": "sparsification_only",
+      "loss": 3,
+      "tie": 1,
+      "win": 0
+    }
+  ],
+  "generated_at_utc": "2026-12-20T11:59:12.323047+00:00",
+  "paired_seeds": [
+    3101,
+    3102,
+    3103,
+    3104,
+    3105,
+    3106,
+    3107,
+    3108,
+    3109,
+    3110,
+    3111,
+    3112,
+    3113,
+    3114,
+    3115
+  ],
+  "revision_completeness": [
+    {
+      "complete": true,
+      "condition": "architecture_only",
+      "dataset": "CiteSeer",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "full_repaired_joint",
+      "dataset": "CiteSeer",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "full_repaired_joint",
+      "dataset": "CiteSeer",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.9
+    },
+    {
+      "complete": true,
+      "condition": "joint_without_repair",
+      "dataset": "CiteSeer",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "sparsification_only",
+      "dataset": "CiteSeer",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "architecture_only",
+      "dataset": "Cora",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "full_repaired_joint",
+      "dataset": "Cora",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "full_repaired_joint",
+      "dataset": "Cora",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.9
+    },
+    {
+      "complete": true,
+      "condition": "joint_without_repair",
+      "dataset": "Cora",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "sparsification_only",
+      "dataset": "Cora",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "architecture_only",
+      "dataset": "Flickr",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "full_repaired_joint",
+      "dataset": "Flickr",
+      "guidance": "aco",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.2
+    },
+    {
+      "complete": true,
+      "condition": "full_repaired_joint",
+      "dataset": "Flickr",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.2
+    },
+    {
+      "complete": true,
+      "condition": "full_repaired_joint",
+      "dataset": "Flickr",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "full_repaired_joint",
+      "dataset": "Flickr",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.9
+    },
+    {
+      "complete": true,
+      "condition": "joint_without_repair",
+      "dataset": "Flickr",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "sparsification_only",
+      "dataset": "Flickr",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "architecture_only",
+      "dataset": "PubMed",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "full_repaired_joint",
+      "dataset": "PubMed",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "full_repaired_joint",
+      "dataset": "PubMed",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.9
+    },
+    {
+      "complete": true,
+      "condition": "joint_without_repair",
+      "dataset": "PubMed",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    },
+    {
+      "complete": true,
+      "condition": "sparsification_only",
+      "dataset": "PubMed",
+      "guidance": "ga",
+      "missing_seeds": [],
+      "observed_seeds": [
+        3101,
+        3102,
+        3103,
+        3104,
+        3105,
+        3106,
+        3107,
+        3108,
+        3109,
+        3110,
+        3111,
+        3112,
+        3113,
+        3114,
+        3115
+      ],
+      "retention_ratio": 0.7
+    }
+  ],
+  "revision_root": "results/phase2_revision",
+  "revision_summaries": [
+    {
+      "condition": "architecture_only",
+      "dataset": "CiteSeer",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.054930028381447,
+        "sample_standard_deviation": 0.02127044036538953
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 2095633.0666666667,
+        "sample_standard_deviation": 423198.6517058367
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 48.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 11498782.666666666,
+        "sample_standard_deviation": 16403246.307665454
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 1.0,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.6778666615486145,
+        "sample_standard_deviation": 0.035790791740326455
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.6495093508549317,
+        "sample_standard_deviation": 0.0319665262855702
+      }
+    },
+    {
+      "condition": "full_repaired_joint",
+      "dataset": "CiteSeer",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.05821164504935344,
+        "sample_standard_deviation": 0.02999435169087233
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 1925734.4,
+        "sample_standard_deviation": 317625.0129509864
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 48.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 9621870.8,
+        "sample_standard_deviation": 11893373.58861568
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.6999121265377856,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.6787333289782206,
+        "sample_standard_deviation": 0.019266795300679915
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.6526163278413295,
+        "sample_standard_deviation": 0.016216825219796806
+      }
+    },
+    {
+      "condition": "full_repaired_joint",
+      "dataset": "CiteSeer",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.04472779265294472,
+        "sample_standard_deviation": 0.024117837866360715
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 1956829.8666666667,
+        "sample_standard_deviation": 322753.8084913875
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 48.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 12345973.466666667,
+        "sample_standard_deviation": 15302963.009323884
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.9000439367311072,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.9,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.6904000043869019,
+        "sample_standard_deviation": 0.017771561520255733
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.662461264461353,
+        "sample_standard_deviation": 0.016029430941249992
+      }
+    },
+    {
+      "condition": "joint_without_repair",
+      "dataset": "CiteSeer",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.07955287384490171,
+        "sample_standard_deviation": 0.017736242024760446
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 1925734.4,
+        "sample_standard_deviation": 317625.0129509864
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 536.2666666666667,
+        "sample_standard_deviation": 11.634104217875175
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 3368198.4,
+        "sample_standard_deviation": 8276526.858943506
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.6999121265377856,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.662333337465922,
+        "sample_standard_deviation": 0.02741393671829276
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.6341721034622334,
+        "sample_standard_deviation": 0.029507116358437578
+      }
+    },
+    {
+      "condition": "sparsification_only",
+      "dataset": "CiteSeer",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.07517112990220388,
+        "sample_standard_deviation": 0.0028018835153719177
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 27662592.0,
+        "sample_standard_deviation": 0.0
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 48.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 678930.0,
+        "sample_standard_deviation": 0.0
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.6999121265377856,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.709666661421458,
+        "sample_standard_deviation": 0.005936181622399963
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.6810729272430044,
+        "sample_standard_deviation": 0.005123657486538152
+      }
+    },
+    {
+      "condition": "architecture_only",
+      "dataset": "Cora",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.1186392180621624,
+        "sample_standard_deviation": 0.037052636826582296
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 1710931.2,
+        "sample_standard_deviation": 321996.73514298693
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 5359583.733333333,
+        "sample_standard_deviation": 7343784.4276637435
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 1.0,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.789733334382375,
+        "sample_standard_deviation": 0.024563227421545503
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.7807474280291491,
+        "sample_standard_deviation": 0.020926548845954077
+      }
+    },
+    {
+      "condition": "full_repaired_joint",
+      "dataset": "Cora",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.13833431204160054,
+        "sample_standard_deviation": 0.03158176589925864
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 1605051.7333333334,
+        "sample_standard_deviation": 264732.5496117238
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 3056868.8,
+        "sample_standard_deviation": 4776219.838208862
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.7000757862826829,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.7623333255449931,
+        "sample_standard_deviation": 0.014622227854350352
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.7502730117765422,
+        "sample_standard_deviation": 0.014919458945042962
+      }
+    },
+    {
+      "condition": "full_repaired_joint",
+      "dataset": "Cora",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.09558345675468445,
+        "sample_standard_deviation": 0.04001523443584003
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 1641062.4,
+        "sample_standard_deviation": 270672.04389835737
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 2125630.4,
+        "sample_standard_deviation": 4730024.105531761
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.8999621068586586,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.9,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.7803333361943563,
+        "sample_standard_deviation": 0.021015869736161815
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.7715626590341109,
+        "sample_standard_deviation": 0.019644855773014152
+      }
+    },
+    {
+      "condition": "joint_without_repair",
+      "dataset": "Cora",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.1272851859529813,
+        "sample_standard_deviation": 0.05172130735507823
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 1655209.6,
+        "sample_standard_deviation": 311509.946850773
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 217.13333333333333,
+        "sample_standard_deviation": 17.187481601721753
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 3753349.3333333335,
+        "sample_standard_deviation": 5086569.576197115
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.7000757862826829,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.7636666735013325,
+        "sample_standard_deviation": 0.013232358251579777
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.7516747304720753,
+        "sample_standard_deviation": 0.013614221150484569
+      }
+    },
+    {
+      "condition": "sparsification_only",
+      "dataset": "Cora",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.1268429736296336,
+        "sample_standard_deviation": 0.0028642431171578453
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 22656896.0,
+        "sample_standard_deviation": 0.0
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 716958.0,
+        "sample_standard_deviation": 0.0
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.7000757862826829,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.772266666094462,
+        "sample_standard_deviation": 0.005324693037082775
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.7581772682452814,
+        "sample_standard_deviation": 0.005640700126357201
+      }
+    },
+    {
+      "condition": "architecture_only",
+      "dataset": "Flickr",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.1076544227039752,
+        "sample_standard_deviation": 0.12098633148916224
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 72110515.2,
+        "sample_standard_deviation": 19002789.273349363
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 204998956.0,
+        "sample_standard_deviation": 219462941.15392175
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 1.0,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.4702340920766195,
+        "sample_standard_deviation": 0.026199026810798786
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.13918259005436912,
+        "sample_standard_deviation": 0.023661315648485948
+      }
+    },
+    {
+      "condition": "full_repaired_joint",
+      "dataset": "Flickr",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.06445542946457863,
+        "sample_standard_deviation": 0.039936088444639535
+      },
+      "guidance": "aco",
+      "guide_macs": {
+        "count": 15,
+        "mean": 55051929.6,
+        "sample_standard_deviation": 11117357.685896082
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 53465620.4,
+        "sample_standard_deviation": 43528459.19114942
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.2000008891299419,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.2,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.45323653022448224,
+        "sample_standard_deviation": 0.015119621438775606
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.1322347087006286,
+        "sample_standard_deviation": 0.015120564681446586
+      }
+    },
+    {
+      "condition": "full_repaired_joint",
+      "dataset": "Flickr",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.058509581411878266,
+        "sample_standard_deviation": 0.028085408958526074
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 53432755.2,
+        "sample_standard_deviation": 10056028.392079387
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 58529238.0,
+        "sample_standard_deviation": 43167114.28057758
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.2000008891299419,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.2,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.44851282238960266,
+        "sample_standard_deviation": 0.01465786446806237
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.12738543275921238,
+        "sample_standard_deviation": 0.01576789552048143
+      }
+    },
+    {
+      "condition": "full_repaired_joint",
+      "dataset": "Flickr",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.07413461156344663,
+        "sample_standard_deviation": 0.07306984469394484
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 61350608.0,
+        "sample_standard_deviation": 11546165.897867322
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 182244453.33333334,
+        "sample_standard_deviation": 155222017.3388723
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.7000008891299419,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.4524746378262838,
+        "sample_standard_deviation": 0.022447415398878068
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.12421150198948516,
+        "sample_standard_deviation": 0.024973121055872485
+      }
+    },
+    {
+      "condition": "full_repaired_joint",
+      "dataset": "Flickr",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.08264636324408153,
+        "sample_standard_deviation": 0.0993938235662937
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 66472810.666666664,
+        "sample_standard_deviation": 17408549.909220494
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 157601184.0,
+        "sample_standard_deviation": 188911129.97034228
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.8999995554350291,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.9,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.45430615544319153,
+        "sample_standard_deviation": 0.02951567031278222
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.12308291500699149,
+        "sample_standard_deviation": 0.02895892090125584
+      }
+    },
+    {
+      "condition": "joint_without_repair",
+      "dataset": "Flickr",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.08949663699507558,
+        "sample_standard_deviation": 0.09720698028973733
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 65068826.666666664,
+        "sample_standard_deviation": 17212007.884747483
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 103.8,
+        "sample_standard_deviation": 11.020759631583608
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 183683290.66666666,
+        "sample_standard_deviation": 159046694.06123146
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.7000008891299419,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.45498140056928,
+        "sample_standard_deviation": 0.028409089998187267
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.12496199748263087,
+        "sample_standard_deviation": 0.02898226396146742
+      }
+    },
+    {
+      "condition": "sparsification_only",
+      "dataset": "Flickr",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.14922046065330505,
+        "sample_standard_deviation": 0.01191069531027245
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 771445120.0,
+        "sample_standard_deviation": 0.0
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 51054680.0,
+        "sample_standard_deviation": 0.0
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.7000008891299419,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.4436098535855611,
+        "sample_standard_deviation": 0.0019135657030019976
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.11931368233763508,
+        "sample_standard_deviation": 0.0023189306479335587
+      }
+    },
+    {
+      "condition": "architecture_only",
+      "dataset": "PubMed",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.0746364371230205,
+        "sample_standard_deviation": 0.0313611039972457
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 11897254.4,
+        "sample_standard_deviation": 1486382.8437675133
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 14187864.133333333,
+        "sample_standard_deviation": 19809165.80634716
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 1.0,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.7725333372751871,
+        "sample_standard_deviation": 0.00822771150367619
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.7677861430896171,
+        "sample_standard_deviation": 0.008267434051926238
+      }
+    },
+    {
+      "condition": "full_repaired_joint",
+      "dataset": "PubMed",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.066208016872406,
+        "sample_standard_deviation": 0.01705041702699325
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 12566363.733333332,
+        "sample_standard_deviation": 2537690.5305520683
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 14167666.6,
+        "sample_standard_deviation": 15259147.758060338
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.7000045122281383,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.7672666629155477,
+        "sample_standard_deviation": 0.013029998388307448
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.763401233194105,
+        "sample_standard_deviation": 0.011770623790237314
+      }
+    },
+    {
+      "condition": "full_repaired_joint",
+      "dataset": "PubMed",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.06209197255472342,
+        "sample_standard_deviation": 0.025866047751042794
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 12887867.733333332,
+        "sample_standard_deviation": 2602616.0470855767
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 8141059.533333333,
+        "sample_standard_deviation": 13428606.60629817
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.9000090244562765,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.9,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.7744666695594787,
+        "sample_standard_deviation": 0.008305485488625353
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.7700230117329862,
+        "sample_standard_deviation": 0.008252570394142691
+      }
+    },
+    {
+      "condition": "joint_without_repair",
+      "dataset": "PubMed",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.069337876389424,
+        "sample_standard_deviation": 0.024945132299272924
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 12566363.733333332,
+        "sample_standard_deviation": 2537690.5305520683
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 3099.4,
+        "sample_standard_deviation": 35.68473062809919
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 3983456.3333333335,
+        "sample_standard_deviation": 7571583.020643113
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.7000045122281383,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.7641333301862081,
+        "sample_standard_deviation": 0.01557409859921602
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.7606146509937998,
+        "sample_standard_deviation": 0.015937206577211496
+      }
+    },
+    {
+      "condition": "sparsification_only",
+      "dataset": "PubMed",
+      "dirichlet_energy": {
+        "count": 15,
+        "mean": 0.10978524883588155,
+        "sample_standard_deviation": 0.006453297941176918
+      },
+      "guidance": "ga",
+      "guide_macs": {
+        "count": 15,
+        "mean": 165493120.0,
+        "sample_standard_deviation": 0.0
+      },
+      "isolated_nodes": {
+        "count": 15,
+        "mean": 0.0,
+        "sample_standard_deviation": 0.0
+      },
+      "message_passing_macs": {
+        "count": 15,
+        "mean": 5478657.0,
+        "sample_standard_deviation": 0.0
+      },
+      "retained_edge_ratio": {
+        "count": 15,
+        "mean": 0.7000045122281383,
+        "sample_standard_deviation": 0.0
+      },
+      "retention_ratio": 0.7,
+      "test_accuracy": {
+        "count": 15,
+        "mean": 0.7816000024477641,
+        "sample_standard_deviation": 0.004896071871440276
+      },
+      "test_macro_f1": {
+        "count": 15,
+        "mean": 0.77710982676739,
+        "sample_standard_deviation": 0.004985926864355524
+      }
+    }
+  ],
+  "skipped_directories": [
+    "results/evaluation_baselines/cora_dropedge_r0.7_smoke_20261209T142523Z",
+    "results/evaluation_baselines/cora_full_gcn_full_smoke_20261209T142510Z",
+    "results/evaluation_baselines/cora_random_pruning_r0.7_smoke_20261209T142523Z",
+    "results/evaluation_baselines/cora_ugs_r0.7_smoke_20261209T142614Z",
+    "results/evaluation_baselines/flickr_full_gcn_full_smoke_20261209T144437Z",
+    "results/evaluation_baselines/flickr_ugs_r0.7_smoke_20261209T145159Z",
+    "results/phase2_revision/cora_architecture_only_ga_r0.7_smoke_20261218T063243Z",
+    "results/phase2_revision/cora_full_repaired_joint_ga_r0.7_smoke_20261218T062749Z",
+    "results/phase2_revision/cora_joint_without_repair_ga_r0.7_smoke_20261218T063250Z",
+    "results/phase2_revision/cora_sparsification_only_ga_r0.7_smoke_20261218T063247Z",
+    "results/phase2_revision/flickr_full_repaired_joint_aco_r0.2_smoke_20261218T062801Z",
+    "results/phase2_revision/flickr_full_repaired_joint_ga_r0.2_smoke_20261218T063714Z"
+  ]
+}

@@ -8,13 +8,29 @@ htmlcov/
 build/
 dist/
 
-# Downloaded datasets and generated experiment artifacts
+# Downloaded datasets and generated experiment artifacts. The narrow exceptions
+# below are the compact, frozen evidence published with the final paper.
 /data/
-/results/
+/results/*
+!/results/phase2_revision_analysis/
+/results/phase2_revision_analysis/*
+!/results/phase2_revision_analysis/20261220T115912Z/
+/results/phase2_revision_analysis/20261220T115912Z/*
+!/results/phase2_revision_analysis/20261220T115912Z/analysis.json
+!/results/phase2_revision_analysis/20261220T115912Z/tables.md
+!/results/frozen_submission_20261220/
+!/results/frozen_submission_20261220/**
 /artifacts/
 
-# Local upload bundles duplicate the tracked paper sources and renderings
+# Local upload bundles and reproducible preview renderings
 /paper/*.zip
+!/paper/GROUP16_SUPPORTING_RESULTS_2026-12-20.zip
+/paper/FINAL_MANUSCRIPT.docx
+/paper/REVIEW_COPY.html
+/paper/REVIEW_COPY.pdf
+/paper/GROUP16_FULL_PAPER.docx
+/paper/GROUP16_FULL_PAPER.html
+/paper/GROUP16_FULL_PAPER.pdf
 
 # Editor and operating-system files
 .idea/

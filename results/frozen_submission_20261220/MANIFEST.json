@@ -1,0 +1,28 @@
+{
+  "analysis_status": "complete",
+  "experiment_commit": "b1e39023b192d020d40f10d10d69f8f1afc10e4a",
+  "experiment_tag": "experiment-b1e3902",
+  "per_seed_outcomes_sha256": "120c419e21b6ee185880db9cc78fbfe84276df6d3af2cda8d652f2322cfcff13",
+  "proposed_method_outcomes": 330,
+  "schema": "group16-paper-supporting-results-v1",
+  "seeds": [
+    3101,
+    3102,
+    3103,
+    3104,
+    3105,
+    3106,
+    3107,
+    3108,
+    3109,
+    3110,
+    3111,
+    3112,
+    3113,
+    3114,
+    3115
+  ],
+  "strong_baseline_outcomes": 540,
+  "submission_tag": "v1.0-submission",
+  "total_outcomes": 870
+}
