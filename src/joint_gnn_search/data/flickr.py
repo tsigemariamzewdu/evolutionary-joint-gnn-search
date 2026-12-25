@@ -8,11 +8,20 @@ from typing import Any
 
 from torch_geometric.data import Data
 from torch_geometric.datasets import Flickr
-from torch_geometric.transforms import NormalizeFeatures
 
 from joint_gnn_search.config import DatasetConfig
 from joint_gnn_search.data.cora import edge_statistics, validate_split_masks
 
+
+# The published Flickr features are used unchanged. Row normalization suits the
+# sparse bag-of-words Planetoid features, but it shrinks these dense features to
+# a standard deviation of about 0.004 and leaves models badly under-trained.
+FLICKR_DATASET_CONFIG = DatasetConfig(
+    name="Flickr",
+    root="data/Flickr",
+    split="official",
+    normalize_features=False,
+)
 
 EXPECTED_FLICKR_STATISTICS: dict[str, Any] = {
     "num_nodes": 89250,
@@ -64,10 +73,9 @@ def load_flickr(config: DatasetConfig) -> tuple[Data, dict[str, Any]]:
 
     if config.name != "Flickr" or config.split != "official":
         raise ValueError("The Flickr loader requires name=Flickr and split=official.")
-    dataset = Flickr(
-        root=config.root,
-        transform=NormalizeFeatures() if config.normalize_features else None,
-    )
+    if config.normalize_features:
+        raise ValueError("Flickr requires raw features: set normalize_features=False.")
+    dataset = Flickr(root=config.root)
     data = dataset[0]
     validate_split_masks(data)
     graph_stats = edge_statistics(data.edge_index, data.num_nodes)

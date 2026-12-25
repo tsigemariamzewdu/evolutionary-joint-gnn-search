@@ -22,7 +22,7 @@ from joint_gnn_search.config import (
 )
 from joint_gnn_search.data.citeseer import load_citeseer
 from joint_gnn_search.data.cora import load_cora
-from joint_gnn_search.data.flickr import load_flickr
+from joint_gnn_search.data.flickr import FLICKR_DATASET_CONFIG, load_flickr
 from joint_gnn_search.data.pubmed import load_pubmed
 from joint_gnn_search.experiments.reporting import (
     collect_environment,
@@ -86,7 +86,7 @@ def _dataset(name: str) -> tuple[DatasetConfig, DatasetLoader]:
         "CiteSeer": (DatasetConfig(name="CiteSeer"), load_citeseer),
         "PubMed": (DatasetConfig(name="PubMed"), load_pubmed),
         "Flickr": (
-            DatasetConfig(name="Flickr", root="data/Flickr", split="official"),
+            FLICKR_DATASET_CONFIG,
             load_flickr,
         ),
     }
