@@ -83,6 +83,10 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=2377, help="official Cora seed")
     parser.add_argument("--rounds", type=int, default=20, help="official value: 20")
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument(
+        "--weight-percent", type=float, default=0.2,
+        help="weights pruned per round; official value 0.2, use 0 for edges only",
+    )
     options = parser.parse_args()
     output = options.output.resolve()
     if output.exists():
@@ -111,7 +115,8 @@ def main() -> None:
     official.f1_score = scorer
     # README command: main_pruning_imp.py --dataset cora ...
     args = {
-        "dataset": options.dataset, **SETTINGS[options.dataset], "pruning_percent_wei": 0.2,
+        "dataset": options.dataset, **SETTINGS[options.dataset],
+        "pruning_percent_wei": options.weight_percent,
         "pruning_percent_adj": 0.05, "total_epoch": 200, "s1": 1e-2, "s2": 1e-2,
         "init_soft_mask_type": "all_one", "weight_dir": "", "rewind_soft_mask": False,
     }
