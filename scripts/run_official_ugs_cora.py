@@ -1,0 +1,153 @@
+"""Run the official UGS Cora code on CPU with a modern Python stack.
+
+COMPATIBILITY PORT. The official files are imported unmodified. This wrapper
+only supplies what the old CUDA/Python 3.6 stack provided:
+
+1. ``.cuda()`` becomes a no-op, so everything runs on CPU.
+2. ``scipy.sparse.linalg.eigen.arpack`` is aliased to its current location.
+3. Test labels are overwritten and the test index is emptied. The official code
+   scores the test set every epoch; here those scores are always NaN.
+
+The round loop below is the official ``__main__`` loop with a configurable
+number of rounds, seed, and JSON output.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import platform
+import subprocess
+import sys
+import time
+import types
+from pathlib import Path
+
+import numpy as np
+import scipy
+import scipy.sparse.linalg as sparse_linalg
+import sklearn
+import torch
+from sklearn.metrics import f1_score
+
+
+def install_compatibility() -> None:
+    torch.Tensor.cuda = lambda self, *args, **kwargs: self
+    torch.nn.Module.cuda = lambda self, *args, **kwargs: self
+    eigen = types.ModuleType("scipy.sparse.linalg.eigen")
+    arpack = types.ModuleType("scipy.sparse.linalg.eigen.arpack")
+    arpack.eigsh = sparse_linalg.eigsh
+    eigen.arpack = arpack
+    sys.modules["scipy.sparse.linalg.eigen"] = eigen
+    sys.modules["scipy.sparse.linalg.eigen.arpack"] = arpack
+
+
+class ValidationScorer:
+    """Replacement for f1_score that also records prediction histograms."""
+
+    def __init__(self) -> None:
+        self.records: list[dict] = []
+
+    def __call__(self, actual, predicted, average):
+        if len(actual) == 0:
+            return float("nan")
+        accuracy = f1_score(actual, predicted, average=average)
+        self.records.append(
+            {
+                "accuracy": float(accuracy),
+                "macro_f1": float(f1_score(actual, predicted, average="macro")),
+                "histogram": np.bincount(predicted, minlength=7).tolist(),
+            }
+        )
+        return accuracy
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--official-root", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--seed", type=int, default=2377, help="official Cora seed")
+    parser.add_argument("--rounds", type=int, default=20, help="official value: 20")
+    parser.add_argument("--threads", type=int, default=4)
+    options = parser.parse_args()
+    output = options.output.resolve()
+    if output.exists():
+        raise FileExistsError(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    torch.set_num_threads(options.threads)
+    install_compatibility()
+    source = options.official_root.resolve() / "NodeClassification"
+    sys.path.insert(0, str(source))
+    os.chdir(source)
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    import main_pruning_imp as official
+
+    original_load = official.load_data
+
+    def load_without_test(name):
+        adj, features, labels, train, validation, test = original_load(name)
+        labels = labels.clone()
+        labels[test] = -1
+        return adj, features, labels, train, validation, []
+
+    scorer = ValidationScorer()
+    official.load_data = load_without_test
+    official.f1_score = scorer
+    # README command: main_pruning_imp.py --dataset cora ...
+    args = {
+        "dataset": "cora", "embedding_dim": [1433, 512, 7], "lr": 0.008,
+        "weight_decay": 8e-5, "pruning_percent_wei": 0.2,
+        "pruning_percent_adj": 0.05, "total_epoch": 200, "s1": 1e-2, "s2": 1e-2,
+        "init_soft_mask_type": "all_one", "weight_dir": "", "rewind_soft_mask": False,
+    }
+    commit = subprocess.run(
+        ["git", "-C", str(source), "rev-parse", "HEAD"],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    modified = subprocess.run(
+        ["git", "-C", str(source), "status", "--short", "--untracked-files=no"],
+        capture_output=True, text=True, check=True,
+    ).stdout.splitlines()
+    rounds = []
+    rewind = None
+    for index in range(options.rounds):
+        started = time.time()
+        masks, rewind = official.run_get_mask(args, options.seed, index, rewind)
+        rewind["adj_mask1_train"] = masks["adj_mask"]
+        rewind["adj_mask2_fixed"] = masks["adj_mask"]
+        for layer, key in ((0, "weight1_mask"), (1, "weight2_mask")):
+            rewind[f"net_layer.{layer}.weight_mask_train"] = masks[key]
+            rewind[f"net_layer.{layer}.weight_mask_fixed"] = masks[key]
+        scorer.records.clear()
+        accuracy, _, epoch, edges, weights = official.run_fix_mask(
+            args, options.seed, rewind
+        )
+        chosen = scorer.records[epoch]
+        assert chosen["accuracy"] == accuracy
+        rounds.append(
+            {
+                "round": index + 1, "adjacency_kept_percent": edges,
+                "weights_kept_percent": weights, "best_validation_epoch": epoch,
+                "validation": chosen, "seconds": time.time() - started,
+            }
+        )
+        output.write_text(json.dumps(
+            {
+                "implementation": "official UGS, CPU compatibility port",
+                "official_commit": commit, "official_files_modified": modified,
+                "test_metric_evaluations": 0, "seed": options.seed,
+                "arguments": args, "planned_rounds": options.rounds,
+                "environment": {
+                    "python": sys.version, "platform": platform.platform(),
+                    "torch": torch.__version__, "numpy": np.__version__,
+                    "scipy": scipy.__version__, "scikit_learn": sklearn.__version__,
+                    "threads": options.threads,
+                },
+                "rounds": rounds,
+            }, indent=2) + "\n")
+        print("ROUND", json.dumps(rounds[-1]), flush=True)
+
+
+if __name__ == "__main__":
+    main()
