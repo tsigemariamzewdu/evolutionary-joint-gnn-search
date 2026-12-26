@@ -17,6 +17,8 @@ number of rounds, seed, and JSON output.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import json
 import os
 import platform
@@ -80,6 +82,10 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--dataset", choices=["cora", "citeseer"], default="cora")
     parser.add_argument("--holdout", action="store_true")
+    parser.add_argument(
+        "--final-test", action="store_true",
+        help="fill the test slot in the last round only; docs/REVISION_STUDY_PROTOCOL.md",
+    )
     parser.add_argument("--seed", type=int, default=2377, help="official Cora seed")
     parser.add_argument("--rounds", type=int, default=20, help="official value: 20")
     parser.add_argument("--threads", type=int, default=4)
@@ -88,6 +94,8 @@ def main() -> None:
         help="weights pruned per round; official value 0.2, use 0 for edges only",
     )
     options = parser.parse_args()
+    if options.final_test and options.holdout:
+        parser.error("--final-test and --holdout are exclusive")
     output = options.output.resolve()
     if output.exists():
         raise FileExistsError(output)
@@ -101,9 +109,12 @@ def main() -> None:
     import main_pruning_imp as official
 
     original_load = official.load_data
+    reading_test = False
 
     def load_without_test(name):
         adj, features, labels, train, validation, test = original_load(name)
+        if reading_test:
+            return adj, features, labels, train, validation, test
         labels = labels.clone()
         labels[test] = -1
         used = set(train) | set(validation) | set(test)
@@ -139,9 +150,12 @@ def main() -> None:
             rewind[f"net_layer.{layer}.weight_mask_train"] = masks[key]
             rewind[f"net_layer.{layer}.weight_mask_fixed"] = masks[key]
         scorer.records.clear()
-        accuracy, holdout, epoch, edges, weights = official.run_fix_mask(
-            args, options.seed, rewind
-        )
+        reading_test = options.final_test and index == options.rounds - 1
+        # the official loop prints its test slot every epoch; keep that out of the log
+        with contextlib.redirect_stdout(io.StringIO()) if reading_test else contextlib.nullcontext():
+            accuracy, holdout, epoch, edges, weights = official.run_fix_mask(
+                args, options.seed, rewind
+            )
         chosen = scorer.records[epoch]
         assert chosen["accuracy"] == accuracy
         rounds.append(
@@ -150,6 +164,7 @@ def main() -> None:
                 "weights_kept_percent": weights, "best_validation_epoch": epoch,
                 "validation": chosen,
                 "holdout_accuracy": float(holdout) if options.holdout else None,
+                "test_accuracy": float(holdout) if reading_test else None,
                 "seconds": time.time() - started,
             }
         )
@@ -157,7 +172,7 @@ def main() -> None:
             {
                 "implementation": "official UGS, CPU compatibility port",
                 "official_commit": commit, "official_files_modified": modified,
-                "test_metric_evaluations": 0, "seed": options.seed,
+                "test_metric_evaluations": int(reading_test), "seed": options.seed,
                 "arguments": args, "planned_rounds": options.rounds,
                 "environment": {
                     "python": sys.version, "platform": platform.platform(),
@@ -167,7 +182,7 @@ def main() -> None:
                 },
                 "rounds": rounds,
             }, indent=2) + "\n")
-        print("ROUND", json.dumps(rounds[-1]), flush=True)
+        print("ROUND", index + 1, "done", flush=True)
 
 
 if __name__ == "__main__":
