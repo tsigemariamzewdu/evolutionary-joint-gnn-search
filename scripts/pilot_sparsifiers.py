@@ -90,7 +90,7 @@ class GCN(torch.nn.Module):
         return x
 
 
-def fit(name, edges, config, seed, train_edges=None):
+def fit(name, edges, config, seed, train_edges=None, keep_prediction=False):
     """Train once; keep the epoch with the best validation accuracy, then loss."""
     x, _, y, train, validation, holdout, classes = load(name)
     torch.manual_seed(seed)
@@ -118,6 +118,8 @@ def fit(name, edges, config, seed, train_edges=None):
                 "validation": 100 * accuracy, "epoch": epoch,
                 "holdout": 100 * float((out[holdout].argmax(1) == y[holdout]).float().mean()),
             }
+            if keep_prediction:
+                result["prediction"] = out.argmax(1)
         else:
             waited += 1
             if waited >= config.get("patience", 100):

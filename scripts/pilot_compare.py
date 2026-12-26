@@ -71,10 +71,8 @@ def teacher_probabilities(name, config, seed):
     return kept
 
 
-def job(task):
-    name, config, rule, retention, seed = task
-    torch.set_num_threads(2)
-    started = time.time()
+def select_edges(name, config, rule, retention, seed):
+    """Kept edges, optional per-epoch training sampler, and extra components."""
     x, edge_tensor, *_ = pilot.load(name)
     edges = edge_tensor.numpy()
     n, m = len(x), len(edges)
@@ -117,10 +115,18 @@ def job(task):
         chosen = np.argsort(-fill_score, kind="stable")[:keep]
     else:
         chosen = np.argsort(-scores[rule], kind="stable")[:keep]
-    result = pilot.fit(name, edge_tensor[torch.from_numpy(np.sort(chosen))], config, seed, sampler)
+    kept = edge_tensor[torch.from_numpy(np.sort(chosen))]
+    return kept, sampler, int(components(edges[chosen], n) - components(edges, n))
+
+
+def job(task):
+    name, config, rule, retention, seed = task
+    torch.set_num_threads(2)
+    started = time.time()
+    kept, sampler, extra = select_edges(name, config, rule, retention, seed)
+    result = pilot.fit(name, kept, config, seed, sampler)
     return {"dataset": name, "rule": rule, "retention": retention, "seed": seed, **result,
-            "edges": len(chosen), "extra_components": components(edges[chosen], n) - components(edges, n),
-            "seconds": time.time() - started}
+            "edges": len(kept), "extra_components": extra, "seconds": time.time() - started}
 
 
 def main():
