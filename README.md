@@ -16,6 +16,21 @@ and GNN architecture. The project is phase-gated; see
 [`docs/RESEARCH_CONTEXT.md`](docs/RESEARCH_CONTEXT.md), and the frozen
 [`comparative evaluation protocol`](docs/COMPARATIVE_EVALUATION_PROTOCOL.md).
 
+## Correction, 26 December 2026: Flickr results superseded
+
+All original Flickr runs used row-normalized features, which shrank the inputs so
+much that the models barely trained. UGS then predicted one class for every node,
+so the reported Flickr win over UGS was not valid and is withdrawn. All 240 Flickr
+runs were repeated with raw features and otherwise unchanged settings (commit
+`e691b9bb6894860cc2aac640b953d003ec2c99cb`, whose files are identical to
+the local commit `0f25c0f` named in the run manifests).
+
+With the corrected Flickr runs, the 48 Holm-corrected comparisons give 1 win, 14
+ties, and 33 losses. The single win is over our own UGS implementation on CiteSeer
+at 70% retention. The original numbers below, and the Flickr superiority statements
+in `docs/COMPARATIVE_EVALUATION_RESULTS.md` and `docs/PHASE_2_REVISION_RESULTS.md`,
+are kept only as a record of the frozen submission.
+
 ## Current status: four-dataset study and full paper complete
 
 The cosine-backbone Pareto study is complete on Cora, CiteSeer, PubMed, and
