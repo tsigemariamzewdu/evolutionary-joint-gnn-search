@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import multiprocessing
+import os
 import subprocess
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -151,8 +152,11 @@ def main():
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--output", type=Path, help="rehearsal output only")
     args = parser.parse_args()
+    if args.output is not None:
+        args.output = args.output.resolve()
+    os.chdir(ROOT)  # dataset paths are relative; elsewhere PyG would download new copies
     if args.rehearse:
-        if args.output is None or args.output.resolve() == OUTPUT:
+        if args.output is None or args.output == OUTPUT:
             parser.error("--rehearse needs its own --output")
         execute(tasks(REHEARSAL_SEEDS, False), args.workers, args.output)
         return
