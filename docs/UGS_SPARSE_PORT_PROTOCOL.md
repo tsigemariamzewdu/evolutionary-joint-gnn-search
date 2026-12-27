@@ -22,3 +22,8 @@ This is one added comparison. It is reported with its own p value and also with 
 the corrected value decides the outcome. No score is shown until all 15 runs exist.
 
 **Flickr.** There is no official Flickr command. If time allows, a few runs with the PubMed settings are reported descriptively, without a test.
+
+**Flickr, added before the first Flickr run.** One run takes about four hours on the CPU, so Flickr uses the Apple GPU (`scripts/run_ugs_sparse_port_gpu.py`).
+With dropout off, the GPU and CPU versions agree on Flickr to single precision. With dropout on, the GPU draws other random numbers.
+Raw Flickr features, PubMed settings, seven rounds, seeds 5101, 5102, ... in this order. Every run finished by 20:30 on 27 December is reported.
+Reported without a test: test accuracy, and the share of the most frequent predicted class on validation nodes (a collapsed model has 100%).
