@@ -10,6 +10,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import arxiv_study as study
 
 
+@pytest.fixture(autouse=True)
+def allow_nondeterministic_ops():
+    """Other tests switch strict determinism on; the MPS backend cannot run this gradient with it."""
+    before = torch.are_deterministic_algorithms_enabled()
+    torch.use_deterministic_algorithms(False)
+    yield
+    torch.use_deterministic_algorithms(before)
+
+
 def test_matrix_matches_gcn_normalization():
     edges = np.array([[0, 1], [1, 2], [1, 3]])
     dense = study.matrix(edges, 5).to_dense()
