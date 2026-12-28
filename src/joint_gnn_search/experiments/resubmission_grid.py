@@ -23,6 +23,8 @@ from joint_gnn_search.experiments.analyze_resubmission import (
 )
 
 
+SEEDS = tuple(range(3101, 3131))  # thirty-run replication; see docs/THIRTY_RUN_REPLICATION_PROTOCOL.md
+
 @dataclass(frozen=True)
 class GridTask:
     kind: str

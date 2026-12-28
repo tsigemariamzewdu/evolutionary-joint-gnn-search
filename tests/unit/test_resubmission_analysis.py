@@ -139,7 +139,7 @@ def test_restartable_grid_has_every_frozen_cell_and_seed_once() -> None:
     ablation_tasks = grid_tasks("Cora", "ablation")
     all_tasks = grid_tasks("Cora", "all")
 
-    assert len(baseline_tasks) == 9 * 15
-    assert len(ablation_tasks) == 5 * 15
-    assert len(all_tasks) == 14 * 15
+    assert len(baseline_tasks) == 9 * 30
+    assert len(ablation_tasks) == 5 * 30
+    assert len(all_tasks) == 14 * 30
     assert len(set(all_tasks)) == len(all_tasks)

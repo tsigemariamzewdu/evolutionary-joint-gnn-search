@@ -20,7 +20,7 @@ final_training:
 protocol:
   datasets: [Cora, CiteSeer, PubMed, Flickr]
   conditions: [architecture_only, sparsification_only, joint_without_repair, full_repaired_joint]
-  search_seeds: [3101, 3102, 3103, 3104, 3105, 3106, 3107, 3108, 3109, 3110, 3111, 3112, 3113, 3114, 3115]
+  search_seeds: [3101, 3102, 3103, 3104, 3105, 3106, 3107, 3108, 3109, 3110, 3111, 3112, 3113, 3114, 3115, 3116, 3117, 3118, 3119, 3120, 3121, 3122, 3123, 3124, 3125, 3126, 3127, 3128, 3129, 3130]
   retention_ratios: [0.2, 0.7, 0.9]
   ablation_retention_ratio: 0.7
   secondary_retention_ratio: 0.9

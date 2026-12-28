@@ -156,7 +156,7 @@ def test_phase2_revision_config_is_frozen() -> None:
     config = load_revision_guide_config("configs/evaluation/phase2_revision.yaml")
 
     assert config.protocol.retention_ratios == [0.2, 0.7, 0.9]
-    assert config.protocol.search_seeds == list(range(3101, 3116))
+    assert config.protocol.search_seeds == list(range(3101, 3131))
     assert config.protocol.hybrid_dataset == "Flickr"
     assert config.protocol.aco_beta == 2.0
     assert config.protocol.candidate_budget == 40

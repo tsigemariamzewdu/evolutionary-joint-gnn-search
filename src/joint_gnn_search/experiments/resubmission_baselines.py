@@ -150,7 +150,7 @@ def _validate_cell(
     if method not in config.protocol.methods:
         raise ValueError(f"Method is outside D-020: {method}")
     if any(seed not in config.training.seeds for seed in seeds):
-        raise ValueError("Every seed must belong to the frozen 3101--3115 set.")
+        raise ValueError("Every seed must belong to the frozen 3101--3130 set.")
     if method in FULL_METHODS and retention_ratio is not None:
         raise ValueError("Full-graph methods do not accept a retention ratio.")
     if method in SPARSE_METHODS and retention_ratio not in config.protocol.retention_ratios:

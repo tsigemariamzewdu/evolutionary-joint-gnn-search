@@ -201,7 +201,7 @@ def run_cell(
     _validate_cell(config, dataset_name, condition, guidance, retention_ratio)
     selected_seeds = list(config.protocol.search_seeds if seeds is None else seeds)
     if any(seed not in config.protocol.search_seeds for seed in selected_seeds):
-        raise ValueError("Search seed is outside the frozen 3101--3115 set.")
+        raise ValueError("Search seed is outside the frozen 3101--3130 set.")
     candidate_training = config.candidate_training
     final_training = config.final_training
     evaluation = config.evaluation

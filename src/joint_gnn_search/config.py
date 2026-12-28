@@ -340,7 +340,7 @@ class ResubmissionBaselineConfig:
     num_threads: int = 4
     training: TrainingConfig = field(
         default_factory=lambda: TrainingConfig(
-            seeds=list(range(3101, 3116)),
+            seeds=list(range(3101, 3131)),
         )
     )
     protocol: ResubmissionBaselineProtocolConfig = field(
@@ -420,7 +420,7 @@ class RevisionGuideProtocolConfig:
             "full_repaired_joint",
         ]
     )
-    search_seeds: list[int] = field(default_factory=lambda: list(range(3101, 3116)))
+    search_seeds: list[int] = field(default_factory=lambda: list(range(3101, 3131)))
     retention_ratios: list[float] = field(default_factory=lambda: [0.2, 0.7, 0.9])
     ablation_retention_ratio: float = 0.7
     secondary_retention_ratio: float = 0.9

@@ -114,7 +114,7 @@ def run_grid(
     config = load_revision_guide_config(config_path)
     seeds = list(config.protocol.search_seeds if selected_seeds is None else selected_seeds)
     if not seeds or any(seed not in config.protocol.search_seeds for seed in seeds):
-        raise ValueError("Grid seeds must be a non-empty subset of 3101--3115.")
+        raise ValueError("Grid seeds must be a non-empty subset of 3101--3130.")
     all_tasks = revision_tasks(dataset, part, seeds)
     completed = _completed_seeds(Path(config.output.root))
     pending = [
