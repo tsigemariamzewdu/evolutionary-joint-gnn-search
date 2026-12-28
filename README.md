@@ -1,4 +1,4 @@
-# Evolutionary Joint Search of Sparse Graphs and GNN Architectures
+# Connectivity-Preserving Evolutionary Co-Search of Sparse Graphs and GNN Architectures
 
 ## Group 16 roster and contribution matrix
 
@@ -16,44 +16,45 @@ and GNN architecture. The project is phase-gated; see
 [`docs/RESEARCH_CONTEXT.md`](docs/RESEARCH_CONTEXT.md), and the frozen
 [`comparative evaluation protocol`](docs/COMPARATIVE_EVALUATION_PROTOCOL.md).
 
-## Correction, 26 December 2026: Flickr results superseded
+## Results
 
-All original Flickr runs used row-normalized features, which shrank the inputs so
-much that the models barely trained. UGS then predicted one class for every node,
-so the reported Flickr win over UGS was not valid and is withdrawn. All 240 Flickr
-runs were repeated with raw features and otherwise unchanged settings (commit
-`e691b9bb6894860cc2aac640b953d003ec2c99cb`, whose files are identical to
-the local commit `0f25c0f` named in the run manifests).
+Every sparse graph keeps a protected spanning forest, so pruning never splits a
+connected component. The study uses this guarantee in two ways.
 
-With the corrected Flickr runs, the 48 Holm-corrected comparisons give 1 win, 14
-ties, and 33 losses. The single win is over our own UGS implementation on CiteSeer
-at 70% retention. The original numbers below, and the Flickr superiority statements
-in `docs/COMPARATIVE_EVALUATION_RESULTS.md` and `docs/PHASE_2_REVISION_RESULTS.md`,
-are kept only as a record of the frozen submission.
+**Trained forest.** A trained GCN scores the edges and chooses the protected
+forest. Against simpler edge-removal rules, including DSpar, it had 43 wins, 21
+ties, and no losses in accuracy. On ogbn-arxiv with 20% of the edges:
 
-## Current status: four-dataset study and full paper complete
+| Method | Test accuracy |
+|---|---:|
+| Trained forest | 70.1% |
+| DSpar | 63.1% |
+| Random removal | 62.9% |
+| Full graph | 71.6% |
 
-The cosine-backbone Pareto study is complete on Cora, CiteSeer, PubMed, and
-Flickr. Its 22 search cells contain 330 locked outcomes using 15 paired seeds.
-The strict analysis combines them with 36 frozen strong-baseline cells (540
-outcomes), for 870 locked outcomes in total. The proposed method uses a
-cosine-only maximum spanning forest, NSGA-II over validation error and the exact
-analytical MAC equation, and an optional ACO edge-guidance ablation.
+**Evolutionary joint search.** NSGA-II searches the sparse graph and the GNN
+architecture together, with 30 paired seeds on Cora, CiteSeer, and PubMed and 15
+on Flickr. At 70% edge retention:
 
-Across 48 Holm-corrected comparisons, the result is 2 wins, 19 ties, and 27
-losses. The two significant wins are over UGS at 70% retention on CiteSeer and
-Flickr. There is no significant win over full GCN, GAT, GraphSAGE, random
-pruning, or DropEdge. Repair prevents every additional isolated node, but does
-not significantly improve accuracy over unrepaired joint search. At Flickr's
-feasible 80% sparsity boundary, GA+ACO is numerically higher than GA but the
-paired result is nonsignificant (`p=0.276855`). The repository therefore makes
-no universal SOTA or significant ACO-advantage claim.
+- it created no new components, while the same search without protection isolated
+  100 to 3,096 additional nodes on average;
+- its models needed 65% to 69% fewer MACs and 75% to 77% less peak inference
+  memory than a full-graph GCN of width 64;
+- they were less accurate than that GCN: 75.5% against 81.3% on Cora and 48.2%
+  against 50.8% on Flickr.
 
-The frozen protocol is in
-[`docs/PHASE_2_REVISION_PROTOCOL.md`](docs/PHASE_2_REVISION_PROTOCOL.md), final
-evidence is summarized in
-[`docs/PHASE_2_REVISION_RESULTS.md`](docs/PHASE_2_REVISION_RESULTS.md), and the
-submission paper package is documented in [`paper/README.md`](paper/README.md).
+Across 48 Holm-corrected comparisons with six baselines, the joint search has 2
+wins, 13 ties, and 33 losses. The repository makes no state-of-the-art claim.
+
+Flickr uses its original features. The documents
+`docs/COMPARATIVE_EVALUATION_RESULTS.md` and `docs/PHASE_2_REVISION_RESULTS.md`
+record an interim 15-seed analysis with row-normalized Flickr features; the
+numbers above replace it, including its Flickr win over UGS. The final Flickr runs
+use commit `e691b9bb6894860cc2aac640b953d003ec2c99cb`.
+
+The main protocol is in
+[`docs/PHASE_2_REVISION_PROTOCOL.md`](docs/PHASE_2_REVISION_PROTOCOL.md), and each
+extended experiment has its own protocol in [`docs/`](docs/).
 
 ## From-scratch optimization implementation
 
