@@ -1,0 +1,23 @@
+version: extension_v1
+population_size: 5
+tournament_size: 3
+crossover_probability: 0.8
+architecture_mutation: 0.2
+edge_mutation: 0.01
+tolerance: 0.005
+ceiling_scale: 1.0
+tuning_seed: 9100
+tuning_selection: max_accuracy
+threads: 1
+training:
+  candidate: {epochs: 60, patience: 15, learning_rate: 0.01, weight_decay: 0.0005}
+  final: {epochs: 100, patience: 15, learning_rate: 0.01, weight_decay: 0.0005}
+  teacher: {epochs: 100, patience: 15, learning_rate: 0.01, weight_decay: 0.0005}
+tiers:
+  3:
+    stage: locked
+    datasets: [Cora, CiteSeer, PubMed]
+    methods: [learned_fixed_graph_architecture, learned_forest_joint_nsga2, tuned_gcn, tuned_gat, tuned_sage, random_pruning, dropedge, ugs_local_nonnegative_v1, dspar_exact_budget_local, cosine_ranked_forest, learned_ranked_forest, cosine_joint_operator, learned_joint_random, graph_only, architecture_only, joint_without_repair]
+    retentions: [0.7]
+    seeds: [10101, 10102, 10103, 10104, 10105, 10106, 10107, 10108, 10109, 10110, 10111, 10112, 10113, 10114, 10115, 10116, 10117, 10118, 10119, 10120, 10121, 10122, 10123, 10124, 10125, 10126, 10127, 10128, 10129, 10130]
+    budget: 20
