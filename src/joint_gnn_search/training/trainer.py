@@ -69,6 +69,8 @@ def fit_with_validation(
     num_classes: int,
     config: TrainingConfig,
     training_edge_sampler: Callable[[int], Tensor] | None = None,
+    *,
+    training_objective: Callable[[Tensor, Tensor], Tensor] | None = None,
 ) -> FitResult:
     """Train with train labels and select a checkpoint with validation labels.
 
@@ -88,6 +90,7 @@ def fit_with_validation(
     history: list[dict[str, float | int]] = []
     started = time.perf_counter()
 
+    loss_function = training_objective or nn.functional.cross_entropy
     for epoch in range(1, config.max_epochs + 1):
         model.train()
         optimizer.zero_grad(set_to_none=True)
@@ -97,7 +100,7 @@ def fit_with_validation(
             else edge_index
         )
         logits = model(x, training_edge_index)
-        training_loss = nn.functional.cross_entropy(logits[train_indices], train_targets)
+        training_loss = loss_function(logits[train_indices], train_targets)
         training_loss.backward()
         optimizer.step()
 

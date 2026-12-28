@@ -518,6 +518,37 @@ Before graph/search phases:
   isolated EGNAS environment and a predeclared, leakage-safe matching protocol.
 - Supersedes / superseded by: supersedes D-106 for the current deadline only.
 
+### D-209 — Journal extension evidence boundary
+
+- Status: Approved for implementation
+- Date: 2026-12-28 Africa/Nairobi
+- Owner/approver: Group 16 extension request
+- Phase/RQ affected: Journal extension, baseline validity and learning/evolution ablations
+- Decision: Use a distinct `extension_v1` identity, deterministic canonical learned scores without jitter, matched validation search, the original and operator cost definitions, and a locked final split. Keep upstream UGS, the historical local UGS and the nonnegative local variant separately identified. Require complete paired families and withhold a UGS significance claim for a single-class comparator group.
+- Evidence or rationale: Frozen Flickr UGS was constant at 42.343% over 15 runs at 70% retention. Raw-feature validation improved class coverage in the historical audit while exposing separate numerical stops. The new estimator and same-score random-search control separate feature preparation, computational definition, and search efficacy.
+- Consequences and follow-up: Use the experimental machine to verify performance and estimate runtime. Select the 15- or 30-seed schedule before extension test access. Keep past observations and original analysis in their frozen protocols. See `reports/experiment_plan.md`.
+
+### D-210 — Pre-run cross-dataset schedules and UGS evidence
+
+- Status: Proposed for the pre-run choice
+- Decision: Offer fixed 15- and 30-seed scopes at the same 40-fit search budget. Choose the scope from feasibility and pilot wall time before opening extension test scores. Use a predefined analysis profile to reproduce the conclusions without UGS using the same run records.
+- Evidence or rationale: The exact historical Flickr score matches the raw test majority. The historical validation audit reproduced single-class predictions. A complete method group with a new single-class local UGS seed is withheld from the principal Pareto calculation as well as the UGS significance family. Raw diagnostics and all seed dispositions remain in the standard analysis.
+- Follow-up: Run the validation diagnostic and report baseline provenance. See `reports/prioritized_execution_plans.md`.
+
+### D-211 — Validation-only real Cora pilot
+
+- Status: Approved for the local pilot
+- Decision: Use the public Cora split, 70% unique edge retention for sparse methods, and development seeds 9101–9103. Use the production grammar, operator objective, and scoring/repair/search algorithms, with a five-member population and 20 unique candidate fits. Keep the candidate schedule at 60 epochs and patience 15. Cap teacher and final training at 100 epochs and patience 15. Use a 0.005 validation accuracy band for tuned and searched models, with shared baseline tuning and one cached teacher per seed. Store the pilot under `results/extension_pilot/`.
+- Evidence boundary: This pilot validates feasibility and supplies descriptive seed-level comparisons. Test targets are inaccessible to fitting, selection, reporting and statistics. It has no role in confirmatory statistical tables.
+- Follow-up: Measure all six methods on seed 9101, then estimate the remaining budget before starting 9102 and 9103.
+
+### D-212 — Focused optimization pilot on approved development seeds
+
+- Status: Approved in the development-pilot request
+- Decision: Freeze the Cora width frontier, equal-budget inference/search controls, nested retention and train-node-only KD grid on seeds 9101–9103 before any new validation outcomes. Rebuild and verify old checkpoints using their exact schedules. Keep the unchanged search grammar, common operator cost and protected forest. Treat the higher-retention combined method as development-selected.
+- Evidence boundary: All measurements are validation-only. New staging directories and checksummed checkpoints protect both prior results and split identity. The original evaluation and confirmation protocols continue to use cross-entropy by default.
+- Operational protocol: See reports/cora_optimization_pilot_protocol.md.
+
 ## Decision entry template
 
 ```markdown

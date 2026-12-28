@@ -20,6 +20,9 @@ dependencies = [
 dev = [
     "pytest>=8,<9",
 ]
+extension = [
+    "matplotlib>=3.10,<4",
+]
 
 [project.scripts]
 run-cora-baseline = "joint_gnn_search.experiments.cora_baseline:main"

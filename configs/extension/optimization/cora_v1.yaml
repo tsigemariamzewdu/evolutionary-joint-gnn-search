@@ -1,0 +1,21 @@
+version: cora_optimization_v1
+dataset: Cora
+seeds: [9101, 9102, 9103]
+threads: 4
+widths: [8, 16, 24, 32, 48, 64]
+retentions: [0.70, 0.80, 0.85, 0.90, 0.95, 1.00]
+search_retentions: [0.70, 0.85, 0.95]
+candidate_budget: 20
+tuning_seed: 9100
+selection_band_pp: 0.5
+reference_rate: 0.01
+reference_decay: 0.0005
+reference_dropout: 0.5
+kd_grid: [[1, 0.0], [2, 0.25], [2, 0.50], [4, 0.25], [4, 0.50]]
+timing:
+  warmup: 50
+  blocks: 5
+  prepared_per_block: 100
+  end_to_end_per_block: 20
+  order_seed: 39101
+optional_search_stop_minutes: 45

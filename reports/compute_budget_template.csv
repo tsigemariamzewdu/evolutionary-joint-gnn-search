@@ -1,0 +1,9 @@
+tier,dataset,method,retention,search_fit_budget,planned_seeds,device,threads,workers,observations,median_seed_seconds,serial_hours,notes
+1,Cora,ugs_local_nonnegative_v1,0.7,1,3,,4,1,,,,Multiple UGS discovery rounds plus a final fit
+1,Flickr,ugs_local_nonnegative_v1,0.7,1,3,,4,1,,,,Measure raw feature scale and diagnostics before the locked comparison
+2,Cora,learned_forest_joint_nsga2,0.7,20,3,,4,1,,,,Measure the first teacher cache miss and later compatible reuse
+2,CiteSeer,learned_forest_joint_nsga2,0.7,20,3,,4,1,,,,Record validation-only pilot duration
+2,PubMed,learned_forest_joint_nsga2,0.7,20,3,,4,1,,,,Record validation-only pilot duration
+3,Cora,learned_forest_joint_nsga2,0.7,40,30,,4,1,,,,Same-host evidence at search budget 40 required for the automated estimate
+4,Flickr,learned_ranked_forest,0.2,1,15,,4,1,,,,Track teacher and downstream costs separately
+4,ogbn-arxiv,historical_arxiv_study,0.2,,15,,,,,,,Use the historical runner timing and protocol

@@ -1,0 +1,23 @@
+version: extension_v1
+population_size: 5
+tournament_size: 3
+crossover_probability: 0.8
+architecture_mutation: 0.2
+edge_mutation: 0.01
+tolerance: 0.005
+ceiling_scale: 1.0
+tuning_seed: 9100
+tuning_selection: accuracy_band
+threads: 4
+training:
+  candidate: {epochs: 60, patience: 15, learning_rate: 0.01, weight_decay: 0.0005}
+  final: {epochs: 100, patience: 15, learning_rate: 0.01, weight_decay: 0.0005}
+  teacher: {epochs: 100, patience: 15, learning_rate: 0.01, weight_decay: 0.0005}
+tiers:
+  2:
+    stage: pilot
+    datasets: [Cora]
+    methods: [tuned_gcn, cosine_joint_operator, learned_ranked_forest, learned_fixed_graph_architecture, learned_joint_random, learned_forest_joint_nsga2]
+    retentions: [0.7]
+    seeds: [9101, 9102, 9103]
+    budget: 20

@@ -159,6 +159,12 @@ def load_cora(config: DatasetConfig) -> tuple[Data, dict[str, Any]]:
     )
     data = dataset[0]
     validate_split_masks(data)
+    # The public training split contains every class. PyG's generic
+    # num_classes property inspects the complete label vector.
+    train_classes = torch.unique(data.y[data.train_mask])
+    expected_classes = torch.arange(EXPECTED_CORA_PUBLIC_STATISTICS["num_classes"], device=train_classes.device)
+    if not torch.equal(train_classes, expected_classes):
+        raise ValueError("The Cora training split does not contain the expected class IDs.")
     graph_stats = edge_statistics(data.edge_index, data.num_nodes)
     if config.require_undirected and not graph_stats["is_undirected"]:
         raise ValueError("Cora input graph is not symmetric under the approved protocol.")
@@ -183,7 +189,7 @@ def load_cora(config: DatasetConfig) -> tuple[Data, dict[str, Any]]:
         "normalize_features": config.normalize_features,
         "num_nodes": int(data.num_nodes),
         "num_features": int(dataset.num_features),
-        "num_classes": int(dataset.num_classes),
+        "num_classes": int(train_classes.numel()),
         "split_counts": {
             "train": int(data.train_mask.sum()),
             "validation": int(data.val_mask.sum()),

@@ -1,0 +1,50 @@
+version: extension_v1
+population_size: 10
+tournament_size: 3
+crossover_probability: 0.8
+architecture_mutation: 0.2
+edge_mutation: 0.01
+tolerance: 0.005
+ceiling_scale: 1.0
+tuning_seed: 8100
+threads: 4
+training:
+  candidate: {epochs: 60, patience: 15, learning_rate: 0.01, weight_decay: 0.0005}
+  final: {epochs: 200, patience: 50, learning_rate: 0.01, weight_decay: 0.0005}
+  teacher: {epochs: 200, patience: 50, learning_rate: 0.01, weight_decay: 0.0005}
+tiers:
+  1:
+    stage: pilot
+    datasets: [Cora, CiteSeer, PubMed, Flickr]
+    methods: [fixed_gcn, fixed_gat, fixed_sage, tuned_gcn, tuned_gat, tuned_sage, random_pruning, dropedge, ugs_local_raw_v1, ugs_local_nonnegative_v1, ugs_official_reference, dspar_exact_budget_local]
+    retentions: [0.7]
+    seeds: [8101, 8102, 8103]
+    budget: 12
+  2:
+    stage: pilot
+    datasets: [Cora, CiteSeer, PubMed]
+    methods: [tuned_gcn, cosine_ranked_forest, learned_ranked_forest, cosine_joint_operator, learned_forest_joint_nsga2, learned_joint_random, learned_fixed_graph_architecture]
+    retentions: [0.7]
+    seeds: [8111, 8112, 8113]
+    budget: 20
+  3:
+    stage: locked
+    datasets: [Cora]
+    methods: [tuned_gcn, tuned_gat, tuned_sage, random_pruning, dropedge, ugs_local_nonnegative_v1, dspar_exact_budget_local, cosine_ranked_forest, learned_ranked_forest, cosine_joint_operator, learned_forest_joint_nsga2, learned_joint_random, learned_fixed_graph_architecture, graph_only, architecture_only, joint_without_repair]
+    retentions: [0.7]
+    seeds: [8201, 8202, 8203, 8204, 8205, 8206, 8207, 8208, 8209, 8210, 8211, 8212, 8213, 8214, 8215, 8216, 8217, 8218, 8219, 8220, 8221, 8222, 8223, 8224, 8225, 8226, 8227, 8228, 8229, 8230]
+    budget: 40
+  4:
+    stage: locked
+    datasets: [Flickr, ogbn-arxiv]
+    methods: [fixed_gcn, random_fixed, cosine_ranked_forest, learned_ranked_forest, dspar_exact_budget_local]
+    retentions: [0.2]
+    seeds: [8301, 8302, 8303, 8304, 8305, 8306, 8307, 8308, 8309, 8310, 8311, 8312, 8313, 8314, 8315]
+    budget: 20
+  5:
+    stage: pilot
+    datasets: [Cora]
+    methods: [cosine_ranked, random_fixed, learned_ranked, cosine_ranked_forest, learned_ranked_forest, cosine_joint_legacy_selection, cosine_joint_protocol, learned_joint_protocol, cosine_joint_operator, learned_forest_joint_nsga2, cosine_joint_random, learned_joint_random]
+    retentions: [0.7]
+    seeds: [8111, 8112, 8113]
+    budget: 40

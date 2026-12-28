@@ -1871,3 +1871,15 @@
   and convergence curves without datasets or checkpoints.
 - Verification: public repository URL returned HTTP 200 without
   authentication; full tests passed 104/104.
+
+### EXP-20261228-001 — Real Cora development pilot
+
+- Protocol: D-211, `configs/extension/cora_real_pilot_v1.yaml`. CPU, Cora public split, seeds 9101–9103, validation only. All 18 jobs completed with 20 unique evaluated candidates per search. The three learned teacher artifacts were shared within each seed.
+- Result: learned NSGA-II averaged 78.13% validation accuracy at 83.71M operator MACs. Tuned full GCN reached 79.07% at 125.30M. Learned ranking plus architecture search reached 78.53% at 84.64M. The latter is the strongest matched control for optional-edge evolution. All 15 sparse results preserved the original 78 components and introduced zero isolates.
+- Boundary and verification: zero test evaluations, 240 candidate masks/costs verified, 12 selected graph hashes verified, and 166 tests passed. Use the pilot as descriptive evidence. See `reports/cora_real_pilot_diagnosis.md` and the separate `results/extension_pilot/` outputs.
+
+### EXP-20261228-002 — Focused Cora optimization pilot
+
+- Protocol D-212. Cora seeds 9101–9103, validation only and four CPU threads. Completed the full GCN width frontier, verified all 18 old validation replays and three teacher caches, evaluated nested retention and five matched distillation treatments, and completed the combined and optional independent 70%/85%/95% searches.
+- Result: the best measured accuracy–MAC point was fixed learned ranking at 90% with a prior architecture selection and CE, at 80.13% and 84.72M. The strongest full GCN was 79.80% and 94.00M. Their measured prepared medians were 5.061 ms and 4.190 ms. The combined joint/KD point had 78.53% and was dominated by full width-16 GCN on MACs and latency at the same mean accuracy.
+- Verified: 216 recorded role/seed observations, 780 archived candidates, 168 independently timed checkpoints, 100,800 forwards in the final measured scenarios, and 174 passing tests. The pilot evidence is under results/extension_optimization_pilot. No test evaluation or confirmation run was started.

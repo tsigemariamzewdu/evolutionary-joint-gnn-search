@@ -1,0 +1,22 @@
+version: extension_v1
+population_size: 3
+tournament_size: 2
+crossover_probability: 0.8
+architecture_mutation: 0.2
+edge_mutation: 0.05
+tolerance: 0.005
+ceiling_scale: 1.0
+tuning_seed: 9100
+threads: 1
+training:
+  candidate: {epochs: 2, patience: 2, learning_rate: 0.01, weight_decay: 0.0005}
+  final: {epochs: 2, patience: 2, learning_rate: 0.01, weight_decay: 0.0005}
+  teacher: {epochs: 2, patience: 2, learning_rate: 0.01, weight_decay: 0.0005}
+tiers:
+  2:
+    stage: pilot
+    datasets: [Synthetic]
+    methods: [fixed_gcn, tuned_gcn, random_pruning, dropedge, ugs_local_nonnegative_v1, dspar_exact_budget_local, cosine_ranked_forest, learned_ranked_forest, cosine_joint_operator, learned_forest_joint_nsga2, learned_joint_random, learned_fixed_graph_architecture, joint_without_repair]
+    retentions: [0.7]
+    seeds: [9101, 9102]
+    budget: 5

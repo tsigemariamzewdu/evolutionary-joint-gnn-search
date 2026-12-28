@@ -1,0 +1,13 @@
+# Group 16 pre-run decision summary
+
+**What the instructor needs.** Show that the baselines learn under the same preprocessing and split, then show every valid method on an accuracy-versus-MAC plot. Give tuned GCN, GAT and GraphSAGE their own rows and keep dominated proposed results visible. A result against UGS cannot carry the main claim.
+
+**What is established.** The frozen 70%-edge Flickr UGS result is the same in 15 seeds and matches the 42.343% test majority. The validation audit directly reproduced single-class behavior with normalized features and improved class coverage with raw features. The revised local UGS numerical guard and the raw-feature protocol still require real validation on the Mac. Historical tuned GCN means dominated the earlier selected joint solutions in the three citation datasets under the supplement’s reported accounting. The new learned search’s accuracy and Pareto position are unknown.
+
+**What each new comparison can show.** Learned versus cosine joint search tests the score-and-forest treatment. Learned evolution versus equal-budget learned random search tests the proposal policy. Learned evolution versus fixed ranked graph plus architecture search tests the incremental optional-edge search. Tuned full-graph models test end-to-end competitiveness. The common operator MAC estimate compares downstream inference cost. Search, teacher, tuning, peak memory and measured runtime are separate quantities.
+
+**Choose scope from validation-only feasibility.** Plan A gives 15 paired Cora seeds, Plan B covers the three citation datasets with 30 pairs each, B15 is its declared fallback, and Plan C adds Flickr plus secondary controls at 30. Pick one before test access. The test splits have already appeared in earlier studies, so new seeds add independent model fits, rather than unseen test populations. A 30-seed scope cut short remains incomplete.
+
+**Open risks.** Local UGS may still be unstable or collapse. Upstream UGS and local UGS have different settings and test bookkeeping. Flickr full-graph teacher and attention fits may be memory-limited. The arXiv runner tests learned ranking in its own study. Equal unique-candidate counts do not impose equal runtime or equal aggregate tuning effort. MAC estimates do not establish latency. The Mac’s previous revised seed logs were not present locally and need provenance verification before historical reuse.
+
+Use the [scientific verification](scientific_verification.md), [Mac commands and scopes](prioritized_execution_plans.md), and [statistical protocol](statistical_protocol.md) together. The UGS-free analysis reuses the same completed run directory.
